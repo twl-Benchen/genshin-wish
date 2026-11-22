@@ -6,8 +6,9 @@ from pathlib import Path
 
 here = Path(__file__).parent
 
+# text-size-adjust：手機切成電腦版顯示時，Chrome 會自動放大長段落的字 (font boosting)，造成說明文字特別大，這裡關掉
 RESET = """<style>
-:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+:root { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; font-size: 14px; font-family: system-ui, sans-serif; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
