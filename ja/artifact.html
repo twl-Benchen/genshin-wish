@@ -15,7 +15,7 @@ img { max-width: 100%; }
 <link rel="alternate" hreflang="ja" href="https://twl-benchen.github.io/genshin-wish/ja/artifact.html">
 <link rel="alternate" hreflang="ko" href="https://twl-benchen.github.io/genshin-wish/ko/artifact.html">
 <link rel="alternate" hreflang="x-default" href="https://twl-benchen.github.io/genshin-wish/artifact.html">
-<title>原神聖遺物重塑計算</title>
+<title>原神 聖遺物再構築計算</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -528,7 +528,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
 <body>
 <div class="wrap">
   <div class="site-head">
-    <a class="switch-link" href="./" aria-label="切換到期望抽數計算" title="期望抽數計算：角色與武器要準備幾抽">
+    <a class="switch-link" href="./" aria-label="ガチャ期待値計算に切り替え" title="ガチャ期待値計算：キャラと武器に必要な回数">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <defs><linearGradient id="sw-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5366"/><stop offset="1" stop-color="#2B3142"/></linearGradient></defs>
         <circle cx="24" cy="24" r="21" fill="url(#sw-bg)" stroke="#D3BC8E" stroke-width="1.5"/>
@@ -536,11 +536,11 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         <g fill="#D3BC8E"><path d="M24 .8 25.6 3 24 5.2 22.4 3Z"/><path d="M24 42.8 25.6 45 24 47.2 22.4 45Z"/><path d="M.8 24 3 22.4 5.2 24 3 25.6Z"/><path d="M42.8 24 45 22.4 47.2 24 45 25.6Z"/></g>
         <path d="M24 10.5 26.6 21.4 37.5 24 26.6 26.6 24 37.5 21.4 26.6 10.5 24 21.4 21.4Z" fill="#D3BC8E"/><path d="M33 13 33.9 15.1 36 16 33.9 16.9 33 19 32.1 16.9 30 16 32.1 15.1Z" fill="#F2D99B"/>
       </svg>
-      <span>抽卡</span>
+      <span>ガチャ</span>
     </a>
     <header>
-      <h1><span class="star">✦</span> 聖遺物重塑計算</h1>
-      <p class="lede">設定副詞條目標與重塑保底，算出成功機率，也能模擬重塑。</p>
+      <h1><span class="star">✦</span> 聖遺物<span class="nw">再構築計算</span></h1>
+      <p class="lede">サブステータスの目標と再構築の保証を設定して成功確率を計算します。再構築のシミュレーションもできます。</p>
     </header>
     <details class="lang-switch"><summary aria-label="言語"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 8h12.4M8 1.6c-3.2 3.6-3.2 9.2 0 12.8M8 1.6c3.2 3.6 3.2 9.2 0 12.8" fill="none" stroke="currentColor" stroke-width="1.1"/></svg><span>日本語</span></summary><div class="lang-menu"><a href="../artifact.html" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a href="../en/artifact.html" hreflang="en" lang="en">English</a><a href="../ja/artifact.html" hreflang="ja" lang="ja" aria-current="true">日本語</a><a href="../ko/artifact.html" hreflang="ko" lang="ko">한국어</a></div></details><script>document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href') + location.hash; }));document.addEventListener('click', e => { const d = document.querySelector('.lang-switch'); if (d && d.open && !d.contains(e.target)) d.open = false; });</script>
   </div>
@@ -548,8 +548,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   <div class="tabbar">
     <nav class="tabs" role="tablist" aria-label="ページ">
       <button type="button" role="tab" id="tabBtnCalc" aria-controls="tabCalc" aria-selected="true">計算</button>
-      <button type="button" role="tab" id="tabBtnShow" aria-controls="tabShow" aria-selected="false">角色聖遺物</button>
-      <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">重塑規則</button>
+      <button type="button" role="tab" id="tabBtnShow" aria-controls="tabShow" aria-selected="false">キャラの聖遺物</button>
+      <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">再構築の仕様</button>
     </nav>
     <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>結果を共有</button>
   </div>
@@ -557,56 +557,56 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   <div class="layout" id="tabCalc" role="tabpanel" aria-labelledby="tabBtnCalc">
     <form class="panel frame" id="form" autocomplete="off" onsubmit="return false">
       <fieldset>
-        <legend><span class="dot"></span>從遊戲讀取聖遺物</legend>
-        <div class="uidbox"><input type="text" id="uidInput" inputmode="numeric" maxlength="10" placeholder="輸入 UID" aria-label="UID"><button type="button" class="uid-go" id="uidGo" aria-label="查詢角色聖遺物" title="查詢角色聖遺物"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
-        <p class="hint">讀取遊戲內角色展示的聖遺物，點聖遺物就能帶入下面的計算。</p>
+        <legend><span class="dot"></span>ゲームから聖遺物を読み込む</legend>
+        <div class="uidbox"><input type="text" id="uidInput" inputmode="numeric" maxlength="10" placeholder="UIDを入力" aria-label="UID"><button type="button" class="uid-go" id="uidGo" aria-label="キャラの聖遺物を検索" title="キャラの聖遺物を検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+        <p class="hint">ゲーム内のキャラクターラインナップの聖遺物を読み込みます。聖遺物をクリックすると下の計算に入力されます。</p>
         <p class="apply-msg" id="applyMsg" role="status" hidden></p>
       </fieldset>
       <hr>
       <fieldset>
-        <legend><span class="dot"></span>初始詞條數</legend>
+        <legend><span class="dot"></span>初期サブステータス数</legend>
         <div class="segs" id="initSeg">
-          <button type="button" data-v="3">初始 3 詞條</button>
-          <button type="button" data-v="4">初始 4 詞條</button>
+          <button type="button" data-v="3">初期3つ</button>
+          <button type="button" data-v="4">初期4つ</button>
         </div>
       </fieldset>
       <hr>
       <fieldset>
-        <legend><span class="dot"></span>副詞條與目標<span class="mini-segs legend-segs" id="condSeg" role="group" aria-label="目標種類"><button type="button" data-v="cnt">次數</button><button type="button" data-v="val">數值</button><button type="button" data-v="each">逐條</button></span></legend>
+        <legend><span class="dot"></span>サブステータスと目標<span class="mini-segs legend-segs" id="condSeg" role="group" aria-label="目標の種類"><button type="button" data-v="cnt">回数</button><button type="button" data-v="val">数値</button><button type="button" data-v="each">個別</button></span></legend>
         <div class="subrows" id="rows"></div>
-        <p class="hint">金色圓圈是重塑的選定詞條，選兩個。次數只算升級跳，選最大代表不限制。長按卡片可以拖動順序。</p>
+        <p class="hint">金色の丸は再構築で指定するサブステータスで、2つ選びます。回数は強化で伸びた回数だけを数え、最大を選ぶと制限なしです。カードを長押しすると順番を入れ替えられます。</p>
       </fieldset>
       <hr>
       <fieldset>
-        <legend><span class="dot"></span>重塑保底</legend>
+        <legend><span class="dot"></span>再構築の保証</legend>
         <div class="segs" id="gSeg">
-          <button type="button" data-v="0">不重塑</button>
-          <button type="button" data-v="2">重塑</button>
-          <button type="button" data-v="3">高階重塑</button>
-          <button type="button" data-v="4">諭告重塑</button>
+          <button type="button" data-v="0">再構築なし</button>
+          <button type="button" data-v="2">再構築</button>
+          <button type="button" data-v="3">上級再構築</button>
+          <button type="button" data-v="4">絶対再構築</button>
         </div>
         <p class="hint" id="gHint"></p>
-        <label class="check"><input type="checkbox" id="comboOn">要求兩個選定詞條至少跳幾次</label>
+        <label class="check"><input type="checkbox" id="comboOn">指定した2つのサブステの合計伸び回数を指定する</label>
         <div class="combo" id="comboBox" hidden></div>
       </fieldset>
     </form>
 
     <div class="results">
       <div class="summary">
-        <div class="stat hero"><span class="k">全部條件同時符合</span><span class="v" id="pct">-</span><span class="s" id="pctDesc"></span></div>
-        <div class="stat"><span class="k" id="need80K">八成機率成功，需要重塑</span><span class="v" id="need80">-</span><span class="s" id="need80Desc"></span></div>
-        <div class="stat"><span class="k">每版本 4 個羽毛</span><span class="v" id="nUp">-</span><span class="s" id="nUpDesc"></span></div>
+        <div class="stat hero"><span class="k">すべての条件を満たす確率</span><span class="v" id="pct">-</span><span class="s" id="pctDesc"></span></div>
+        <div class="stat"><span class="k" id="need80K">80%の確率で成功するのに必要な再構築</span><span class="v" id="need80">-</span><span class="s" id="need80Desc"></span></div>
+        <div class="stat"><span class="k">1バージョン塵4個として</span><span class="v" id="nUp">-</span><span class="s" id="nUpDesc"></span></div>
       </div>
       <div id="warn"></div>
 
       <section class="card frame">
-        <h2>每個詞條升級跳幾次的機率</h2>
+        <h2>サブステータスごとの伸び回数の確率</h2>
         <div class="tbl-wrap"><table class="gtable" id="tbl"></table></div>
-        <p class="hint">金色是符合目標的次數，淡金色是有機會達到數值目標，最後一欄已算進數值的機率。全部是精確值。</p>
+        <p class="hint">金色は目標を満たす回数、薄い金色は数値の目標に届く可能性がある回数で、最後の列は数値の確率まで含めています。すべて正確な値です。</p>
       </section>
 
       <section class="card frame">
-        <h2>重塑模擬</h2>
+        <h2>再構築シミュレーター</h2>
         <div class="sim">
           <div class="art">
             <div class="art-top"><span>聖遺物 <span class="stars">★★★★★</span></span><span class="lv" id="lv">+0</span></div>
@@ -616,7 +616,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
           <div class="sim-side">
             <div class="btns">
               <button type="button" class="gbtn" id="bMain"></button>
-              <button type="button" class="gbtn light" id="bBatch"><span class="ic">∑</span>批量模擬十萬顆</button>
+              <button type="button" class="gbtn light" id="bBatch"><span class="ic">∑</span>10万個をまとめてシミュレーション</button>
             </div>
             <div class="log" id="log"></div>
           </div>
@@ -628,44 +628,44 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
 
   <div class="showcase" id="tabShow" role="tabpanel" aria-labelledby="tabBtnShow" hidden>
     <div class="sc-top frame">
-      <div class="uidbox"><input type="text" id="uidInput2" inputmode="numeric" maxlength="10" placeholder="輸入 UID" aria-label="UID"><button type="button" class="uid-go" id="uidGo2" aria-label="查詢角色聖遺物" title="查詢角色聖遺物"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+      <div class="uidbox"><input type="text" id="uidInput2" inputmode="numeric" maxlength="10" placeholder="UIDを入力" aria-label="UID"><button type="button" class="uid-go" id="uidGo2" aria-label="キャラの聖遺物を検索" title="キャラの聖遺物を検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
       <div class="sc-player" id="scPlayer"></div>
     </div>
-    <p class="sc-msg" id="scMsg" role="status">輸入 UID 查詢遊戲裡「角色展示」的角色和聖遺物。資料來自 Enka.Network，遊戲裡要先打開「顯示角色詳情」。</p>
-    <div class="sc-avatars" id="scAvatars" role="tablist" aria-label="角色"></div>
+    <p class="sc-msg" id="scMsg" role="status">UIDを入力すると、ゲーム内の「キャラクターラインナップ」のキャラと聖遺物を検索します。データはEnka.Networkから取得します。先にゲーム内で「キャラ詳細を表示」をオンにしてください。</p>
+    <div class="sc-avatars" id="scAvatars" role="tablist" aria-label="キャラクター"></div>
     <p class="sc-old" id="scOld" hidden></p>
     <div id="scCard"></div>
     <div class="sc-bottom" id="scBottom" hidden>
       <section class="card frame sc-plan" id="scPlan"></section>
       <section class="card frame sc-detail" id="scDetail"></section>
     </div>
-    <p class="sc-credit">角色、武器、聖遺物資料與圖片來自 <a href="https://enka.network/" target="_blank" rel="noopener">Enka.Network</a>，遊戲素材版權屬於 HoYoverse。本網站與 Enka.Network、HoYoverse 無關。</p>
+    <p class="sc-credit">キャラ・武器・聖遺物のデータと画像は<a href="https://enka.network/" target="_blank" rel="noopener">Enka.Network</a>から取得しています。ゲーム素材の著作権はHoYoverseに帰属します。本サイトはEnka.Network・HoYoverseとは関係ありません。</p>
   </div>
 
   <div class="rules-page" id="tabRules" role="tabpanel" aria-labelledby="tabBtnRules" hidden>
       <section class="card frame">
-        <h2>遊戲內說明</h2>
+        <h2>ゲーム内の説明</h2>
         <ul class="rules">
-          <li>重塑用「啟聖之塵」把已經 +20 的五星聖遺物重新分配升級跳的部分，要先選兩個副詞條當作選定詞條。生之花、死之羽每次用 1 個，時之沙、空之杯、理之冠每次用 2 個。</li>
-          <li>初始 4 詞條在 +4、+8、+12、+16、+20 共升級跳 5 次。初始 3 詞條在 +4 新增第 4 個詞條，之後 +8 到 +20 共升級跳 4 次。</li>
-          <li>一般情況下每次四個詞條的機率相等，各 1/4。</li>
-          <li>重塑保底是「兩個選定詞條合計至少升級跳 N 次」：一般重塑 2 次。每用 1 個啟聖之塵累積 1 點進度，到 6 點時觸發高階重塑 (3 次)，觸發 2 次高階重塑後下一次改成諭告重塑 (4 次)。</li>
-          <li>保底是最後才補：前面完全隨機，只有剩下的次數剛好等於還沒達成的保底次數時，才會強制跳到兩個選定詞條之一 (各 1/2)。所以保底只會把很差的結果拉上來，不會提高跳很多次的機率。</li>
-          <li>每次 (含初始) 的數值是四個檔位之一，機率相等。遊戲內部取到小數點後兩位，畫面上百分比四捨五入到小數點後一位，固定值四捨五入到整數。例如暴擊傷害最高檔顯示 7.8%，實際是 7.77%，6 次都最高檔是 46.62%，顯示 46.6%。</li>
+          <li>再構築は「聖啓の塵」を使って、+20の星5聖遺物の強化で伸びた分を割り振り直します。先にサブステータスを2つ指定します。生の花・死の羽は1回1個、時の砂・空の杯・理の冠は1回2個使います。</li>
+          <li>初期4つなら+4・+8・+12・+16・+20で計5回伸びます。初期3つなら+4で4つ目のサブステが追加され、その後+8〜+20で計4回伸びます。</li>
+          <li>通常は毎回4つのサブステに等確率 (各1/4) で伸びます。</li>
+          <li>再構築の保証は「指定した2つのサブステが合計N回以上伸びる」で、通常の再構築は2回です。聖啓の塵を1個使うごとに聖言解明進捗が1ポイント貯まり、6ポイントで上級再構築 (3回) が発動し、上級再構築を2回発動した次は絶対再構築 (4回) になります。</li>
+          <li>保証は最後に補われます。それまでは完全にランダムで、残りの回数がまだ満たしていない保証回数と同じになったときだけ、指定した2つのどちらか (各1/2) に必ず伸びます。そのため保証はひどい結果を底上げするだけで、たくさん伸びる確率は上がりません。</li>
+          <li>毎回の数値 (初期値を含む) は4段階のどれかで、確率は等しいです。ゲーム内部では小数点以下2桁まで持ち、画面ではパーセントは小数点以下1桁、実数値は整数に四捨五入されます。たとえば会心ダメージの最大値は7.8%と表示されますが実際は7.77%で、6回とも最大なら46.62%、表示は46.6%です。</li>
         </ul>
       </section>
       <section class="card frame">
-        <h2>網頁計算方式</h2>
+        <h2>このサイトの計算方法</h2>
         <ul class="rules">
-          <li>機率是把所有升級跳的分配方式逐一列舉算出的精確值，不是隨機模擬。重塑後初始那一檔視為保留。</li>
-          <li>「幾個詞條」都以平均一跳為單位：平均一跳是四個檔位的平均，大約是最高檔的 0.85 倍。例如暴擊傷害 7.8% 約 1.18 個詞條，最低檔約 0.82 個。</li>
-          <li>批量模擬十萬顆是照順序連續重塑，一般重塑時會套用進度保底：每用 6 個啟聖之塵觸發一次保底 3 次，第 18 個觸發保底 4 次。上面的精確值只算單次一般重塑，所以批量模擬的成功率會高一點。</li>
-          <li>角色聖遺物的主要詞條會自動選：武器副詞條、沙杯冠的主詞條、五件聖遺物的副詞條，各自換成詞條數加總，取前三高；前兩高沒有暴擊率也沒有暴擊傷害 (多半是輔助) 就只取前兩高。</li>
-          <li>重塑方案的有效詞條數：主要詞條的詞條數加上次要詞條詞條數的一半，攻擊、生命、防禦固定值不算。都照一般重塑 (保底 2 次) 計算，選定詞條是最重要的兩個，結果比原本差可以不換。</li>
-          <li>「減少歪」：升級跳落在主要、次要詞條的次數比現在多，而且數值也比現在高才算變好。次數沒變多、只是檔位運氣比較好的不算，升級跳都沒歪的就是「沒有歪」。</li>
-          <li>「追提升」：數值比現在高就算變好，沒歪但檔位偏低的也算。升級跳都在主要詞條而且都是最高檔才是「已經最好」。</li>
-          <li>「變好時平均多」就是提升空間：重塑變好的時候，有效詞條數平均比現在多幾個，照實際檔位算。同樣歪 1 次，其他升級跳檔位偏低的那件多得比較多。</li>
-          <li>大約需要幾次 = 1 ÷ 重塑變好機率。排序比的是每個啟聖之塵平均能多幾個詞條 (重塑變好機率 × 變好時平均多 ÷ 每次用幾個)，最多的標「最划算」。</li>
+          <li>確率は伸び方の組み合わせをすべて数え上げて求めた正確な値で、ランダムなシミュレーションではありません。再構築後も初期値の段階はそのままとして扱います。</li>
+          <li>「〇回分」はすべて平均1回の伸びを単位にしています。平均1回は4段階の平均で、最大値の約0.85倍です。たとえば会心ダメージ7.8%は約1.18回分、最低値は約0.82回分です。</li>
+          <li>10万個のまとめてシミュレーションは順番に続けて再構築し、通常の再構築では進捗の保証を適用します。聖啓の塵6個ごとに3回保証、18個目で4回保証が発動します。上の正確な値は1回の通常の再構築だけなので、まとめてシミュレーションの成功率は少し高くなります。</li>
+          <li>キャラの聖遺物の主要サブステは自動で選びます。武器のサブステータス、砂・杯・冠のメインステータス、聖遺物5つのサブステをそれぞれ回分に換算して合計し、上位3つを取ります。上位2つに会心率も会心ダメージもなければ (たいていサポート) 上位2つだけにします。</li>
+          <li>再構築プランの有効回数：主要サブステの回分に、補助サブステの回分の半分を足したもので、攻撃力・HP・防御力の実数値は数えません。すべて通常の再構築 (2回保証) で計算し、指定するのは最も重要な2つ、結果が元より悪ければ元のままにする前提です。</li>
+          <li>「ハズレを減らす」：主要・補助サブステに伸びた回数が今より多く、数値も今より高いときだけ良くなったとします。回数は同じで段階の運が良かっただけのものは数えず、ハズレがないものは「ハズレなし」です。</li>
+          <li>「伸びを狙う」：数値が今より高ければ良くなったとし、ハズレはないが段階が低いものも含みます。すべて主要サブステに最大値で伸びているものだけが「すでに最高」です。</li>
+          <li>「良くなった時の平均増加」は伸びしろです。再構築で良くなったとき、有効回数が今より平均でいくつ増えるかを実際の段階で計算します。同じハズレ1回でも、ほかの伸びの段階が低いものほど多く増えます。</li>
+          <li>必要回数の目安 = 1 ÷ 良くなる確率。並び順は聖遺物の塵1個あたりの平均増加回数 (良くなる確率 × 良くなった時の平均増加 ÷ 1回に使う個数) で比べ、最も多いものに「一番お得」と表示します。</li>
         </ul>
       </section>
   </div>
@@ -685,7 +685,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>画像を保存</button>
       <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>画像を共有</button>
     </div>
-    <p class="note" style="text-align: center">手機也可以長按上面的圖片儲存。圖上會附 2 顆隨機符合目標的聖遺物樣子，每次打開都不一樣。</p>
+    <p class="note" style="text-align: center">スマホは上の画像を長押しして保存することもできます。画像には目標を満たす聖遺物の例がランダムに2つ載り、開くたびに変わります。</p>
     <hr>
     <div class="site-link-box">
       <canvas id="qrSmall" role="img" aria-label="このサイトのQRコード"></canvas>
@@ -1795,7 +1795,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   // 直式 (寬 1080)：標題、重點數字、機率表、兩顆符合目標的聖遺物、QR code
   async function renderShare() {
     let cv = document.createElement('canvas'), ctx = cv.getContext('2d');
-    const sample = '·»…→↓↗−≡✓✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみむめもやょよらりるれわをんアィイウェエォオカガキクグゲコサザシジスセソタダチッテデトドナニネバパビピフブプベペホボポマミムモャュョラリルレロワン・ー一万丈上下不世両並中主乗了予井交人今仕付以件任伸位低体何作使例価係保信個倍値停側像元先光入全公共典内再凍凸出分切初判別制削前割創力功加効動勝半単原去参友取古可台右号各合同名向含命器回国在均基報場増変外多大天夫失始字存安完定実対少尾履山左差布常平年度式引当形影待後得必応性恒悪情意態成戦戻所手承抜択押拠持指排採接控推掴揃換救敗数断新方日昇明星時晶曲更書替最有期未末本果格棒検構様標横次欲止正武歴残段毎比決法流消済減測湾源準点無片物状狙率現理用画略番発的目直石確示祈神称移種積端等算管節築精約紡索累終結統継続総線縦繰考者聖能自致般行表複要見覧解言計記設許訳証試詳認語説読課貼資購起超足跡軌較込近返追逆途通連進遅運過達違適選遺還釈重量金鋳錬録長閉開間関降限除階際面響項順頼願類駄高！＋：？0123456789+−%';
+    const sample = '·»×÷…→↓↗∑−≡★✓✦⧉、。〇「」〜あいうえおかがきくけげこごさしじすずせそぞただちっつてでとどなにのはばひびぶべほまみむめもやょよらりるれろわをんアィイウェエォオカガキクグゲコサザシジスズセソタダチッテデトドナニネハバパビピフブプベペホボポマミムメモャュョラリルレロワン・ー一万丈上下不世両並中丸主乗了予五井交人今仕付以件任会伸位低体何作使例価係保信個倍値停側像元先光入全公共典内再冠凍凸出分切列初判別制削前割創力功加助効動勝化半単原去参友取古可台右号各合同名向含命啓器四回国在均基報場塵増変外多大天夫失始字存安完定実対小少尾届属履山左差布帰常平年底度式引強当形影待後得御心必応性恒悪情意態成戦戻所手扱承抜択押拠持指振捗捨排採接控推掴揃提換撃攻救敗数整断新方日昇明星時晶曲更書替最有期未末本材条杯果格桁棒検構様標権横次欲止正武歴死残段毎比求決法流消済減測湾満源準点無片物状狙率現理生用画略番発的目直石砂確示祈神称移種積空端等算管節築精約級素紡索累細終組結統絶継続総線縦繰羽考者聖能自致般良色花著薄行表補複要見覧解言計記設許訳証試詳認語説読課貯貼資購起超足跡軌較載込近返追逆途通連進遅運過達違適選遺還部釈重量金鋳錬録長閉開間関防降限除階際面響項順頼願類駄高！＋：？0123456789+−%';
     const [, img] = await Promise.all([
       Promise.race([
         Promise.all([`800 50px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `900 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map(f => document.fonts.load(f, sample))),
