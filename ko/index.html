@@ -867,43 +867,43 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <dialog class="hist" id="hist" aria-labelledby="histTitle">
   <form method="dialog" class="hist-in frame" id="histForm">
     <div class="hist-head">
-      <h2 id="histTitle"><span>✦</span>祈願歷史紀錄</h2>
+      <h2 id="histTitle"><span>✦</span>기원 기록</h2>
       <button type="submit" class="hist-x" value="cancel" aria-label="닫기">✕</button>
     </div>
-    <div class="hist-type"><span>祈願類型</span><b id="histPool">角色活動祈願與角色活動祈願-1</b></div>
-    <p class="note">遊戲內顯示約延遲 1 小時，剛抽完的幾抽要自己加上。</p>
+    <div class="hist-type"><span>기원 유형</span><b id="histPool">캐릭터 이벤트 기원 및 캐릭터 이벤트 기원-2</b></div>
+    <p class="note">게임 내 기록은 약 1시간 늦게 표시되므로 방금 뽑은 횟수는 직접 더해 주세요.</p>
     <div class="tbl-wrap">
       <table class="gtable hist-tbl">
-        <thead><tr><th>類型</th><th>名稱</th><th>已經墊了</th></tr></thead>
+        <thead><tr><th>유형</th><th>이름</th><th>쌓인 스택</th></tr></thead>
         <tbody id="histRows"></tbody>
       </table>
     </div>
     <div class="pager">
-      <button type="button" id="histPrev" aria-label="上一頁">‹</button>
+      <button type="button" id="histPrev" aria-label="이전 페이지">‹</button>
       <div class="page-slide">
-        <div class="page-now">第<b id="histPageNum">1</b>頁</div>
-        <input type="range" id="histPage" min="1" max="18" step="1" value="1" aria-label="頁數">
+        <div class="page-now"><b id="histPageNum">1</b>페이지</div>
+        <input type="range" id="histPage" min="1" max="18" step="1" value="1" aria-label="페이지">
         <div class="page-ticks" id="histTicks"></div>
       </div>
-      <button type="button" id="histNext" aria-label="下一頁">›</button>
+      <button type="button" id="histNext" aria-label="다음 페이지">›</button>
     </div>
     <div class="hist-opts">
       <div>
-        <span class="lab" id="histWhatLab">這顆五星是</span>
+        <span class="lab" id="histWhatLab">이 5성은</span>
         <div class="seg full" id="histWhat" role="group" aria-labelledby="histWhatLab"></div>
       </div>
       <div id="histWhenBox" hidden>
-        <span class="lab" id="histWhenLab">在哪一期抽到的</span>
+        <span class="lab" id="histWhenLab">어느 기원에서 뽑았는지</span>
         <div class="seg full" id="histWhen" role="group" aria-labelledby="histWhenLab">
-          <button type="button" data-v="now">這一期 (命定值還在)</button>
-          <button type="button" data-v="before">之前的卡池</button>
+          <button type="button" data-v="now">이번 기원 (운명 포인트 유지)</button>
+          <button type="button" data-v="before">이전 기원</button>
         </div>
       </div>
     </div>
     <div class="hist-result" id="histResult"></div>
     <div class="hist-actions">
-      <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>取消</button>
-      <button type="submit" class="gbtn" value="apply" id="histApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>套用</button>
+      <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>취소</button>
+      <button type="submit" class="gbtn" value="apply" id="histApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>적용</button>
     </div>
   </form>
 </dialog>
@@ -911,48 +911,48 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <dialog class="hist" id="impDlg" aria-labelledby="impTitle">
   <form method="dialog" class="hist-in frame imp-in" id="impForm">
     <div class="hist-head">
-      <h2 id="impTitle"><span>✦</span>匯入祈願紀錄</h2>
+      <h2 id="impTitle"><span>✦</span>기원 기록 가져오기</h2>
       <button type="submit" class="hist-x" value="cancel" aria-label="닫기">✕</button>
     </div>
     <div class="imp-body">
-    <label class="lab" for="impUrl">祈願紀錄網址</label>
+    <label class="lab" for="impUrl">기원 기록 URL</label>
     <textarea id="impUrl" class="imp-url" rows="3" spellcheck="false" autocomplete="off" placeholder="https://gs.hoyoverse.com/genshin/event/...#/log"></textarea>
-    <p class="note">網址只用來讀取這次的祈願紀錄，推算都在你的瀏覽器裡完成，不會存起來。</p>
+    <p class="note">URL은 이번 기원 기록을 읽는 데만 쓰고, 계산은 모두 브라우저에서 합니다. 저장하지 않습니다.</p>
     <details class="imp-help">
-      <summary>怎麼拿到網址</summary>
-      <div class="seg full imp-os" id="impOs" role="group" aria-label="裝置">
-        <button type="button" data-v="pc">電腦</button>
-        <button type="button" data-v="android">安卓</button>
+      <summary>URL 얻는 방법</summary>
+      <div class="seg full imp-os" id="impOs" role="group" aria-label="기기">
+        <button type="button" data-v="pc">PC</button>
+        <button type="button" data-v="android">안드로이드</button>
         <button type="button" data-v="ios">iOS</button>
       </div>
       <ol data-os="pc">
-        <li>在電腦開啟原神，打開祈願紀錄頁面。</li>
-        <li>按鍵盤的開始鍵搜尋並開啟 Windows PowerShell，貼上下面的指令按 Enter，網址會自動複製到剪貼簿。
+        <li>PC에서 원신을 실행하고 기원 기록 페이지를 엽니다.</li>
+        <li>키보드의 Windows 키를 눌러 Windows PowerShell을 검색해 열고, 아래 명령어를 붙여넣은 뒤 Enter를 누르면 URL이 클립보드에 복사됩니다.
           <pre class="imp-cmd" id="impCmdPc">Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex "&amp;{$((New-Object System.Net.WebClient).DownloadString('https://gist.githubusercontent.com/MadeBaruna/1d75c1d37d19eca71591ec8a31178235/raw/0a2901697f0f1dd9899971c68c03243e240f22fb/getlink.ps1'))} global"</pre>
-          <button type="button" class="gbtn small light" data-copy="impCmdPc"><span class="ic">⧉</span>複製指令</button>
+          <button type="button" class="gbtn small light" data-copy="impCmdPc"><span class="ic">⧉</span>명령어 복사</button>
         </li>
       </ol>
       <ol data-os="android" hidden>
-        <li>電腦下載 <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener noreferrer">platform-tools</a> 並解壓縮；手機在「設定 > 關於手機 > 軟體資訊」連點「版本號碼」7 次，打開開發者選項。</li>
-        <li>手機打開「USB 偵錯」(三星要先關掉「設定 > 安全性與隱私權 > 自動封鎖程式」)，接上電腦，在 platform-tools 資料夾按右鍵「在終端機中開啟」，執行 <code class="nw">.\adb.exe devices</code> 並在手機上按「允許」。</li>
-        <li>執行下面的指令，再到遊戲裡打開祈願紀錄，畫面會印出網址，整串複製下來。
+        <li>PC에 <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener noreferrer">platform-tools</a>를 내려받아 압축을 풉니다. 휴대폰은 「설정 > 휴대전화 정보 > 소프트웨어 정보」에서 「빌드번호」를 7번 눌러 개발자 옵션을 켭니다.</li>
+        <li>휴대폰에서 「USB 디버깅」을 켜고 (삼성은 먼저 「설정 > 보안 및 개인정보 보호 > 자동 차단」을 끔) PC에 연결한 뒤, platform-tools 폴더를 우클릭해 「터미널에서 열기」를 선택하고 <code class="nw">.\adb.exe devices</code>를 실행한 다음 휴대폰에서 「허용」을 누릅니다.</li>
+        <li>아래 명령어를 실행한 뒤 게임에서 기원 기록을 열면 URL이 출력되니 전체를 복사합니다.
           <pre class="imp-cmd" id="impCmdAd">.\adb.exe logcat -T 1 -m 1 -e "OnGetWebViewPageFinish,message[:]https" | Select-String -Pattern "https://\S+#/log" | ForEach-Object { $_.Matches[0].Value }</pre>
-          <button type="button" class="gbtn small light" data-copy="impCmdAd"><span class="ic">⧉</span>複製指令</button>
+          <button type="button" class="gbtn small light" data-copy="impCmdAd"><span class="ic">⧉</span>명령어 복사</button>
         </li>
-        <li>用完關掉 USB 偵錯、撤銷 USB 偵錯授權，再把自動封鎖程式打開回去。</li>
+        <li>다 쓰면 USB 디버깅을 끄고 USB 디버깅 권한을 취소한 뒤 자동 차단을 다시 켜세요.</li>
       </ol>
       <ol data-os="ios" hidden>
-        <li>在 App Store 下載 <a href="https://apps.apple.com/app/stream/id1312141691" target="_blank" rel="noopener noreferrer">Stream</a>，開啟後到「設定 > 一般 > VPN 與裝置管理」同意 VPN。</li>
-        <li>在 Stream 點「開始抓包」並同意，選「安裝 CA」下載憑證，再到「設定 > 一般 > VPN 與裝置管理」安裝 Stream Generated CA。</li>
-        <li>開啟原神停在祈願畫面，回到 Stream 點「信任」再按「開始抓包」。</li>
-        <li>回到原神打開祈願歷史紀錄，等頁面載入後回到 Stream 按「停止抓包」。</li>
-        <li>到「抓包歷史」選一筆 .json 結尾的紀錄 (開頭像 <code>https://hk4e-api-os.mihoyo.com/</code>)，在「請求」分頁複製連結貼到上面。</li>
+        <li>App Store에서 <a href="https://apps.apple.com/app/stream/id1312141691" target="_blank" rel="noopener noreferrer">Stream</a>을 내려받아 연 뒤 「설정 > 일반 > VPN 및 기기 관리」에서 VPN을 허용합니다.</li>
+        <li>Stream에서 「Sniff Now」(캡처 시작)를 눌러 허용하고 「Install CA」로 인증서를 내려받은 뒤, 「설정 > 일반 > VPN 및 기기 관리」에서 Stream Generated CA를 설치합니다.</li>
+        <li>원신을 실행해 기원 화면에 둔 채 Stream으로 돌아가 「Trust」(신뢰)를 누르고 「Sniff Now」를 누릅니다.</li>
+        <li>원신으로 돌아가 기원 기록을 열고, 로딩이 끝나면 Stream으로 돌아가 「Stop Sniffing」(중지)을 누릅니다.</li>
+        <li>「Sniff History」(기록)에서 .json으로 끝나는 항목 (<code>https://hk4e-api-os.mihoyo.com/</code>으로 시작)을 골라 「Request」 탭에서 링크를 복사해 위에 붙여넣습니다.</li>
       </ol>
-      <p class="note" id="impCredit">方法整理自 <a href="https://paimon.moe/wish/import" target="_blank" rel="noopener noreferrer">paimon.moe 的匯入說明</a>。</p>
+      <p class="note" id="impCredit">방법은 <a href="https://paimon.moe/wish/import" target="_blank" rel="noopener noreferrer">paimon.moe의 가져오기 안내</a>를 바탕으로 정리했습니다.</p>
       <p class="note" id="impCmdMsg" role="status"></p>
     </details>
     <div class="hist-actions">
-      <button type="button" class="gbtn" id="impGo"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>讀取紀錄</button>
+      <button type="button" class="gbtn" id="impGo"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>기록 읽기</button>
     </div>
     <p class="hist-result" id="impMsg" role="status" style="margin: 0" hidden></p>
     <div id="impRes" class="imp-res" hidden>
@@ -960,24 +960,24 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <div class="imp-pool" id="impWeap"></div>
       <div class="hist-opts" id="impWpOpts" hidden>
         <div id="impWhatBox">
-          <span class="lab" id="impWhatLab">上一把五星武器是</span>
+          <span class="lab" id="impWhatLab">지난 5성 무기는</span>
           <div class="seg full" id="impWhat" role="group" aria-labelledby="impWhatLab">
-            <button type="button" data-v="course">定軌的武器</button>
-            <button type="button" data-v="other">另一把 UP</button>
+            <button type="button" data-v="course">지정한 무기</button>
+            <button type="button" data-v="other">다른 픽업</button>
           </div>
         </div>
         <div>
-          <span class="lab" id="impWhenLab">在哪一期抽到的</span>
+          <span class="lab" id="impWhenLab">어느 기원에서 뽑았는지</span>
           <div class="seg full" id="impWhen" role="group" aria-labelledby="impWhenLab">
-            <button type="button" data-v="now">這一期 (命定值還在)</button>
-            <button type="button" data-v="before">之前的卡池</button>
+            <button type="button" data-v="now">이번 기원 (운명 포인트 유지)</button>
+            <button type="button" data-v="before">이전 기원</button>
           </div>
         </div>
       </div>
-      <p class="note">遊戲的祈願紀錄大約延遲 1 小時，剛抽完的幾抽要自己加上。</p>
+      <p class="note">게임의 기원 기록은 약 1시간 늦으므로 방금 뽑은 횟수는 직접 더해 주세요.</p>
       <div class="hist-actions">
-        <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>取消</button>
-        <button type="submit" class="gbtn" value="apply" id="impApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>套用</button>
+        <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>취소</button>
+        <button type="submit" class="gbtn" value="apply" id="impApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>적용</button>
       </div>
     </div>
     </div>
@@ -991,9 +991,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <button type="button" class="hist-x" id="resultImgClose" aria-label="닫기">✕</button>
     </div>
     <div class="result-img-orient">
-      <div class="seg" id="resultImgOrient" role="group" aria-label="圖片方向">
-        <button type="button" data-v="landscape">橫式</button>
-        <button type="button" data-v="portrait">直式</button>
+      <div class="seg" id="resultImgOrient" role="group" aria-label="이미지 방향">
+        <button type="button" data-v="landscape">가로</button>
+        <button type="button" data-v="portrait">세로</button>
       </div>
     </div>
     <div class="result-img-prev">
@@ -1004,7 +1004,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>이미지 저장</button>
       <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>이미지 공유</button>
     </div>
-    <p class="note" style="text-align: center">手機也可以長按上面的圖片儲存。</p>
+    <p class="note" style="text-align: center">휴대폰은 위 이미지를 길게 눌러 저장할 수도 있습니다.</p>
     <hr>
     <div class="site-link-box">
       <canvas id="qrSmall" role="img" aria-label="사이트 QR 코드"></canvas>
@@ -1127,10 +1127,10 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     return [q, q, x, 1];
   }
   const CR_PRESETS = {
-    official: { cr: officialCr(CR_BASE, CR_TARGET), label: '官方對應：計數 0、1 為 0.018%，計數 2 依 55% 反推，計數 3 必定觸發' },
-    conservative: { cr: [0, 0, 0, 1], label: '下限：只有計數 3 必定觸發' },
-    community: { cr: [0, 0, 0.5, 1], label: '社群推測：計數 2 有 50% (長期 57.1%，比官方高)' },
-    none: { cr: [0, 0, 0, 0], label: '關閉 (5.0 前舊規則 50/50)' },
+    official: { cr: officialCr(CR_BASE, CR_TARGET), label: '공식 기준: 카운트 0·1은 0.018%, 카운트 2는 55%로 역산, 카운트 3은 반드시 발동' },
+    conservative: { cr: [0, 0, 0, 1], label: '하한: 카운트 3에서만 반드시 발동' },
+    community: { cr: [0, 0, 0.5, 1], label: '커뮤니티 추정: 카운트 2에서 50% (장기 57.1%, 공식보다 높음)' },
+    none: { cr: [0, 0, 0, 0], label: '끔 (5.0 이전 50/50 규칙)' },
   };
 
   // 角色目標：targets = [角色一幾隻, 角色二幾隻]。兩個角色活動祈願共享墊抽、大保底與明光計數，
@@ -1709,13 +1709,13 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     ITEMS.forEach((id) => {
       const el = $(id);
       el.classList.toggle('inactive', manual);
-      if (manual) { el.value = '0'; el.title = '點一下恢復原本填的數字'; } else el.removeAttribute('title');
+      if (manual) { el.value = '0'; el.title = '클릭하면 입력했던 숫자로 되돌립니다'; } else el.removeAttribute('title');
     });
     $('budgetBox').classList.toggle('manual', manual);
     $('bRevert').hidden = !manual;
     const canRestore = !manual && String(bm.total || '').trim() !== '';
     $('bTotal').classList.toggle('derived', !manual);
-    if (canRestore) $('bTotal').title = '點一下恢復剛才輸入的 ' + bm.total + ' 抽'; else $('bTotal').removeAttribute('title');
+    if (canRestore) $('bTotal').title = '클릭하면 입력했던 ' + bm.total + '회로 되돌립니다'; else $('bTotal').removeAttribute('title');
     if (manual) $('bTotal').value = bm.total;
   }
   function toManual() {
@@ -1840,10 +1840,10 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     $('chAdd').hidden = ch2; $('chRm').hidden = !ch2; $('chPick').classList.toggle('two', ch2);
     $('wp2Box').hidden = !wp2; $('wpSub1').hidden = !wp2; $('wp2Row').hidden = !wp2;
     $('wpAdd').hidden = wp2; $('wpRm').hidden = !wp2; $('wpPick').classList.toggle('two', wp2);
-    $('wpTLab').textContent = wp2 ? '想抽到幾把 UP 武器' : '想抽到幾把定軌武器';
+    $('wpTLab').textContent = wp2 ? '픽업 무기를 몇 개 뽑을지' : '궤도 지정한 무기를 몇 개 뽑을지';
     // 只有第二個目標時，第一個選單的 0 改叫「這隻不抽」
-    $('chT').options[0].textContent = ch2 ? '這隻不抽' : '不抽角色';
-    $('wpT').options[0].textContent = wp2 ? '這把不抽' : '不抽武器';
+    $('chT').options[0].textContent = ch2 ? '이 캐릭터는 안 뽑음' : '캐릭터 안 뽑음';
+    $('wpT').options[0].textContent = wp2 ? '이 무기는 안 뽑음' : '무기 안 뽑음';
   }
   [['chAdd', 'ch2On', '1', 'chT2'], ['chRm', 'ch2On', '0', 'chAdd'], ['wpAdd', 'wp2On', '1', 'wpT2'], ['wpRm', 'wp2On', '0', 'wpAdd']].forEach(([btn, field, val, focus]) => {
     $(btn).addEventListener('click', () => {
@@ -1903,7 +1903,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   }
 
   // ---- 武器池：現在該怎麼定軌 ----
-  const STRAT_NAME = { optimal: '最佳策略', more: '定軌缺得多的', separate: '分開抽' };
+  const STRAT_NAME = { optimal: '최적 전략', more: '많이 필요한 쪽 지정', separate: '하나씩' };
   function paintAdvice(w) {
     const box = $('wpAdvice');
     const [a, b] = w.targets;
@@ -1913,13 +1913,13 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const save = (adv.keep - adv.best) * per;
     let html = '';
     if (adv.action === 'reset') {
-      html = `現在建議<b>取消定軌，再重新定軌同一把</b>：命定值歸 0，大保底還在，下一把五星一定是兩把 UP 之一，比直接抽平均少約 ${Math.round(save)} 抽。`;
+      html = `추천: <b>궤도 지정을 해제한 뒤 같은 무기를 다시 지정</b>하세요. 운명 포인트는 0이 되지만 확정은 남아서 다음 5성은 반드시 픽업 무기 둘 중 하나이며, 그대로 뽑는 것보다 평균 약 ${Math.round(save)}회 적게 듭니다.`;
     } else if (adv.action === 'switch') {
-      html = `現在建議<b>改定軌${a > 0 ? '另一把' : '你要的那把'}</b>${w.fate ? ' (命定值會歸 0)' : ''}，比維持現在的定軌平均少約 ${Math.round(save)} 抽。`;
+      html = `추천: <b>${a > 0 ? '다른 무기' : '원하는 무기'}로 궤도를 변경</b>하세요${w.fate ? ' (운명 포인트는 0으로 초기화)' : ''}. 지금 궤도를 유지하는 것보다 평균 약 ${Math.round(save)}회 적게 듭니다.`;
     } else if (w.fate) {
-      html = '命定值 1，維持定軌，下一把五星必定是定軌的那把。';
+      html = '운명 포인트 1: 궤도를 유지하세요. 다음 5성은 반드시 지정한 무기입니다.';
     } else if (w.guaranteed) {
-      html = '大保底：下一把五星必定是 UP，兩把各 50%，維持現在的定軌就好。';
+      html = '확정: 다음 5성은 반드시 픽업 (각 50%)이니 지금 궤도를 유지하면 됩니다.';
     }
     box.innerHTML = html;
     box.hidden = !html;
@@ -1973,17 +1973,17 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   });
   paintC6();
 
-  const consTxt = (c) => (c < 0 ? '未持有' : c === 6 ? '滿命' : c + ' 命');
+  const consTxt = (c) => (c < 0 ? '미보유' : c === 6 ? '풀돌' : c === 0 ? '명함' : c + '돌');
   function paintCons() {
     const cons = parseCons($('rfCons').value);
     $('rfCons').value = JSON.stringify(cons);
     $('cons').innerHTML = STD.map((name, i) => {
       const c = cons[i];
       const stars = [1, 2, 3, 4, 5, 6].map((k) =>
-        `<button type="button" data-i="${i}" data-k="${k}" class="${c >= k ? 'on' : ''}" aria-label="${name} ${k} 命" aria-pressed="${c === k}">★</button>`).join('');
+        `<button type="button" data-i="${i}" data-k="${k}" class="${c >= k ? 'on' : ''}" aria-label="${name} ${k}돌" aria-pressed="${c === k}">★</button>`).join('');
       return `<div class="cons-row"><span class="cons-name">${name}<small>${consTxt(c)}</small></span>
-        <button type="button" class="own" data-i="${i}" aria-pressed="${c >= 0}">${c >= 0 ? '持有' : '未持有'}</button>
-        <span class="stars" role="group" aria-label="${name} 命座">${stars}</span></div>`;
+        <button type="button" class="own" data-i="${i}" aria-pressed="${c >= 0}">${c >= 0 ? '보유' : '미보유'}</button>
+        <span class="stars" role="group" aria-label="${name} 돌파">${stars}</span></div>`;
     }).join('');
   }
   $('cons').addEventListener('click', (e) => {
@@ -2003,7 +2003,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   // ---- 從祈願歷史紀錄推算墊抽 ----
   const HIST = {
     char: {
-      pool: '角色活動祈願與角色活動祈願-1', type: '角色', max: 89, startPage: 16,
+      pool: '캐릭터 이벤트 기원 및 캐릭터 이벤트 기원-2', type: '角色', max: 89, startPage: 16,
       what: [['up', '當期 UP 角色'], ['std', '常駐角色 (歪了)']],
       note: (w) => (w === 'std' ? '上次歪了，下一顆五星是大保底' : '下一顆五星是小保底'),
     },
@@ -3158,7 +3158,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const cv = document.createElement('canvas');
     let ctx = cv.getContext('2d');
     // 先載入畫圖要用的字型 (Google Fonts 的中文字是分段載入的，要指定實際會用到的字)
-    const sample = '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건것게겠격결경계고곡공과교구국궤귀규균그금급기까꾸꿀뀌끄나난날남났내너노높누느는늘능니닌다단닫달당대더덜데델도돌동되된됨됩두둘뒤드득든들때떻뚫라락래략량레려력련로록료류률르른를름리릭릴링마만많맞매머먼며면명몇모목못무물뮤뮬므미바밖반받발밝방배번법벤변별보복본볼부분비빛빼뺀뽑뿐사삭산상새서석선설성세션소속손수순숫스습슷승시식신실싶쓰쓸씩아안않았앱야약양어얻업없었엉에여역연였영예오올옵와왔왼요용우운워원위유율으은을음의이인일임입있자작장재저적전절점접정제져조종주준줄줍중지직집째쪽차착창처천첫체초총최추축출충치칙친침카캐커켜코크큰큼킨택터트티파판페평포폰표풀품프픽필하한할함합항해했현화확환회획횟후휴흐히，0123456789+−%';
+    const sample = '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣노높누눌느는늘능늦니닌다단닫달당대더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫라락래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼부분붙브비빌빛빼뺀뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씩아안않압았앱야약양어얻업없었엉에여역연열엽였영예오올옵와왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작장재저적전절점접정제져조종주준줄줍중증지직집째쪽차착창채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟후휴흐히，0123456789+−%';
     try {
       await Promise.race([
         Promise.all([`800 52px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map((f) => document.fonts.load(f, sample))),
@@ -3367,7 +3367,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function renderFlowShare() {
     try {
       await Promise.race([
-        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건것게겠격결경계고곡공과교구국궤귀규균그금급기까꾸꿀뀌끄나난날남났내너노높누느는늘능니닌다단닫달당대더덜데델도돌동되된됨됩두둘뒤드득든들때떻뚫라락래략량레려력련로록료류률르른를름리릭릴링마만많맞매머먼며면명몇모목못무물뮤뮬므미바밖반받발밝방배번법벤변별보복본볼부분비빛빼뺀뽑뿐사삭산상새서석선설성세션소속손수순숫스습슷승시식신실싶쓰쓸씩아안않았앱야약양어얻업없었엉에여역연였영예오올옵와왔왼요용우운워원위유율으은을음의이인일임입있자작장재저적전절점접정제져조종주준줄줍중지직집째쪽차착창처천첫체초총최추축출충치칙친침카캐커켜코크큰큼킨택터트티파판페평포폰표풀품프픽필하한할함합항해했현화확환회획횟후휴흐히，0123456789+−%'))),
+        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣노높누눌느는늘능늦니닌다단닫달당대더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫라락래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼부분붙브비빌빛빼뺀뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씩아안않압았앱야약양어얻업없었엉에여역연열엽였영예오올옵와왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작장재저적전절점접정제져조종주준줄줍중증지직집째쪽차착창채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟후휴흐히，0123456789+−%'))),
         new Promise((r) => setTimeout(r, 3000)),
       ]);
     } catch (e) {}

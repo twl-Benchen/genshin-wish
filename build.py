@@ -102,7 +102,13 @@ def strip_comments(s: str) -> str:
 KEEP = ("STANDARD_5 = [", "STANDARD_5_WEAPONS = [")
 
 
+# 專有名詞保留原文：影片作者與影片標題
+IGNORE = ("一棵平衡樹", "原神武器池重大概率漏洞，5.0 後最優抽卡策略解析")
+
+
 def leftovers(s: str) -> list:
+    for w in IGNORE:
+        s = s.replace(w, "")
     out = []
     for line in strip_comments(s).splitlines():
         if HAN.search(line) and not any(k in line for k in KEEP):

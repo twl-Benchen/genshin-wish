@@ -867,43 +867,43 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <dialog class="hist" id="hist" aria-labelledby="histTitle">
   <form method="dialog" class="hist-in frame" id="histForm">
     <div class="hist-head">
-      <h2 id="histTitle"><span>✦</span>祈願歷史紀錄</h2>
+      <h2 id="histTitle"><span>✦</span>Wish History</h2>
       <button type="submit" class="hist-x" value="cancel" aria-label="Close">✕</button>
     </div>
-    <div class="hist-type"><span>祈願類型</span><b id="histPool">角色活動祈願與角色活動祈願-1</b></div>
-    <p class="note">遊戲內顯示約延遲 1 小時，剛抽完的幾抽要自己加上。</p>
+    <div class="hist-type"><span>Wish Type</span><b id="histPool">Character Event Wish and Character Event Wish-2</b></div>
+    <p class="note">The game’s history lags about an hour behind, so add any pulls you just made.</p>
     <div class="tbl-wrap">
       <table class="gtable hist-tbl">
-        <thead><tr><th>類型</th><th>名稱</th><th>已經墊了</th></tr></thead>
+        <thead><tr><th>Item Type</th><th>Item Name</th><th>Pity so far</th></tr></thead>
         <tbody id="histRows"></tbody>
       </table>
     </div>
     <div class="pager">
-      <button type="button" id="histPrev" aria-label="上一頁">‹</button>
+      <button type="button" id="histPrev" aria-label="Previous page">‹</button>
       <div class="page-slide">
-        <div class="page-now">第<b id="histPageNum">1</b>頁</div>
-        <input type="range" id="histPage" min="1" max="18" step="1" value="1" aria-label="頁數">
+        <div class="page-now">Page <b id="histPageNum">1</b></div>
+        <input type="range" id="histPage" min="1" max="18" step="1" value="1" aria-label="Page">
         <div class="page-ticks" id="histTicks"></div>
       </div>
-      <button type="button" id="histNext" aria-label="下一頁">›</button>
+      <button type="button" id="histNext" aria-label="Next page">›</button>
     </div>
     <div class="hist-opts">
       <div>
-        <span class="lab" id="histWhatLab">這顆五星是</span>
+        <span class="lab" id="histWhatLab">This 5★ was</span>
         <div class="seg full" id="histWhat" role="group" aria-labelledby="histWhatLab"></div>
       </div>
       <div id="histWhenBox" hidden>
-        <span class="lab" id="histWhenLab">在哪一期抽到的</span>
+        <span class="lab" id="histWhenLab">Which banner it came from</span>
         <div class="seg full" id="histWhen" role="group" aria-labelledby="histWhenLab">
-          <button type="button" data-v="now">這一期 (命定值還在)</button>
-          <button type="button" data-v="before">之前的卡池</button>
+          <button type="button" data-v="now">This banner (Fate Points still count)</button>
+          <button type="button" data-v="before">An earlier banner</button>
         </div>
       </div>
     </div>
     <div class="hist-result" id="histResult"></div>
     <div class="hist-actions">
-      <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>取消</button>
-      <button type="submit" class="gbtn" value="apply" id="histApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>套用</button>
+      <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>Cancel</button>
+      <button type="submit" class="gbtn" value="apply" id="histApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>Apply</button>
     </div>
   </form>
 </dialog>
@@ -911,48 +911,48 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <dialog class="hist" id="impDlg" aria-labelledby="impTitle">
   <form method="dialog" class="hist-in frame imp-in" id="impForm">
     <div class="hist-head">
-      <h2 id="impTitle"><span>✦</span>匯入祈願紀錄</h2>
+      <h2 id="impTitle"><span>✦</span>Import wish history</h2>
       <button type="submit" class="hist-x" value="cancel" aria-label="Close">✕</button>
     </div>
     <div class="imp-body">
-    <label class="lab" for="impUrl">祈願紀錄網址</label>
+    <label class="lab" for="impUrl">Wish history URL</label>
     <textarea id="impUrl" class="imp-url" rows="3" spellcheck="false" autocomplete="off" placeholder="https://gs.hoyoverse.com/genshin/event/...#/log"></textarea>
-    <p class="note">網址只用來讀取這次的祈願紀錄，推算都在你的瀏覽器裡完成，不會存起來。</p>
+    <p class="note">The URL is only used to read your wish history this once. Everything is worked out in your browser and nothing is saved.</p>
     <details class="imp-help">
-      <summary>怎麼拿到網址</summary>
-      <div class="seg full imp-os" id="impOs" role="group" aria-label="裝置">
-        <button type="button" data-v="pc">電腦</button>
-        <button type="button" data-v="android">安卓</button>
+      <summary>How to get the URL</summary>
+      <div class="seg full imp-os" id="impOs" role="group" aria-label="Device">
+        <button type="button" data-v="pc">PC</button>
+        <button type="button" data-v="android">Android</button>
         <button type="button" data-v="ios">iOS</button>
       </div>
       <ol data-os="pc">
-        <li>在電腦開啟原神，打開祈願紀錄頁面。</li>
-        <li>按鍵盤的開始鍵搜尋並開啟 Windows PowerShell，貼上下面的指令按 Enter，網址會自動複製到剪貼簿。
+        <li>Open Genshin Impact on your PC and open the Wish History page.</li>
+        <li>Press the Windows key, search for and open Windows PowerShell, paste the command below and press Enter. The URL is copied to your clipboard.
           <pre class="imp-cmd" id="impCmdPc">Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex "&amp;{$((New-Object System.Net.WebClient).DownloadString('https://gist.githubusercontent.com/MadeBaruna/1d75c1d37d19eca71591ec8a31178235/raw/0a2901697f0f1dd9899971c68c03243e240f22fb/getlink.ps1'))} global"</pre>
-          <button type="button" class="gbtn small light" data-copy="impCmdPc"><span class="ic">⧉</span>複製指令</button>
+          <button type="button" class="gbtn small light" data-copy="impCmdPc"><span class="ic">⧉</span>Copy command</button>
         </li>
       </ol>
       <ol data-os="android" hidden>
-        <li>電腦下載 <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener noreferrer">platform-tools</a> 並解壓縮；手機在「設定 > 關於手機 > 軟體資訊」連點「版本號碼」7 次，打開開發者選項。</li>
-        <li>手機打開「USB 偵錯」(三星要先關掉「設定 > 安全性與隱私權 > 自動封鎖程式」)，接上電腦，在 platform-tools 資料夾按右鍵「在終端機中開啟」，執行 <code class="nw">.\adb.exe devices</code> 並在手機上按「允許」。</li>
-        <li>執行下面的指令，再到遊戲裡打開祈願紀錄，畫面會印出網址，整串複製下來。
+        <li>On a PC, download <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener noreferrer">platform-tools</a> and unzip it. On the phone, tap “Build number” 7 times (Settings > About phone > Software information) to turn on Developer options.</li>
+        <li>Turn on “USB debugging” on the phone (on Samsung, first turn off Settings > Security and privacy > Auto Blocker), connect it to the PC, right-click the platform-tools folder and choose “Open in Terminal”, run <code class="nw">.\adb.exe devices</code> and tap “Allow” on the phone.</li>
+        <li>Run the command below, then open Wish History in the game. The URL is printed; copy the whole thing.
           <pre class="imp-cmd" id="impCmdAd">.\adb.exe logcat -T 1 -m 1 -e "OnGetWebViewPageFinish,message[:]https" | Select-String -Pattern "https://\S+#/log" | ForEach-Object { $_.Matches[0].Value }</pre>
-          <button type="button" class="gbtn small light" data-copy="impCmdAd"><span class="ic">⧉</span>複製指令</button>
+          <button type="button" class="gbtn small light" data-copy="impCmdAd"><span class="ic">⧉</span>Copy command</button>
         </li>
-        <li>用完關掉 USB 偵錯、撤銷 USB 偵錯授權，再把自動封鎖程式打開回去。</li>
+        <li>When you’re done, turn off USB debugging, revoke USB debugging authorizations, and turn Auto Blocker back on.</li>
       </ol>
       <ol data-os="ios" hidden>
-        <li>在 App Store 下載 <a href="https://apps.apple.com/app/stream/id1312141691" target="_blank" rel="noopener noreferrer">Stream</a>，開啟後到「設定 > 一般 > VPN 與裝置管理」同意 VPN。</li>
-        <li>在 Stream 點「開始抓包」並同意，選「安裝 CA」下載憑證，再到「設定 > 一般 > VPN 與裝置管理」安裝 Stream Generated CA。</li>
-        <li>開啟原神停在祈願畫面，回到 Stream 點「信任」再按「開始抓包」。</li>
-        <li>回到原神打開祈願歷史紀錄，等頁面載入後回到 Stream 按「停止抓包」。</li>
-        <li>到「抓包歷史」選一筆 .json 結尾的紀錄 (開頭像 <code>https://hk4e-api-os.mihoyo.com/</code>)，在「請求」分頁複製連結貼到上面。</li>
+        <li>Get <a href="https://apps.apple.com/app/stream/id1312141691" target="_blank" rel="noopener noreferrer">Stream</a> from the App Store, open it, then allow the VPN in Settings > General > VPN & Device Management.</li>
+        <li>In Stream, tap Sniff Now and agree, choose Install CA to download the certificate, then install Stream Generated CA in Settings > General > VPN & Device Management.</li>
+        <li>Open Genshin Impact and stay on the Wish screen, go back to Stream, tap Trust and then Sniff Now.</li>
+        <li>Go back to Genshin Impact and open Wish History, wait for it to load, then go back to Stream and tap Stop Sniffing.</li>
+        <li>In Sniff History, pick an entry ending in .json (starting like <code>https://hk4e-api-os.mihoyo.com/</code>), copy the link from the Request tab and paste it above.</li>
       </ol>
-      <p class="note" id="impCredit">方法整理自 <a href="https://paimon.moe/wish/import" target="_blank" rel="noopener noreferrer">paimon.moe 的匯入說明</a>。</p>
+      <p class="note" id="impCredit">Steps adapted from <a href="https://paimon.moe/wish/import" target="_blank" rel="noopener noreferrer">paimon.moe’s import guide</a>.</p>
       <p class="note" id="impCmdMsg" role="status"></p>
     </details>
     <div class="hist-actions">
-      <button type="button" class="gbtn" id="impGo"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>讀取紀錄</button>
+      <button type="button" class="gbtn" id="impGo"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>Read history</button>
     </div>
     <p class="hist-result" id="impMsg" role="status" style="margin: 0" hidden></p>
     <div id="impRes" class="imp-res" hidden>
@@ -960,24 +960,24 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <div class="imp-pool" id="impWeap"></div>
       <div class="hist-opts" id="impWpOpts" hidden>
         <div id="impWhatBox">
-          <span class="lab" id="impWhatLab">上一把五星武器是</span>
+          <span class="lab" id="impWhatLab">Your last 5★ weapon was</span>
           <div class="seg full" id="impWhat" role="group" aria-labelledby="impWhatLab">
-            <button type="button" data-v="course">定軌的武器</button>
-            <button type="button" data-v="other">另一把 UP</button>
+            <button type="button" data-v="course">The charted weapon</button>
+            <button type="button" data-v="other">The other featured one</button>
           </div>
         </div>
         <div>
-          <span class="lab" id="impWhenLab">在哪一期抽到的</span>
+          <span class="lab" id="impWhenLab">Which banner it came from</span>
           <div class="seg full" id="impWhen" role="group" aria-labelledby="impWhenLab">
-            <button type="button" data-v="now">這一期 (命定值還在)</button>
-            <button type="button" data-v="before">之前的卡池</button>
+            <button type="button" data-v="now">This banner (Fate Points still count)</button>
+            <button type="button" data-v="before">An earlier banner</button>
           </div>
         </div>
       </div>
-      <p class="note">遊戲的祈願紀錄大約延遲 1 小時，剛抽完的幾抽要自己加上。</p>
+      <p class="note">The game’s wish history lags about an hour behind, so add any pulls you just made.</p>
       <div class="hist-actions">
-        <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>取消</button>
-        <button type="submit" class="gbtn" value="apply" id="impApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>套用</button>
+        <button type="submit" class="gbtn light" value="cancel"><span class="ic"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span>Cancel</button>
+        <button type="submit" class="gbtn" value="apply" id="impApply"><span class="ic"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="2.6" fill="none"/></svg></span>Apply</button>
       </div>
     </div>
     </div>
@@ -991,9 +991,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <button type="button" class="hist-x" id="resultImgClose" aria-label="Close">✕</button>
     </div>
     <div class="result-img-orient">
-      <div class="seg" id="resultImgOrient" role="group" aria-label="圖片方向">
-        <button type="button" data-v="landscape">橫式</button>
-        <button type="button" data-v="portrait">直式</button>
+      <div class="seg" id="resultImgOrient" role="group" aria-label="Image orientation">
+        <button type="button" data-v="landscape">Landscape</button>
+        <button type="button" data-v="portrait">Portrait</button>
       </div>
     </div>
     <div class="result-img-prev">
@@ -1004,7 +1004,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>Download image</button>
       <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>Share image</button>
     </div>
-    <p class="note" style="text-align: center">手機也可以長按上面的圖片儲存。</p>
+    <p class="note" style="text-align: center">On a phone you can also long-press the image above to save it.</p>
     <hr>
     <div class="site-link-box">
       <canvas id="qrSmall" role="img" aria-label="QR code for this site"></canvas>
@@ -1127,10 +1127,10 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     return [q, q, x, 1];
   }
   const CR_PRESETS = {
-    official: { cr: officialCr(CR_BASE, CR_TARGET), label: '官方對應：計數 0、1 為 0.018%，計數 2 依 55% 反推，計數 3 必定觸發' },
-    conservative: { cr: [0, 0, 0, 1], label: '下限：只有計數 3 必定觸發' },
-    community: { cr: [0, 0, 0.5, 1], label: '社群推測：計數 2 有 50% (長期 57.1%，比官方高)' },
-    none: { cr: [0, 0, 0, 0], label: '關閉 (5.0 前舊規則 50/50)' },
+    official: { cr: officialCr(CR_BASE, CR_TARGET), label: 'Official match: 0.018% at counters 0 and 1, counter 2 worked back from 55%, counter 3 always triggers' },
+    conservative: { cr: [0, 0, 0, 1], label: 'Lower bound: only counter 3 triggers' },
+    community: { cr: [0, 0, 0.5, 1], label: 'Community guess: 50% at counter 2 (57.1% long-run, higher than official)' },
+    none: { cr: [0, 0, 0, 0], label: 'Off (old 50/50 rules before 5.0)' },
   };
 
   // 角色目標：targets = [角色一幾隻, 角色二幾隻]。兩個角色活動祈願共享墊抽、大保底與明光計數，
@@ -1709,13 +1709,13 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     ITEMS.forEach((id) => {
       const el = $(id);
       el.classList.toggle('inactive', manual);
-      if (manual) { el.value = '0'; el.title = '點一下恢復原本填的數字'; } else el.removeAttribute('title');
+      if (manual) { el.value = '0'; el.title = 'Click to restore the number you entered'; } else el.removeAttribute('title');
     });
     $('budgetBox').classList.toggle('manual', manual);
     $('bRevert').hidden = !manual;
     const canRestore = !manual && String(bm.total || '').trim() !== '';
     $('bTotal').classList.toggle('derived', !manual);
-    if (canRestore) $('bTotal').title = '點一下恢復剛才輸入的 ' + bm.total + ' 抽'; else $('bTotal').removeAttribute('title');
+    if (canRestore) $('bTotal').title = 'Click to restore the ' + bm.total + ' pulls you entered'; else $('bTotal').removeAttribute('title');
     if (manual) $('bTotal').value = bm.total;
   }
   function toManual() {
@@ -1840,10 +1840,10 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     $('chAdd').hidden = ch2; $('chRm').hidden = !ch2; $('chPick').classList.toggle('two', ch2);
     $('wp2Box').hidden = !wp2; $('wpSub1').hidden = !wp2; $('wp2Row').hidden = !wp2;
     $('wpAdd').hidden = wp2; $('wpRm').hidden = !wp2; $('wpPick').classList.toggle('two', wp2);
-    $('wpTLab').textContent = wp2 ? '想抽到幾把 UP 武器' : '想抽到幾把定軌武器';
+    $('wpTLab').textContent = wp2 ? 'How many copies of each featured weapon' : 'How many copies of the charted weapon';
     // 只有第二個目標時，第一個選單的 0 改叫「這隻不抽」
-    $('chT').options[0].textContent = ch2 ? '這隻不抽' : '不抽角色';
-    $('wpT').options[0].textContent = wp2 ? '這把不抽' : '不抽武器';
+    $('chT').options[0].textContent = ch2 ? 'Skip this one' : 'No character';
+    $('wpT').options[0].textContent = wp2 ? 'Skip this one' : 'No weapon';
   }
   [['chAdd', 'ch2On', '1', 'chT2'], ['chRm', 'ch2On', '0', 'chAdd'], ['wpAdd', 'wp2On', '1', 'wpT2'], ['wpRm', 'wp2On', '0', 'wpAdd']].forEach(([btn, field, val, focus]) => {
     $(btn).addEventListener('click', () => {
@@ -1903,7 +1903,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   }
 
   // ---- 武器池：現在該怎麼定軌 ----
-  const STRAT_NAME = { optimal: '最佳策略', more: '定軌缺得多的', separate: '分開抽' };
+  const STRAT_NAME = { optimal: 'Best strategy', more: 'Chart the one you need more of', separate: 'One at a time' };
   function paintAdvice(w) {
     const box = $('wpAdvice');
     const [a, b] = w.targets;
@@ -1913,13 +1913,13 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const save = (adv.keep - adv.best) * per;
     let html = '';
     if (adv.action === 'reset') {
-      html = `現在建議<b>取消定軌，再重新定軌同一把</b>：命定值歸 0，大保底還在，下一把五星一定是兩把 UP 之一，比直接抽平均少約 ${Math.round(save)} 抽。`;
+      html = `Now: <b>cancel the Epitomized Path, then chart the same weapon again</b>. Fate Points go to 0 but the guarantee stays, so the next 5★ is always one of the two featured weapons. This saves about ${Math.round(save)} pulls on average.`;
     } else if (adv.action === 'switch') {
-      html = `現在建議<b>改定軌${a > 0 ? '另一把' : '你要的那把'}</b>${w.fate ? ' (命定值會歸 0)' : ''}，比維持現在的定軌平均少約 ${Math.round(save)} 抽。`;
+      html = `Now: <b>chart ${a > 0 ? 'the other weapon' : 'the weapon you want'} instead</b>${w.fate ? ' (Fate Points reset to 0)' : ''}. This saves about ${Math.round(save)} pulls on average compared with keeping the current path.`;
     } else if (w.fate) {
-      html = '命定值 1，維持定軌，下一把五星必定是定軌的那把。';
+      html = '1 Fate Point: keep the path. The next 5★ is always the charted weapon.';
     } else if (w.guaranteed) {
-      html = '大保底：下一把五星必定是 UP，兩把各 50%，維持現在的定軌就好。';
+      html = 'Guaranteed: the next 5★ is always featured (50% each). Just keep the current path.';
     }
     box.innerHTML = html;
     box.hidden = !html;
@@ -1973,17 +1973,17 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   });
   paintC6();
 
-  const consTxt = (c) => (c < 0 ? '未持有' : c === 6 ? '滿命' : c + ' 命');
+  const consTxt = (c) => (c < 0 ? 'Not owned' : 'C' + c);
   function paintCons() {
     const cons = parseCons($('rfCons').value);
     $('rfCons').value = JSON.stringify(cons);
     $('cons').innerHTML = STD.map((name, i) => {
       const c = cons[i];
       const stars = [1, 2, 3, 4, 5, 6].map((k) =>
-        `<button type="button" data-i="${i}" data-k="${k}" class="${c >= k ? 'on' : ''}" aria-label="${name} ${k} 命" aria-pressed="${c === k}">★</button>`).join('');
+        `<button type="button" data-i="${i}" data-k="${k}" class="${c >= k ? 'on' : ''}" aria-label="${name} C${k}" aria-pressed="${c === k}">★</button>`).join('');
       return `<div class="cons-row"><span class="cons-name">${name}<small>${consTxt(c)}</small></span>
-        <button type="button" class="own" data-i="${i}" aria-pressed="${c >= 0}">${c >= 0 ? '持有' : '未持有'}</button>
-        <span class="stars" role="group" aria-label="${name} 命座">${stars}</span></div>`;
+        <button type="button" class="own" data-i="${i}" aria-pressed="${c >= 0}">${c >= 0 ? 'Owned' : 'Not owned'}</button>
+        <span class="stars" role="group" aria-label="${name} constellation">${stars}</span></div>`;
     }).join('');
   }
   $('cons').addEventListener('click', (e) => {
@@ -2003,7 +2003,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   // ---- 從祈願歷史紀錄推算墊抽 ----
   const HIST = {
     char: {
-      pool: '角色活動祈願與角色活動祈願-1', type: '角色', max: 89, startPage: 16,
+      pool: 'Character Event Wish and Character Event Wish-2', type: '角色', max: 89, startPage: 16,
       what: [['up', '當期 UP 角色'], ['std', '常駐角色 (歪了)']],
       note: (w) => (w === 'std' ? '上次歪了，下一顆五星是大保底' : '下一顆五星是小保底'),
     },
