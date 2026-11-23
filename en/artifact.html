@@ -129,7 +129,7 @@ h1 .star { color: var(--star-on); }
 .lang-menu a:hover, .lang-menu a:focus-visible { background: var(--sunken); outline: none; }
 .lang-menu a[aria-current] { font-weight: 700; color: var(--gold); }
 /* 韓文照詞換行 (預設會在任何音節中間斷行) */
-html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+html:lang(ko) body { word-break: keep-all; }
 h1 .nw { white-space: nowrap; }
 /* 只給螢幕閱讀器讀的文字 */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -580,7 +580,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       <fieldset>
         <legend><span class="dot"></span>Reshape guarantee</legend>
         <div class="segs" id="gSeg">
-          <button type="button" data-v="0">No reshape</button>
+          <button type="button" data-v="0">None</button>
           <button type="button" data-v="2">Reshape</button>
           <button type="button" data-v="3">Advanced</button>
           <button type="button" data-v="4">Decreed</button>
@@ -594,7 +594,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     <div class="results">
       <div class="summary">
         <div class="stat hero"><span class="k">All goals met</span><span class="v" id="pct">-</span><span class="s" id="pctDesc"></span></div>
-        <div class="stat"><span class="k" id="need80K">Reshapes for an 80% chance</span><span class="v" id="need80">-</span><span class="s" id="need80Desc"></span></div>
+        <div class="stat"><span class="k" id="need80K">For an 80% chance</span><span class="v" id="need80">-</span><span class="s" id="need80Desc"></span></div>
         <div class="stat"><span class="k">At 4 Dust per version</span><span class="v" id="nUp">-</span><span class="s" id="nUpDesc"></span></div>
       </div>
       <div id="warn"></div>
@@ -1357,8 +1357,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     $('pct').textContent = fmtP(success);
     $('pctDesc').textContent = success > 0 && success < 1 ? `About 1 in ${perOne(success)} succeeds` : (success >= 1 ? 'Always succeeds' : 'Impossible');
     const k80 = E.trialsFor(success, 0.8);
-    $('need80K').textContent = `Tries for an 80% chance (${ACT[act]})`;
-    $('need80').innerHTML = isFinite(k80) ? `${k80.toLocaleString()}<small>pieces</small>` : '-';
+    $('need80K').textContent = `For an 80% chance`;
+    $('need80').innerHTML = isFinite(k80) ? `${k80.toLocaleString()}<small>${k80 === 1 ? 'try' : 'tries'}</small>` : '-';
     $('need80Desc').textContent = need80Sub(k80, act);
     const vt = versionTime(k80, act);
     $('nUp').innerHTML = vt.v; $('nUpDesc').textContent = vt.s;
@@ -1639,7 +1639,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const fin = isFinite(d.k80);
     const cells = [
       [CX, hw, 'All goals met', '', fmtP(d.success), desc, true, ''],
-      [CX + hw + gap, bw, `Tries for an 80% chance (${ACT[d.act]})`, '', fin ? d.k80.toLocaleString() : '-', need80Sub(d.k80, d.act), false, fin ? 'pieces' : ''],
+      [CX + hw + gap, bw, `For an 80% chance`, '', fin ? d.k80.toLocaleString() : '-', need80Sub(d.k80, d.act), false, fin ? (d.k80 === 1 ? 'try' : 'tries') : ''],
       [CX + hw + gap + bw + gap, bw, `At ${PER_VER} Dust per version`, vt.pre || '', vt.main || vt.t, vt.s, false, vt.unit || ''],
     ];
     // 小字 (大約、單位) 是數字的一半大，跟數字之間空 0.25 個小字寬
