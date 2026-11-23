@@ -76,15 +76,15 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .ring .seg.old { stroke: #d39b2f; }
 .ring .seg.new { stroke: #f6e3ac; }
 .ring.full .seg.old, .ring.full .seg { stroke: #ead39b; }
-.ring .hit { fill: none; stroke: transparent; stroke-width: 15; cursor: pointer; pointer-events: stroke; }
+/* 點擊範圍是整個扇形 (從圖示外圍到圓圈外面一截)，比畫出來的弧線大，可以超出圓圈 */
+.ring .hit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }
 .ring .hit:hover + .seg:not(.old):not(.new) { stroke: #9aa2b6; }
 .ring .hit:focus { outline: none; }
-.ring .hit:focus-visible { stroke: rgba(58, 111, 176, .35); }
+.ring .hit:focus-visible { fill: rgba(58, 111, 176, .18); }
 .ring.full .disk, .ring.now .disk { fill: #ead39b; }
 .ring.full .ico, .ring.now .ico { fill: #4a5366; }
 .ring.full .ico-l, .ring.now .ico-l { stroke: #4a5366; }
 .ring.now .glow { fill: none; stroke: #e0a93a; stroke-width: 2; opacity: .9; }
-.prog-foot { display: flex; justify-content: center; }
 
 .results { display: grid; gap: 20px; min-width: 0; }
 .card { padding: 22px; display: grid; gap: 12px; min-width: 0; }
@@ -458,6 +458,10 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
           <button type="button" data-v="3">初始 3 詞條</button>
           <button type="button" data-v="4">初始 4 詞條</button>
         </div>
+        <div class="segs" id="costSeg" role="group" aria-label="這件聖遺物每次重塑用幾個啟聖之塵">
+          <button type="button" data-v="1">花、羽 1 個</button>
+          <button type="button" data-v="2">沙、杯、冠 2 個</button>
+        </div>
       </fieldset>
       <hr>
       <fieldset>
@@ -476,10 +480,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         <div class="prog" id="progBox" hidden>
           <div class="prog-head"><span>聖言解明進度</span><span class="prog-num" id="progNum"></span></div>
           <div class="rings" id="rings" role="group" aria-label="重塑進度"></div>
-          <div class="prog-foot">
-            <span class="mini-segs" id="costSeg" role="group" aria-label="這件聖遺物每次用幾個啟聖之塵"><button type="button" data-v="1">花、羽 1 個</button><button type="button" data-v="2">沙、杯、冠 2 個</button></span>
-          </div>
-          <p class="hint">點圓圈外框選「這次重塑後」的進度：深金色是原本的進度，淡金色是這次重塑加上的，這次圈滿就是高階或諭告重塑。</p>
+          <p class="hint">點圓圈外框選「這次重塑後」的進度</p>
         </div>
         <div class="segs" id="pickSeg" hidden>
           <button type="button" data-v="2">一般重塑</button>
@@ -667,11 +668,16 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     '<path class="ico-l" d="M32 16.5L45 32L32 47.5L19 32Z"/><path class="ico" d="M32 23.2Q33.1 30.9 40.8 32Q33.1 33.1 32 40.8Q30.9 33.1 23.2 32Q30.9 30.9 32 23.2Z"/>',
     '<path class="ico" d="M29.5 21Q31 31.5 41.5 33Q31 34.5 29.5 45Q28 34.5 17.5 33Q28 31.5 29.5 21Z"/><path class="ico" d="M41 17Q41.6 21.4 46 22Q41.6 22.6 41 27Q40.4 22.6 36 22Q40.4 21.4 41 17Z"/><path class="ico-l" d="M21 41.5Q30 49 41 42.5"/>'
   ];
-  // 圓環上第 j 格 (0..5，從 12 點鐘順時針) 的弧線
+  // 圓環上第 j 格 (0..5，從 12 點鐘順時針)：arc 是畫出來的弧線 (格子間留一點縫)，hitArc 是點擊用的扇形 (沒有縫，往外超出圓圈)
+  const rad = d => d * Math.PI / 180, f2 = v => v.toFixed(2);
+  const pt = (r, d) => `${f2(32 + r * Math.cos(rad(d)))} ${f2(32 + r * Math.sin(rad(d)))}`;
   function arc(j) {
-    const R = 26, gap = 7, a0 = (-90 + j * 60 + gap / 2) * Math.PI / 180, a1 = (-90 + (j + 1) * 60 - gap / 2) * Math.PI / 180;
-    const f = v => v.toFixed(2);
-    return `M${f(32 + R * Math.cos(a0))} ${f(32 + R * Math.sin(a0))}A${R} ${R} 0 0 1 ${f(32 + R * Math.cos(a1))} ${f(32 + R * Math.sin(a1))}`;
+    const R = 26, gap = 2.6, a0 = -90 + j * 60 + gap / 2, a1 = -90 + (j + 1) * 60 - gap / 2;
+    return `M${pt(R, a0)}A${R} ${R} 0 0 1 ${pt(R, a1)}`;
+  }
+  function hitArc(j) {
+    const ro = 44, ri = 15, a0 = -90 + j * 60, a1 = a0 + 60;
+    return `M${pt(ro, a0)}A${ro} ${ro} 0 0 1 ${pt(ro, a1)}L${pt(ri, a1)}A${ri} ${ri} 0 0 0 ${pt(ri, a0)}Z`;
   }
   function renderProg() {
     const { before, end, g } = progInfo();
@@ -683,7 +689,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       let segs = '';
       for (let j = 0; j < 6; j++) {
         const a = lo + j + 1, cls = a <= before ? 'old' : a <= end ? 'new' : '';
-        segs += `<path class="hit" d="${arc(j)}" data-a="${a}" tabindex="0" role="button" aria-label="第 ${i + 1} 圈第 ${j + 1} 格" aria-pressed="${a === end}"/><path class="seg ${cls}" d="${arc(j)}"/>`;
+        segs += `<path class="hit" d="${hitArc(j)}" data-a="${a}" tabindex="0" role="button" aria-label="第 ${i + 1} 圈第 ${j + 1} 格" aria-pressed="${a === end}"/><path class="seg ${cls}" d="${arc(j)}"/>`;
       }
       if (i) h += `<span class="link${before >= lo ? ' on' : ''}"></span>`;
       h += `<div class="ring${full ? ' full' : ''}${now ? ' now trig' : ''}"><svg viewBox="0 0 64 64" aria-hidden="false">
@@ -694,7 +700,6 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     // 跟遊戲一樣顯示目前這一圈：原本幾格 → 重塑後幾格
     const ci = Math.min(2, Math.floor(before / 6)), bp = before - ci * 6, ap = Math.min(6, end - ci * 6);
     $('progNum').innerHTML = `${bp}/6 → <span class="up">${ap}/6</span>${g > 2 ? ` <span class="up">${g === 4 ? '諭告' : '高階'}</span>` : ''}`;
-    document.querySelectorAll('#costSeg button').forEach(b => { const on = +b.dataset.v === S.cost; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
 
   const cap = r => Math.min(r.max, N());
@@ -726,6 +731,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   function renderSetup() {
     clamp();
     document.querySelectorAll('#initSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.init));
+    document.querySelectorAll('#costSeg button').forEach(b => { const on = +b.dataset.v === S.cost; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 
     const used = S.rows.map(r => r.stat), lk = locked();
     $('rows').innerHTML = S.rows.map((r, i) => {
@@ -1075,6 +1081,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (resetSim || !sim) { tally = { n: 0, ok: 0 }; batchHtml = ''; newSim(); }
     renderSim();
     armAutoLock();
+    armAutoMax();
   }
 
   // 選定詞條不到兩個時，停在計算分頁超過 2 秒沒有再操作，就依優先順序自動補滿兩個 (第一次來的人不會卡住)
@@ -1091,6 +1098,31 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       free.slice(0, 2 - locked().length).forEach(i => { S.rows[i].lock = true; });
       if (S.gm === '0') S.gm = 'r'; // 跟手動選滿兩個一樣，重塑保底預設勾「重塑」
       refresh(true);
+    }, 2000);
+  }
+
+  /* 兩個選定詞條的「最多跳幾次」加起來比保底 (或合計要求) 少，一定不可能達成：停 2 秒沒操作就自動調高。
+   * 每次加 1 次給目前比較少的那個 (均分)，一樣多時給選定詞條優先順序 (AUTO_LOCK) 比較前面的；只加不減，加到剛好夠 */
+  let autoMaxTimer = 0;
+  function lockedShort() {
+    const lk = locked();
+    if (lk.length !== 2 || lk.some(i => S.rows[i].mode !== 'cnt')) return 0;
+    const need = Math.min(N(), Math.max(effG(), S.comboOn ? S.cJumps : 0));
+    return need - lk.reduce((a, i) => a + cap(S.rows[i]), 0);
+  }
+  function armAutoMax() {
+    clearTimeout(autoMaxTimer);
+    if (lockedShort() <= 0 || curTab !== 'calc') return;
+    autoMaxTimer = setTimeout(() => {
+      let d = lockedShort();
+      if (d <= 0 || curTab !== 'calc') return;
+      const lk = locked().sort((a, b) => AUTO_LOCK.indexOf(S.rows[a].stat) - AUTO_LOCK.indexOf(S.rows[b].stat));
+      lk.forEach(i => { S.rows[i].max = cap(S.rows[i]); });
+      for (; d > 0; d--) {
+        const [a, b] = lk.map(i => S.rows[i]);
+        (b.max < a.max ? b : a).max++;
+      }
+      refresh(false);
     }, 2000);
   }
 
