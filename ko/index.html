@@ -2930,21 +2930,21 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   // 目標與目前狀態的小標籤
   function shareChips(d) {
     const o = d.opt, [C1, C2] = o.character.targets, [W1, W2] = o.weapon.targets;
-    const cons = (n) => (n >= 7 ? '滿命' : (n - 1) + ' 命');
+    const cons = (n) => (n >= 7 ? '풀돌' : n === 1 ? '명함' : (n - 1) + '돌');
     const goals = [], status = [];
     if (C1 + C2 > 0) {
-      if (C1 > 0) goals.push(['c', (C2 > 0 ? '角色一要抽 ' : '角色要抽 ') + C1 + ' 隻 (' + cons(C1) + ')']);
-      if (C2 > 0) goals.push(['c', '角色二要抽 ' + C2 + ' 隻 (' + cons(C2) + ')']);
-      status.push(['s', '角色池已墊 ' + o.character.pity + ' 抽'], ['s', o.character.guaranteed ? '大保底' : '小保底'], ['s', '明光計數 ' + o.character.radiance]);
+      if (C1 > 0) goals.push(['c', (C2 > 0 ? '캐릭터 1 ' : '캐릭터 ') + C1 + '명 (' + cons(C1) + ')']);
+      if (C2 > 0) goals.push(['c', '캐릭터 2 ' + C2 + '명 (' + cons(C2) + ')']);
+      status.push(['s', '캐릭터 스택 ' + o.character.pity], ['s', o.character.guaranteed ? '확정' : '반천장'], ['s', '포착 카운트 ' + o.character.radiance]);
     }
     if (W1 + W2 > 0) {
-      if (W1 > 0) goals.push(['w', '定軌武器要抽 精 ' + W1]);
-      if (W2 > 0) goals.push(['w', '另一把 UP 要抽 精 ' + W2]);
-      if (W1 > 0 && W2 > 0) goals.push(['w', STRAT_NAME[o.weapon.strategy] || '最佳策略']);
-      status.push(['s', '武器池已墊 ' + o.weapon.pity + ' 抽'], ['s', '命定值 ' + o.weapon.fate]);
-      if (o.weapon.guaranteed) status.push(['s', '武器大保底']);
+      if (W1 > 0) goals.push(['w', '지정 무기 ' + W1 + '재련']);
+      if (W2 > 0) goals.push(['w', '다른 픽업 ' + W2 + '재련']);
+      if (W1 > 0 && W2 > 0) goals.push(['w', STRAT_NAME[o.weapon.strategy] || '최적 전략']);
+      status.push(['s', '무기 스택 ' + o.weapon.pity], ['s', '운명 포인트 ' + o.weapon.fate]);
+      if (o.weapon.guaranteed) status.push(['s', '무기 확정']);
     }
-    if (o.refund) status.push(['s', '已計入星輝返還']);
+    if (o.refund) status.push(['s', '별빛 환급 반영']);
     return goals.concat(status);
   }
   function layoutChips(ctx, chips) {
@@ -2971,7 +2971,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 
   // 手上的資源，回傳畫完後的 y
   function shareResources(ctx, d, y) {
-    sectionTitle(ctx, '手上的資源', y + 26);
+    sectionTitle(ctx, '보유 재화', y + 26);
     y += 44;
     const box = (x, w, label, value, sub, hi) => {
       roundRect(ctx, x, y, w, 100, 6); ctx.fillStyle = hi ? K.goldSoft : K.sunken; ctx.fill();
@@ -2982,16 +2982,16 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       if (sub) text(ctx, sub, x + w - 14, y + 30, `400 16px ${FB}`, K.muted, 'right');
     };
     const tuP = d.opt.budget - d.opt.free;
-    const budgetSub = tuP > 0 ? '含課金 ' + unitTxt(d.opt.topup.units) + ' 單 (+' + fmt(tuP) + ' 抽)' : '約 ' + fmt(d.opt.budget * 160) + ' 原石';
+    const budgetSub = tuP > 0 ? '과금 ' + unitTxt(d.opt.topup.units) + '회 포함 (+' + fmt(tuP) + '회)' : '원석 약 ' + fmt(d.opt.budget * 160) + '개';
     if (d.items) {
       const bw = (CW - 3 * 14) / 4;
-      box(CX, bw, '原石', fmt(d.items.primo));
-      box(CX + (bw + 14), bw, '糾纏之緣', fmt(d.items.fate));
-      box(CX + 2 * (bw + 14), bw, '無主星輝', fmt(d.items.star));
-      box(CX + 3 * (bw + 14), bw, '可抽', fmt(d.opt.budget) + ' 抽', '', true);
+      box(CX, bw, '원석', fmt(d.items.primo));
+      box(CX + (bw + 14), bw, '뒤엉킨 인연', fmt(d.items.fate));
+      box(CX + 2 * (bw + 14), bw, '무주의 별빛', fmt(d.items.star));
+      box(CX + 3 * (bw + 14), bw, '가능 횟수', fmt(d.opt.budget) + '회', '', true);
       text(ctx, budgetSub, CX + CW, y + 128, `400 17px ${FB}`, K.muted, 'right');
     } else {
-      box(CX, CW, '可抽 (直接輸入的總抽數)', fmt(d.opt.budget) + ' 抽', budgetSub, true);
+      box(CX, CW, '가능 횟수 (직접 입력)', fmt(d.opt.budget) + '회', budgetSub, true);
     }
     return y + 112;
   }
@@ -3018,20 +3018,20 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       ctx.font = fitFont(ctx, sub, 400, 19, FB, cw2 - 44);
       ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.fillText(sub, cx + 22, cy + 122);
     };
-    card(CX, y, '期望需準備抽數', fmt(st.mean), '抽',
-      d.useNet ? '已扣掉拿回的星輝 (約 ' + fmt(d.raw.mean - st.mean) + ' 抽)' : '約 ' + fmt(st.mean * 160) + ' 原石', true);
-    card(CX + cw2 + 16, y, '一半機率在', fmt(st.p50), '抽內', '一成機率在 ' + fmt(st.p10) + ' 抽內');
-    card(CX, y + 152, '九成機率在', fmt(st.p90), '抽內', '最壞情況 ' + fmt(st.max) + ' 抽');
-    card(CX + cw2 + 16, y + 152, '預算 ' + fmt(d.opt.budget) + ' 抽的達成率', pctTxt(pB), '', short > 0 ? '距離期望還差 ' + fmt(short) + ' 抽' : '已超過期望抽數', false, meterColor(pB));
+    card(CX, y, '필요 횟수 기댓값', fmt(st.mean), '회',
+      d.useNet ? '돌려받은 별빛 반영 (약 ' + fmt(d.raw.mean - st.mean) + '회)' : '원석 약 ' + fmt(st.mean * 160) + '개', true);
+    card(CX + cw2 + 16, y, '50% 확률로', fmt(st.p50), '회 이내', '10% 확률로 ' + fmt(st.p10) + '회 이내');
+    card(CX, y + 152, '90% 확률로', fmt(st.p90), '회 이내', '최악의 경우 ' + fmt(st.max) + '회');
+    card(CX + cw2 + 16, y + 152, '예산 ' + fmt(d.opt.budget) + '회 달성률', pctTxt(pB), '', short > 0 ? '기댓값까지 ' + fmt(short) + '회 부족' : '기댓값 이상', false, meterColor(pB));
     return y + SH.stats;
   }
 
   // 累積達成機率曲線，gh = 圖的高度
   function shareChart(ctx, d, y, gh) {
     const st = d.st;
-    sectionTitle(ctx, '準備幾抽能達成目標', y + 26);
+    sectionTitle(ctx, '목표 달성에 필요한 횟수', y + 26);
     ctx.font = `400 18px ${FB}`;
-    const lg2 = '你的預算', lg1 = '累積達成機率';
+    const lg2 = '내 예산', lg1 = '누적 달성 확률';
     const w2 = ctx.measureText(lg2).width, w1 = ctx.measureText(lg1).width;
     let lx = CX + CW - w2;
     text(ctx, lg2, lx, y + 24, `400 18px ${FB}`, K.muted); ctx.fillStyle = K.ink; ctx.fillRect(lx - 30, y + 16, 22, 3);
@@ -3051,7 +3051,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     });
     for (let x = 0; x <= xMax + 1e-9; x += step) if (X(xMax) - X(x) >= 48) text(ctx, String(x), X(x), Y(0) + 28, `400 16px ${FN}`, K.muted, 'center');
     text(ctx, String(xMax), X(xMax), Y(0) + 28, `700 16px ${FN}`, K.ink, 'center');
-    text(ctx, '抽數', CX + CW, Y(0) + 28, `400 16px ${FB}`, K.muted, 'right');
+    text(ctx, '횟수', CX + CW, Y(0) + 28, `400 16px ${FB}`, K.muted, 'right');
     const lim = Math.min(xMax, cdf.length - 1), bx = Math.min(budget, lim);
     ctx.beginPath(); ctx.moveTo(X(0), Y(0));
     for (let i = 0; i <= bx; i++) ctx.lineTo(X(i), Y(cdf[i]));
@@ -3069,20 +3069,20 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       ctx.beginPath(); ctx.arc(X(n), py, 6, 0, Math.PI * 2); ctx.fillStyle = K.surface; ctx.fill();
       ctx.strokeStyle = K.gold; ctx.lineWidth = 3; ctx.stroke();
       text(ctx, lab, X(n) + 10, py + 24, `700 18px ${FN}`, K.ink);
-      text(ctx, n + ' 抽', X(n) + 10, py + 46, `700 18px ${FB}`, K.ink);
+      text(ctx, n + '회', X(n) + 10, py + 46, `700 18px ${FB}`, K.ink);
     });
     if (budget <= xMax) {
       ctx.strokeStyle = K.ink; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(X(budget), Y(1) - 4); ctx.lineTo(X(budget), Y(0)); ctx.stroke();
       // 「預算 N 抽」放在預算線正上方，太靠左右邊界時往內推
-      const bTxt = '預算 ' + budget + ' 抽';
+      const bTxt = '예산 ' + budget + '회';
       ctx.font = `700 17px ${FN}`;
       const hw = ctx.measureText(bTxt).width / 2;
       text(ctx, bTxt, Math.max(CX + m.l + hw, Math.min(CX + CW - hw, X(budget))), Y(1) - 14, `700 17px ${FN}`, K.ink, 'center');
       const pb = st.within(budget), by = Y(pb), left = X(budget) - 170 > CX + m.l;
       ctx.beginPath(); ctx.arc(X(budget), by, 7, 0, Math.PI * 2); ctx.fillStyle = K.ink; ctx.fill();
       ctx.strokeStyle = K.surface; ctx.lineWidth = 3; ctx.stroke();
-      text(ctx, budget + ' 抽 · ' + pctTxt(pb), X(budget) + (left ? -14 : 14), by - 12, `700 18px ${FN}`, K.ink, left ? 'right' : 'left');
+      text(ctx, budget + '회 · ' + pctTxt(pb), X(budget) + (left ? -14 : 14), by - 12, `700 18px ${FN}`, K.ink, left ? 'right' : 'left');
     }
     return y + gh;
   }
@@ -3090,14 +3090,14 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   // 里程碑表：右邊幾欄靠右對齊，欄寬變寬時多出來的空間給「目標」
   function shareTable(ctx, d, y, big) {
     const T = TB(big);
-    sectionTitle(ctx, '每個里程碑', y + 26, '抽數為累計，照排好的順序');
+    sectionTitle(ctx, '단계별 목표', y + 26, '누적 횟수, 정한 순서대로');
     y += 48;
     // 欄位 (跟網頁一樣)：目標 | 需準備 (平均) | 九成機率 | 最多 | N 抽內達成率，表頭全部置中，數字欄置中，目標欄內容靠左
     const nw = big ? 150 : 124, rw = T.meter + (big ? 150 : 128);
     const xR = CW - rw, x3 = xR - nw, x2 = x3 - nw, x1 = x2 - nw; // 各欄左邊界 (相對 CX)
     const cols = [
-      { t: '目標', l: 0, r: x1 }, { t: '需準備 (平均)', l: x1, r: x2 }, { t: '九成機率', l: x2, r: x3 },
-      { t: '最多', l: x3, r: xR }, { t: fmt(d.opt.budget) + ' 抽內達成率', l: xR, r: CW },
+      { t: '목표', l: 0, r: x1 }, { t: '필요 (평균)', l: x1, r: x2 }, { t: '90% 확률', l: x2, r: x3 },
+      { t: '최대', l: x3, r: xR }, { t: fmt(d.opt.budget) + '회 내 달성률', l: xR, r: CW },
     ];
     const mid0 = (c) => CX + (c.l + c.r) / 2;
     const rowH = T.row, th = T.head, tw = CW, th0 = y, mid = rowH / 2; // mid：列的垂直中線
@@ -3142,10 +3142,10 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     roundRect(ctx, CX - 4, y - 4, 213, 213, 8); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.strokeStyle = K.frame; ctx.lineWidth = 1.5; ctx.stroke();
     drawQR(ctx, CX, y, 5, '#2f3441', '#fffaf0');
     const fx = CX + 240, fw = CW - 240;
-    text(ctx, '一起來算算看要幾抽', fx, y + 62, `600 34px ${FD}`, K.ink);
+    text(ctx, '몇 번 뽑아야 할지 계산해 보세요', fx, y + 62, `600 34px ${FD}`, K.ink);
     text(ctx, SITE.replace('https://', '').replace(/\/$/, ''), fx, y + 106, `600 22px ${FN}`, K.gold);
-    const l1 = '掃描 QR code 或前往網址，輸入你的墊抽和原石';
-    const l2 = '逐抽機率採用社群擬合模型，結果僅供參考，與米哈遊官方無關。';
+    const l1 = 'QR 코드를 스캔하거나 사이트에 접속해 스택과 원석을 입력하세요';
+    const l2 = '회차별 확률은 커뮤니티 추정 모델입니다. 결과는 참고용이며 HoYoverse와 관계없습니다.';
     ctx.font = fitFont(ctx, l1, 400, 18, FB, fw); ctx.fillStyle = K.muted; ctx.textAlign = 'left'; ctx.fillText(l1, fx, y + 144);
     ctx.font = fitFont(ctx, l2, 400, 16, FB, fw); ctx.fillText(l2, fx, y + 176);
     return y + 214;
@@ -3159,7 +3159,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const cv = document.createElement('canvas');
     let ctx = cv.getContext('2d');
     // 先載入畫圖要用的字型 (Google Fonts 的中文字是分段載入的，要指定實際會用到的字)
-    const sample = '·»…→↓↗−≡✓✦⧉「」가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣네년노높누눌느는늘능늦니닌다단닫달당대댓더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫뛰라락람래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마막만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼봉부분붙브비빈빌빛빼뺀뺐뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씁씩아악안않알압았앱야약양어얻업없었엉에여역연열엽였영예오온올옵와완왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작잠장재저적전절점접정제져조족종주준줄줍중증지직집째쪽차착창찾채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판패페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟효후휴흐히0123456789+−%';
+    const sample = '·»…→↓↗−≡✓✦⧉「」가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣네년노높누눌느는늘능늦니닌다단닫달당대댓더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫뛰라락람래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마막만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼봉부분붙브비빈빌빛빼뺀뺐뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씁씩아악안않알압았앱야약양어얻업없었엉에여역연열엽였영예오온올옵와완왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작잠장재저적전절점접정제져조족종주준줄줍중증지직집째쪽차착참창찾채처천첫체초총최추축출충취치칙친침카캐캔캡커켜켭코크큰클큼키킨탕택탭터트티파판패페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟효후휴흐히0123456789+−%';
     try {
       await Promise.race([
         Promise.all([`800 52px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map((f) => document.fonts.load(f, sample))),
@@ -3225,7 +3225,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     let y = wy + 64;
     // 標題與日期 (橫跨整張圖)
     text(ctx, '✦', CX, y + 20, `800 44px ${FD}`, K.star);
-    text(ctx, '原神期望抽數計算', CX + 56, y + 22, `800 50px ${FD}`, K.ink);
+    text(ctx, '원신 기원 기대 횟수 계산기', CX + 56, y + 22, `800 50px ${FD}`, K.ink);
     const now = new Date();
     const ds = now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0');
     text(ctx, ds, CX + CW, y + 18, `400 20px ${FN}`, K.muted, 'right');
@@ -3276,11 +3276,11 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     $('resultImgOrient').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === shareMode() ? 'true' : 'false'));
   }
   let shareKind = 'result';
-  const shareName = () => { const n = new Date(); return (shareKind === 'flow' ? '原神抽卡流程圖-' : '原神期望抽數-') + n.getFullYear() + String(n.getMonth() + 1).padStart(2, '0') + String(n.getDate()).padStart(2, '0') + '.png'; };
+  const shareName = () => { const n = new Date(); return (shareKind === 'flow' ? '원신-기원-흐름도-' : '원신-기원-기대횟수-') + n.getFullYear() + String(n.getMonth() + 1).padStart(2, '0') + String(n.getDate()).padStart(2, '0') + '.png'; };
   async function openShare() {
     if (!shareData || !shareData.has) return;
     const dlg = $('resultImgDlg');
-    shareKind = 'result'; $('resultImgTitle').lastChild.textContent = '分享結果'; $('resultImgOrient').parentElement.hidden = false;
+    shareKind = 'result'; $('resultImgTitle').lastChild.textContent = '결과 공유'; $('resultImgOrient').parentElement.hidden = false;
     $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '이미지 만드는 중…';
     $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
     paintQrSmall();
@@ -3290,7 +3290,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     try {
       const cv = await renderShare(shareMode());
       if (ticket !== openShare.ticket) return; // 等圖的時候又切換了方向，交給後來那次
-      $('resultImgPic').alt = '這次計算結果的分享圖 (' + (shareMode() === 'portrait' ? '直式' : '橫式') + ')';
+      $('resultImgPic').alt = '이번 계산 결과 이미지 (' + (shareMode() === 'portrait' ? '세로' : '가로') + ')';
       shareBlob = await new Promise((r) => cv.toBlob(r, 'image/png'));
       if (shareUrl) URL.revokeObjectURL(shareUrl);
       shareUrl = URL.createObjectURL(shareBlob);
@@ -3323,7 +3323,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   $('resultImgSend').addEventListener('click', async () => {
     try {
       const file = new File([shareBlob], shareName(), { type: 'image/png' });
-      await navigator.share({ files: [file], title: shareKind === 'flow' ? '原神抽卡流程圖' : '原神期望抽數計算', text: SITE });
+      await navigator.share({ files: [file], title: shareKind === 'flow' ? '원신 기원 흐름도' : '원신 기원 기대 횟수 계산기', text: SITE });
     } catch (e) {}
   });
   $('copyUrl').addEventListener('click', () => {
@@ -3368,13 +3368,13 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function renderFlowShare() {
     try {
       await Promise.race([
-        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·»…→↓↗−≡✓✦⧉「」가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣네년노높누눌느는늘능늦니닌다단닫달당대댓더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫뛰라락람래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마막만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼봉부분붙브비빈빌빛빼뺀뺐뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씁씩아악안않알압았앱야약양어얻업없었엉에여역연열엽였영예오온올옵와완왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작잠장재저적전절점접정제져조족종주준줄줍중증지직집째쪽차착창찾채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판패페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟효후휴흐히0123456789+−%'))),
+        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·»…→↓↗−≡✓✦⧉「」가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣네년노높누눌느는늘능늦니닌다단닫달당대댓더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫뛰라락람래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마막만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼봉부분붙브비빈빌빛빼뺀뺐뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씁씩아악안않알압았앱야약양어얻업없었엉에여역연열엽였영예오온올옵와완왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작잠장재저적전절점접정제져조족종주준줄줍중증지직집째쪽차착참창찾채처천첫체초총최추축출충취치칙친침카캐캔캡커켜켭코크큰클큼키킨탕택탭터트티파판패페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟효후휴흐히0123456789+−%'))),
         new Promise((r) => setTimeout(r, 3000)),
       ]);
     } catch (e) {}
     const secs = [
-      { svg: document.querySelector('#flowChar .flow-svg'), title: '角色池：這顆五星會不會歪？', key: ['明光計數：歪一次 +1，贏一次 −1，最多 3', '觸發後回到 1，所以觸發過後最多再歪兩次', '官方保證連續歪三次必定觸發，「回到 1」和「贏一次 −1」是社群模型的設定'] },
-      { svg: document.querySelector('#flowWeap .flow-svg'), title: '武器池：這把五星是不是定軌那把？', key: ['命定值：抽到不是定軌的那把就變 1', '換期、換定軌或取消定軌會歸 0'] },
+      { svg: document.querySelector('#flowChar .flow-svg'), title: '캐릭터 기원: 이번 5성은 픽뚫일까?', key: ['별빛 포착 카운트: 픽뚫 +1, 픽업 −1, 최대 3', '발동하면 1로 돌아가므로 발동 후 픽뚫은 최대 2번까지', '3번 연속 픽뚫이면 반드시 발동하는 것은 공식 보장, 「1로 복귀」와 「픽업 시 −1」은 커뮤니티 모델의 설정'] },
+      { svg: document.querySelector('#flowWeap .flow-svg'), title: '무기 기원: 이번 5성은 지정한 무기일까?', key: ['운명 포인트: 지정하지 않은 무기가 나오면 1이 됨', '기원이 바뀌거나 궤도를 변경·해제하면 0으로 초기화'] },
     ];
     const charts = await Promise.all(secs.map((s) => loadImg(flowSvgSrc(s.svg))));
     SW = 1920;
@@ -3411,7 +3411,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     });
     let y = wy + 64;
     text(ctx, '✦', CX, y + 20, `800 44px ${FD}`, K.star);
-    text(ctx, '原神抽卡流程圖', CX + 56, y + 22, `800 50px ${FD}`, K.ink);
+    text(ctx, '원신 기원 흐름도', CX + 56, y + 22, `800 50px ${FD}`, K.ink);
     const now = new Date();
     text(ctx, now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0'), CX + CW, y + 18, `400 20px ${FN}`, K.muted, 'right');
     y += headH;
@@ -3437,9 +3437,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
         roundRect(ctx, CX - 4, y - 4, QR, QR, 8); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.strokeStyle = K.frame; ctx.lineWidth = 1.5; ctx.stroke();
         drawQR(ctx, CX, y, 5, '#2f3441', '#fffaf0');
         const fx = CX + 240;
-        text(ctx, '掃描 QR code 自己算算看要幾抽', fx, y + 70, `600 30px ${FD}`, K.ink);
+        text(ctx, 'QR 코드를 스캔해 내 횟수를 계산해 보세요', fx, y + 70, `600 30px ${FD}`, K.ink);
         text(ctx, SITE.replace('https://', '').replace(/\/$/, ''), fx, y + 112, `600 22px ${FN}`, K.gold);
-        text(ctx, '流程圖只列出判斷順序，詳細機率請看網站的抽卡規則。與米哈遊官方無關。', fx, y + 150, `400 17px ${FB}`, K.muted);
+        text(ctx, '흐름도는 판정 순서만 보여줍니다. 자세한 확률은 사이트의 「기원 규칙」을 보세요. HoYoverse와 관계없습니다.', fx, y + 150, `400 17px ${FB}`, K.muted);
         text(ctx, s.key[0], CX + CW, y + 70, `700 22px ${FB}`, K.ink, 'right');
         text(ctx, s.key[1], CX + CW, y + 106, `400 20px ${FB}`, K.muted, 'right');
       }
@@ -3448,7 +3448,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   }
   async function openFlowShare() {
     const dlg = $('resultImgDlg');
-    shareKind = 'flow'; $('resultImgTitle').lastChild.textContent = '分享流程圖'; $('resultImgOrient').parentElement.hidden = true;
+    shareKind = 'flow'; $('resultImgTitle').lastChild.textContent = '흐름도 공유'; $('resultImgOrient').parentElement.hidden = true;
     $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '이미지 만드는 중…';
     $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
     paintQrSmall();
@@ -3457,7 +3457,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     try {
       const cv = await renderFlowShare();
       if (ticket !== openShare.ticket) return;
-      $('resultImgPic').alt = '角色池與武器池的抽卡流程圖';
+      $('resultImgPic').alt = '캐릭터 기원과 무기 기원 흐름도';
       shareBlob = await new Promise((r) => cv.toBlob(r, 'image/png'));
       if (shareUrl) URL.revokeObjectURL(shareUrl);
       shareUrl = URL.createObjectURL(shareBlob);
