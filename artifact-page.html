@@ -83,10 +83,9 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .ring.full .disk, .ring.now .disk { fill: #eacc8f; }
 .ring.full .ico, .ring.now .ico { fill: #494e5d; }
 .ring.full .ico-l, .ring.now .ico-l { stroke: #494e5d; }
-/* 這次圈滿的那一圈：外面一圈金黃色光暈 (像遊戲裡亮起來的樣子)，慢慢呼吸 */
-.ring.now .glow { animation: ring-glow 2.4s ease-in-out infinite; transform-origin: 32px 32px; }
-@keyframes ring-glow { 0%, 100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .ring.now .glow { animation: none; } }
+.ring .track { fill: none; stroke: #494e5d; stroke-width: 8; }
+/* 這次圈滿的那一圈：深藍色底環加外面一圈橘色框線 */
+.ring.now .glow { fill: none; stroke: #e0a93a; stroke-width: 2; opacity: .9; }
 
 .results { display: grid; gap: 20px; min-width: 0; }
 .card { padding: 22px; display: grid; gap: 12px; min-width: 0; }
@@ -670,8 +669,6 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     '<path class="ico-l" d="M32 16.5L45 32L32 47.5L19 32Z"/><path class="ico" d="M32 23.2Q33.1 30.9 40.8 32Q33.1 33.1 32 40.8Q30.9 33.1 23.2 32Q30.9 30.9 32 23.2Z"/>',
     '<path class="ico" d="M29.5 21Q31 31.5 41.5 33Q31 34.5 29.5 45Q28 34.5 17.5 33Q28 31.5 29.5 21Z"/><path class="ico" d="M41 17Q41.6 21.4 46 22Q41.6 22.6 41 27Q40.4 22.6 36 22Q40.4 21.4 41 17Z"/><path class="ico-l" d="M21 41.5Q30 49 41 42.5"/>'
   ];
-  // 光暈：圓圈外面一圈金黃色的放射漸層，中心跟圓圈一樣亮，往外淡掉
-  const GLOW = '<defs><radialGradient id="ringGlow"><stop offset="55%" stop-color="#ffe27a" stop-opacity="1"/><stop offset="70%" stop-color="#ffc93a" stop-opacity=".75"/><stop offset="85%" stop-color="#ffb627" stop-opacity=".3"/><stop offset="100%" stop-color="#ffb627" stop-opacity="0"/></radialGradient></defs><circle class="glow" cx="32" cy="32" r="46" fill="url(#ringGlow)" pointer-events="none"/>';
   // 圓環上第 j 格 (0..5，從 12 點鐘順時針)：arc 是畫出來的弧線 (格子間留一點縫)，hitArc 是點擊用的扇形 (沒有縫，往外超出圓圈)
   const rad = d => d * Math.PI / 180, f2 = v => v.toFixed(2);
   const pt = (r, d) => `${f2(32 + r * Math.cos(rad(d)))} ${f2(32 + r * Math.sin(rad(d)))}`;
@@ -697,7 +694,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       }
       if (i) h += `<span class="link${end >= lo ? ' on' : ''}"></span>`; // 左邊那圈 (重塑後) 滿了就亮
       h += `<div class="ring${full ? ' full' : ''}${now ? ' now trig' : ''}"><svg viewBox="0 0 64 64" aria-hidden="false">
-        ${now ? GLOW : ''}<circle class="disk" cx="32" cy="32" r="28.25"/>
+        <circle class="disk" cx="32" cy="32" r="30.5"/>${now ? '<circle class="track" cx="32" cy="32" r="26"/><circle class="glow" cx="32" cy="32" r="31.8"/>' : ''}
         ${RING_ICON[i === 2 ? 1 : 0]}${segs}</svg><span>${now ? '這次觸發' : names[i]}</span></div>`;
     }
     $('rings').innerHTML = h;
