@@ -15,7 +15,7 @@ img { max-width: 100%; }
 <link rel="alternate" hreflang="ja" href="https://twl-benchen.github.io/genshin-wish/ja/">
 <link rel="alternate" hreflang="ko" href="https://twl-benchen.github.io/genshin-wish/ko/">
 <link rel="alternate" hreflang="x-default" href="https://twl-benchen.github.io/genshin-wish/">
-<title>原神期望抽數計算</title>
+<title>원신 기원 기대 횟수 계산기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -477,7 +477,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <body>
 <div class="wrap">
   <div class="site-head">
-    <a class="switch-link" href="artifact.html" aria-label="切換到聖遺物重塑計算" title="聖遺物重塑計算：副詞條升級跳次數與數值的成功機率、重塑模擬">
+    <a class="switch-link" href="artifact.html" aria-label="성유물 재구축 계산기로 전환" title="성유물 재구축 계산기: 부옵 강화 횟수와 수치의 성공 확률, 재구축 시뮬레이터">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <defs><linearGradient id="sw-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5366"/><stop offset="1" stop-color="#2B3142"/></linearGradient></defs>
         <circle cx="24" cy="24" r="21" fill="url(#sw-bg)" stroke="#D3BC8E" stroke-width="1.5"/>
@@ -485,138 +485,138 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
         <g fill="#D3BC8E"><path d="M24 .8 25.6 3 24 5.2 22.4 3Z"/><path d="M24 42.8 25.6 45 24 47.2 22.4 45Z"/><path d="M.8 24 3 22.4 5.2 24 3 25.6Z"/><path d="M42.8 24 45 22.4 47.2 24 45 25.6Z"/></g>
         <g fill="#D3BC8E"><ellipse cx="24" cy="16.5" rx="3.6" ry="6.2" transform="rotate(0 24 24)" opacity=".9"/><ellipse cx="24" cy="16.5" rx="3.6" ry="6.2" transform="rotate(72 24 24)" opacity=".9"/><ellipse cx="24" cy="16.5" rx="3.6" ry="6.2" transform="rotate(144 24 24)" opacity=".9"/><ellipse cx="24" cy="16.5" rx="3.6" ry="6.2" transform="rotate(216 24 24)" opacity=".9"/><ellipse cx="24" cy="16.5" rx="3.6" ry="6.2" transform="rotate(288 24 24)" opacity=".9"/><circle cx="24" cy="24" r="3.2" fill="#2B3142" stroke="#F2D99B" stroke-width="1.4"/></g>
       </svg>
-      <span>聖遺物</span>
+      <span>성유물</span>
     </a>
     <header>
-      <h1><span class="star">✦</span> 原神期望抽數計算</h1>
-      <p class="lede">輸入想抽的目標和手上的資源，算出抽到的機率。</p>
+      <h1><span class="star">✦</span> 원신 기원 기대 횟수 계산기</h1>
+      <p class="lede">뽑고 싶은 목표와 보유 재화를 입력하면 획득 확률을 계산합니다.</p>
     </header>
     <details class="lang-switch"><summary aria-label="언어"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 8h12.4M8 1.6c-3.2 3.6-3.2 9.2 0 12.8M8 1.6c3.2 3.6 3.2 9.2 0 12.8" fill="none" stroke="currentColor" stroke-width="1.1"/></svg><span>한국어</span></summary><div class="lang-menu"><a href="../" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a href="../en/" hreflang="en" lang="en">English</a><a href="../ja/" hreflang="ja" lang="ja">日本語</a><a href="../ko/" hreflang="ko" lang="ko" aria-current="true">한국어</a></div></details><script>document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href') + location.hash; }));document.addEventListener('click', e => { const d = document.querySelector('.lang-switch'); if (d && d.open && !d.contains(e.target)) d.open = false; });</script>
   </div>
 
   <div class="tabbar">
-    <nav class="tabs" role="tablist" aria-label="頁面">
-      <button type="button" role="tab" id="tabBtnCalc" aria-controls="tabCalc" aria-selected="true">計算</button>
-      <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">抽卡規則</button>
+    <nav class="tabs" role="tablist" aria-label="페이지">
+      <button type="button" role="tab" id="tabBtnCalc" aria-controls="tabCalc" aria-selected="true">계산</button>
+      <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">기원 규칙</button>
     </nav>
-    <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span><span id="resultImgLabel">分享結果</span></button>
+    <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span><span id="resultImgLabel">결과 공유</span></button>
   </div>
 
   <div class="layout" id="tabCalc" role="tabpanel" aria-labelledby="tabBtnCalc">
     <form class="panel frame" id="form" autocomplete="off">
       <div class="imp-row">
-        <button type="button" class="gbtn small" id="impOpen"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>匯入祈願紀錄</button>
+        <button type="button" class="gbtn small" id="impOpen"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>기원 기록 가져오기</button>
       </div>
 
       <hr>
 
       <fieldset>
-        <legend><span class="dot c"></span>角色活動祈願</legend>
+        <legend><span class="dot c"></span>캐릭터 이벤트 기원</legend>
         <div class="field">
-          <span class="lab-row"><label for="chT" id="chTLab" class="sr-only">想抽到幾隻 UP 角色</label><span class="info-wrap" id="ch2Info" hidden><button type="button" class="info" aria-label="兩隻角色說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">「角色活動祈願」和「角色活動祈願-2」共享墊抽、大保底和明光計數。</span></span></span>
+          <span class="lab-row"><label for="chT" id="chTLab" class="sr-only">픽업 캐릭터를 몇 명 뽑을지</label><span class="info-wrap" id="ch2Info" hidden><button type="button" class="info" aria-label="캐릭터 2명 설명" aria-expanded="false">i</button><span class="info-pop" role="tooltip">「캐릭터 이벤트 기원」과 「캐릭터 이벤트 기원-2」는 스택, 확정, 별빛 포착 카운트를 공유합니다.</span></span></span>
           <div class="pick" id="chPick">
-            <div class="pk"><label class="sublab" for="chT" id="chSub1" hidden>角色一</label>
+            <div class="pk"><label class="sublab" for="chT" id="chSub1" hidden>캐릭터 1</label>
             <select id="chT">
-              <option value="0">不抽角色</option>
-              <option value="1">1 隻 (0 命)</option>
-              <option value="2" selected>2 隻 (1 命)</option>
-              <option value="3">3 隻 (2 命)</option>
-              <option value="4">4 隻 (3 命)</option>
-              <option value="5">5 隻 (4 命)</option>
-              <option value="6">6 隻 (5 命)</option>
-              <option value="7">7 隻 (滿命)</option>
+              <option value="0">캐릭터 안 뽑음</option>
+              <option value="1">1명 (명함)</option>
+              <option value="2" selected>2명 (1돌)</option>
+              <option value="3">3명 (2돌)</option>
+              <option value="4">4명 (3돌)</option>
+              <option value="5">5명 (4돌)</option>
+              <option value="6">6명 (5돌)</option>
+              <option value="7">7명 (풀돌)</option>
             </select></div>
-            <div class="pk" id="ch2Box" hidden><label class="sublab" for="chT2">角色二</label>
+            <div class="pk" id="ch2Box" hidden><label class="sublab" for="chT2">캐릭터 2</label>
               <select id="chT2">
-                <option value="1" selected>1 隻 (0 命)</option>
-                <option value="2">2 隻 (1 命)</option>
-                <option value="3">3 隻 (2 命)</option>
-                <option value="4">4 隻 (3 命)</option>
-                <option value="5">5 隻 (4 命)</option>
-                <option value="6">6 隻 (5 命)</option>
-                <option value="7">7 隻 (滿命)</option>
+                <option value="1" selected>1명 (명함)</option>
+                <option value="2">2명 (1돌)</option>
+                <option value="3">3명 (2돌)</option>
+                <option value="4">4명 (3돌)</option>
+                <option value="5">5명 (4돌)</option>
+                <option value="6">6명 (5돌)</option>
+                <option value="7">7명 (풀돌)</option>
               </select></div>
-            <button type="button" class="addbtn" id="chAdd" aria-label="再加一隻 UP 角色 (另一個角色活動祈願)"><b>+</b>另一個角色</button>
-            <button type="button" class="addbtn rm" id="chRm" aria-label="移除角色二" hidden>移除</button>
+            <button type="button" class="addbtn" id="chAdd" aria-label="다른 픽업 캐릭터 추가 (다른 캐릭터 이벤트 기원)"><b>+</b>다른 캐릭터</button>
+            <button type="button" class="addbtn rm" id="chRm" aria-label="캐릭터 2 삭제" hidden>삭제</button>
           </div>
           <input type="hidden" id="ch2On" value="0">
         </div>
         <div class="pool-rest" id="chRest">
         <div class="row2">
           <div class="field">
-            <label for="chPity">已墊抽數</label>
+            <label for="chPity">현재 스택</label>
             <div class="inline">
-              <button type="button" class="gbtn small" data-hist="char" aria-label="從祈願紀錄推算角色池墊抽"><span class="ic">≡</span>算抽數</button>
+              <button type="button" class="gbtn small" data-hist="char" aria-label="기원 기록으로 캐릭터 기원 스택 계산"><span class="ic">≡</span>세기</button>
               <input type="number" id="chPity" min="0" max="89" value="20" inputmode="numeric">
             </div>
           </div>
           <div class="field">
-            <span class="lab-row"><label for="chC">明光計數</label><span class="info-wrap"><button type="button" class="info" aria-label="明光計數說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">捕獲明光：小保底歪一次加 1，沒歪一次減 1，最多 3，觸發明光後回到 1。官方只確認連續三輪「先歪，再靠大保底拿到 UP」之後，下一顆五星必定觸發捕獲明光。</span></span></span>
-            <div class="seg num-seg" data-for="chC" role="group" aria-label="明光計數"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
+            <span class="lab-row"><label for="chC">별빛 포착 카운트</label><span class="info-wrap"><button type="button" class="info" aria-label="별빛 포착 카운트 설명" aria-expanded="false">i</button><span class="info-pop" role="tooltip">별빛 포착: 픽뚫이 나면 +1, 픽업을 뽑으면 −1, 최대 3이며 별빛 포착이 발동하면 1로 돌아갑니다. 공식적으로 확인된 것은 「픽뚫 후 확정으로 픽업 획득」을 3번 연속 반복하면 다음 5성에서 반드시 별빛 포착이 발동한다는 것뿐입니다.</span></span></span>
+            <div class="seg num-seg" data-for="chC" role="group" aria-label="별빛 포착 카운트"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
             <input type="hidden" id="chC" value="1">
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="chG"> 大保底 (上次五星角色是常駐)</label>
+        <label class="check"><input type="checkbox" id="chG"> 확정 (지난 5성이 상시 캐릭터)</label>
         </div>
       </fieldset>
 
       <hr>
 
       <fieldset>
-        <legend><span class="dot w"></span>武器活動祈願</legend>
+        <legend><span class="dot w"></span>무기 이벤트 기원</legend>
         <div class="field">
-          <label for="wpT" id="wpTLab" class="sr-only">想抽到幾把定軌武器</label>
+          <label for="wpT" id="wpTLab" class="sr-only">궤도 지정한 무기를 몇 개 뽑을지</label>
           <div class="pick" id="wpPick">
-            <div class="pk"><label class="sublab" for="wpT" id="wpSub1" hidden>定軌的那把</label>
+            <div class="pk"><label class="sublab" for="wpT" id="wpSub1" hidden>궤도 지정 무기</label>
             <select id="wpT">
-              <option value="0">不抽武器</option>
-              <option value="1" selected>1 把 (精 1)</option>
-              <option value="2">2 把 (精 2)</option>
-              <option value="3">3 把 (精 3)</option>
-              <option value="4">4 把 (精 4)</option>
-              <option value="5">5 把 (精 5)</option>
+              <option value="0">무기 안 뽑음</option>
+              <option value="1" selected>1개 (1재련)</option>
+              <option value="2">2개 (2재련)</option>
+              <option value="3">3개 (3재련)</option>
+              <option value="4">4개 (4재련)</option>
+              <option value="5">5개 (5재련)</option>
             </select></div>
-            <div class="pk" id="wp2Box" hidden><label class="sublab" for="wpT2">另一把 UP</label>
+            <div class="pk" id="wp2Box" hidden><label class="sublab" for="wpT2">다른 픽업 무기</label>
               <select id="wpT2">
-                <option value="1" selected>1 把 (精 1)</option>
-                <option value="2">2 把 (精 2)</option>
-                <option value="3">3 把 (精 3)</option>
-                <option value="4">4 把 (精 4)</option>
-                <option value="5">5 把 (精 5)</option>
+                <option value="1" selected>1개 (1재련)</option>
+                <option value="2">2개 (2재련)</option>
+                <option value="3">3개 (3재련)</option>
+                <option value="4">4개 (4재련)</option>
+                <option value="5">5개 (5재련)</option>
               </select></div>
-            <button type="button" class="addbtn" id="wpAdd" aria-label="另一把 UP 武器也要"><b>+</b>另一把武器</button>
-            <button type="button" class="addbtn rm" id="wpRm" aria-label="移除另一把 UP 武器" hidden>移除</button>
+            <button type="button" class="addbtn" id="wpAdd" aria-label="다른 픽업 무기도 뽑기"><b>+</b>다른 무기</button>
+            <button type="button" class="addbtn rm" id="wpRm" aria-label="다른 픽업 무기 삭제" hidden>삭제</button>
           </div>
         </div>
         <div class="pool-rest" id="wpRest">
         <div class="second" id="wp2Row" hidden>
           <div class="field">
-            <span class="lab-row"><label for="wpStrat">兩把都要時的定軌方式</label><span class="info-wrap"><button type="button" class="info" aria-label="定軌方式說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">兩把 UP 都要的時候，歪到常駐武器 (有大保底、命定值 1) 不一定要繼續抽。先取消定軌再重新定軌，命定值歸 0，大保底還在，下一把五星一定是兩把 UP 之一，抽到哪一把都有用。兩把各 1 把時，這樣比繼續抽少 12%；從頭算省約 3%，各 5 把省約 1.4%。<br><a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">看影片：武器池5.0 後最優抽卡策略解析 (一棵平衡樹)</a></span></span></span>
+            <span class="lab-row"><label for="wpStrat">둘 다 원할 때 궤도 지정 방법</label><span class="info-wrap"><button type="button" class="info" aria-label="궤도 지정 방법 설명" aria-expanded="false">i</button><span class="info-pop" role="tooltip">픽업 무기 2개를 모두 노릴 때 상시 무기로 픽뚫이 나면 (확정, 운명 포인트 1) 그대로 계속 뽑을 필요는 없습니다. 궤도 지정을 해제했다가 다시 지정하면 운명 포인트는 0이 되지만 확정은 남아 있어서, 다음 5성은 반드시 픽업 무기 둘 중 하나이고 어느 쪽이 나와도 쓸모가 있습니다. 각 1개씩이면 그대로 뽑는 것보다 5성이 12% 덜 필요하고, 처음부터 계산하면 약 3%, 각 5개씩이면 약 1.4% 절약됩니다.<br><a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">영상 (중국어): 5.0 이후 무기 기원 최적 전략 (一棵平衡樹)</a></span></span></span>
             <select id="wpStrat">
-              <option value="optimal" selected>最佳策略 (會重新定軌)</option>
-              <option value="more">定軌缺得多的那把</option>
-              <option value="separate">分開抽，一把抽滿再換</option>
+              <option value="optimal" selected>최적 전략 (궤도 재지정)</option>
+              <option value="more">더 많이 필요한 쪽을 지정</option>
+              <option value="separate">하나씩, 한쪽을 다 뽑고 전환</option>
             </select>
           </div>
           <input type="hidden" id="wp2On" value="0">
         </div>
         <div class="row2">
           <div class="field">
-            <label for="wpPity">已墊抽數</label>
+            <label for="wpPity">현재 스택</label>
             <div class="inline">
-              <button type="button" class="gbtn small" data-hist="weapon" aria-label="從祈願紀錄推算武器池墊抽"><span class="ic">≡</span>算抽數</button>
+              <button type="button" class="gbtn small" data-hist="weapon" aria-label="기원 기록으로 무기 기원 스택 계산"><span class="ic">≡</span>세기</button>
               <input type="number" id="wpPity" min="0" max="76" value="0" inputmode="numeric">
             </div>
           </div>
           <div class="field">
-            <span class="lab-row"><label for="wpF">命定值 (本期)</label><span class="info-wrap"><button type="button" class="info" aria-label="命定值說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">照遊戲裡「神鑄定軌」畫面顯示的命定值選就好。新的一期一定是 0，上一期留下的不算。</span></span></span>
-            <div class="seg num-seg" data-for="wpF" role="group" aria-label="命定值"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button></div>
+            <span class="lab-row"><label for="wpF">운명 포인트 (이번 기원)</label><span class="info-wrap"><button type="button" class="info" aria-label="운명 포인트 설명" aria-expanded="false">i</button><span class="info-pop" role="tooltip">게임 내 「신의 궤도」 화면에 표시된 운명 포인트를 고르면 됩니다. 새 기원은 항상 0부터 시작하며, 이전 기원의 포인트는 이어지지 않습니다.</span></span></span>
+            <div class="seg num-seg" data-for="wpF" role="group" aria-label="운명 포인트"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button></div>
             <input type="hidden" id="wpF" value="0">
           </div>
         </div>
         <div class="check-row">
-          <label class="check"><input type="checkbox" id="wpG"> 大保底 (上次五星武器是常駐)</label>
-          <span class="info-wrap"><button type="button" class="info" aria-label="武器大保底說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">上一把五星武器是常駐武器就勾。這個會跨期保留，就算是上一期歪的也要勾。</span></span>
+          <label class="check"><input type="checkbox" id="wpG"> 확정 (지난 5성이 상시 무기)</label>
+          <span class="info-wrap"><button type="button" class="info" aria-label="무기 확정 설명" aria-expanded="false">i</button><span class="info-pop" role="tooltip">지난 5성 무기가 상시 무기였다면 체크하세요. 확정은 다음 기원으로 이어지므로 이전 기원에서 픽뚫이 났어도 체크해야 합니다.</span></span>
         </div>
         <p class="advice" id="wpAdvice" hidden></p>
         </div>
@@ -625,54 +625,54 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <hr>
 
       <fieldset>
-        <legend><span class="dot b"></span>手上的資源 <span class="ex" id="exBadge">範例數字</span></legend>
+        <legend><span class="dot b"></span>보유 재화 <span class="ex" id="exBadge">예시 숫자</span></legend>
         <div class="row3">
           <div class="field">
-            <label for="bPrimo">原石</label>
+            <label for="bPrimo">원석</label>
             <input type="number" id="bPrimo" min="0" step="10" value="24000" inputmode="numeric">
           </div>
           <div class="field">
-            <label for="bFate">糾纏之緣</label>
+            <label for="bFate">뒤엉킨 인연</label>
             <input type="number" id="bFate" min="0" value="60" inputmode="numeric">
           </div>
           <div class="field">
-            <label for="bStar">無主星輝</label>
+            <label for="bStar">무주의 별빛</label>
             <input type="number" id="bStar" min="0" value="40" inputmode="numeric">
           </div>
         </div>
         <div class="budget-total" id="budgetBox">
-          <label for="bTotal">可抽</label>
+          <label for="bTotal">가능</label>
           <input type="number" id="bTotal" min="0" inputmode="numeric">
-          <span>抽</span>
+          <span>회</span>
           <span class="eq" id="budgetEq"></span>
-          <button type="button" class="linkbtn" id="bRevert" hidden>改回逐項填寫</button>
+          <button type="button" class="linkbtn" id="bRevert" hidden>항목별 입력으로 돌아가기</button>
         </div>
         <button type="button" class="toggle" id="tuToggle" aria-expanded="false" aria-controls="tuBox">
-          <span>課金試算 <span class="st" id="tuState">未計入</span></span><span class="chev" aria-hidden="true">▾</span>
+          <span>과금 계산 <span class="st" id="tuState">미반영</span></span><span class="chev" aria-hidden="true">▾</span>
         </button>
         <div class="sub" id="tuBox" hidden>
           <div class="tu-row">
-            <span class="lab" id="tuLab">課幾單</span>
+            <span class="lab" id="tuLab">결제 횟수</span>
             <div class="stepper" role="group" aria-labelledby="tuLab">
-              <button type="button" class="step" id="tuMinus" aria-label="少 0.5 單">−</button>
-              <input type="number" id="tuN" min="0" max="99" step="0.5" value="0" inputmode="decimal" aria-label="課幾單">
-              <button type="button" class="step" id="tuPlus" aria-label="多 0.5 單">+</button>
+              <button type="button" class="step" id="tuMinus" aria-label="0.5회 줄이기">−</button>
+              <input type="number" id="tuN" min="0" max="99" step="0.5" value="0" inputmode="decimal" aria-label="결제 횟수">
+              <button type="button" class="step" id="tuPlus" aria-label="0.5회 늘리기">+</button>
             </div>
           </div>
           <p class="tu-eq" id="tuEq"></p>
-          <label class="check"><input type="checkbox" id="tuFirst"> 第一單是首儲雙倍</label>
-          <p class="hint">一單是 NT$3,290 那一檔，平常實拿 8,080 創世結晶 (6,480 加贈送 1,600)，首儲雙倍那單是 12,960。1 創世結晶換 1 原石，0.5 單是換算值。價格以台灣 App 內儲值為準。</p>
+          <label class="check"><input type="checkbox" id="tuFirst"> 첫 결제는 첫 충전 2배 보너스</label>
+          <p class="hint">1회는 NT$3,290 (가장 큰 상품)이며, 평소에는 창세의 결정 8,080개 (6,480개 + 보너스 1,600개), 첫 충전 2배일 때는 12,960개입니다. 창세의 결정 1개는 원석 1개로 바꿀 수 있고, 0.5회는 환산값입니다. 가격은 대만 앱 내 결제 기준입니다.</p>
         </div>
         <button type="button" class="toggle" id="rfToggle" aria-expanded="false" aria-controls="rfBox">
-          <span>星輝返還 <span class="st" id="rfState">未計入</span></span><span class="chev" aria-hidden="true">▾</span>
+          <span>별빛 환급 <span class="st" id="rfState">미반영</span></span><span class="chev" aria-hidden="true">▾</span>
         </button>
         <div class="sub" id="rfBox" hidden>
           <div class="check-row">
-            <label class="check"><input type="checkbox" id="rfOn" checked> 計入抽卡過程中返還的星輝</label>
-            <span class="info-wrap"><button type="button" class="info" aria-label="星輝返還說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">抽到重複的角色和武器會拿回星輝，可以再換抽。勾了之後結果會扣掉這些抽數，比較接近實際要花的；想保守估計就不要勾。下面的設定用預設值就好。</span></span>
+            <label class="check"><input type="checkbox" id="rfOn" checked> 뽑는 동안 돌려받는 별빛 반영</label>
+            <span class="info-wrap"><button type="button" class="info" aria-label="별빛 환급 설명" aria-expanded="false">i</button><span class="info-pop" role="tooltip">중복된 캐릭터와 무기에서 별빛을 돌려받아 다시 기원으로 바꿀 수 있습니다. 체크하면 결과에서 그만큼의 횟수를 빼서 실제로 쓰는 양에 더 가까워집니다. 보수적으로 계산하려면 체크를 해제하세요. 아래 설정은 기본값 그대로 두면 됩니다.</span></span>
           </div>
           <div class="field">
-            <span class="lab" id="rfC6Lab">四星角色大約有幾成已經滿命</span>
+            <span class="lab" id="rfC6Lab">4성 캐릭터 중 풀돌인 비율</span>
             <div class="seg full" id="rfC6Seg" role="group" aria-labelledby="rfC6Lab">
               <button type="button" data-v="0">0%</button>
               <button type="button" data-v="0.25">25%</button>
@@ -683,7 +683,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
             <input type="hidden" id="rfC6" value="0.25">
           </div>
           <div class="field">
-            <span class="lab">常駐五星命座 (歪的時候會抽到)</span>
+            <span class="lab">상시 5성 돌파 (픽뚫 때 나오는 캐릭터)</span>
             <div class="cons" id="cons"></div>
             <input type="hidden" id="rfCons" value="">
             <input type="hidden" id="order" value="">
@@ -699,28 +699,28 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 
       <section class="card frame">
         <div class="card-head">
-          <h2 id="chartTitle">準備幾抽能達成目標</h2>
+          <h2 id="chartTitle">목표 달성에 필요한 횟수</h2>
           <div class="legend">
-            <span><i class="sw" style="background: var(--gold)"></i>累積達成機率</span>
-            <span><i class="sw" style="background: var(--ink)"></i>你的預算</span>
-            <span id="lgFree" hidden><i class="sw dash"></i>課金前</span>
+            <span><i class="sw" style="background: var(--gold)"></i>누적 달성 확률</span>
+            <span><i class="sw" style="background: var(--ink)"></i>내 예산</span>
+            <span id="lgFree" hidden><i class="sw dash"></i>과금 전</span>
           </div>
         </div>
         <div class="chart-box" id="chartBox">
-          <svg id="chart" viewBox="0 0 800 300" role="img" aria-label="累積達成機率曲線"></svg>
+          <svg id="chart" viewBox="0 0 800 300" role="img" aria-label="누적 달성 확률 곡선"></svg>
           <div class="tip" id="tip" hidden></div>
         </div>
-        <p class="note">把滑鼠移到曲線上 (手機用手指拖曳) 可以看任意抽數的達成機率。</p>
+        <p class="note">곡선 위에 마우스를 올리면 (휴대폰은 손가락으로 드래그) 원하는 횟수의 달성 확률을 볼 수 있습니다.</p>
       </section>
 
       <section class="card frame">
         <div class="card-head">
-          <h2>每個里程碑</h2>
-          <span class="note">按住左邊的點點上下拖動，可以調整抽的順序，抽數為累計 <button type="button" class="linkbtn" id="orderReset" hidden>恢復先角色後武器</button></span>
+          <h2>단계별 목표</h2>
+          <span class="note">왼쪽 점을 드래그하면 뽑는 순서를 바꿀 수 있습니다. 횟수는 누적입니다 <button type="button" class="linkbtn" id="orderReset" hidden>캐릭터 먼저로 되돌리기</button></span>
         </div>
         <div class="tbl-wrap">
           <table class="gtable" id="plan">
-            <thead><tr><th>目標</th><th id="thMean">需準備 (平均)</th><th>九成機率</th><th>最多</th><th id="thBudget">預算內達成率</th></tr></thead>
+            <thead><tr><th>목표</th><th id="thMean">필요 (평균)</th><th>90% 확률</th><th>최대</th><th id="thBudget">예산 내 달성률</th></tr></thead>
             <tbody id="tbody"></tbody>
           </table>
         </div>
@@ -731,135 +731,135 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   <div class="rules-page" id="tabRules" role="tabpanel" aria-labelledby="tabBtnRules" hidden>
     <section class="card frame">
       <div class="card-head">
-        <h2>下一顆五星的等待</h2>
+        <h2>다음 5성까지</h2>
         <div class="ctrls">
-          <div class="seg" id="waitPool" aria-label="卡池">
-            <button type="button" data-v="char" aria-pressed="true">角色池</button>
-            <button type="button" data-v="weapon" aria-pressed="false">武器池</button>
+          <div class="seg" id="waitPool" aria-label="기원">
+            <button type="button" data-v="char" aria-pressed="true">캐릭터</button>
+            <button type="button" data-v="weapon" aria-pressed="false">무기</button>
           </div>
-          <div class="seg" id="waitView" aria-label="圖表類型">
-            <button type="button" data-v="hazard" aria-pressed="false">條件機率</button>
-            <button type="button" data-v="pmf" aria-pressed="true">首金分布</button>
-            <button type="button" data-v="cdf" aria-pressed="false">累計出金率</button>
-            <button type="button" data-v="up" aria-pressed="false">首個 UP</button>
+          <div class="seg" id="waitView" aria-label="그래프 종류">
+            <button type="button" data-v="hazard" aria-pressed="false">회차별 확률</button>
+            <button type="button" data-v="pmf" aria-pressed="true">첫 5성 분포</button>
+            <button type="button" data-v="cdf" aria-pressed="false">누적 획득률</button>
+            <button type="button" data-v="up" aria-pressed="false">첫 픽업</button>
           </div>
         </div>
       </div>
       <p class="note" id="waitDesc"></p>
       <div class="chart-box" id="waitBox">
-        <svg id="wait" viewBox="0 0 800 260" role="img" aria-label="下一顆五星的等待分布"></svg>
+        <svg id="wait" viewBox="0 0 800 260" role="img" aria-label="다음 5성까지 횟수 분포"></svg>
         <div class="tip" id="tip2" hidden></div>
       </div>
       <div class="wait-facts" id="waitFacts"></div>
     </section>
     <section class="card frame" id="flowChar">
-      <h2>角色池：這顆五星會不會歪？</h2>
-      <div class="flow" aria-label="角色活動祈願出五星時的判斷流程">
-        <svg class="flow-svg" viewBox="0 0 1154 345" role="img" aria-label="角色活動祈願：抽卡到出五星，判斷會不會歪的流程圖"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">抽卡</text><text x="64" y="182.0" class="tw small">最多 90 抽</text><text x="64" y="200.4" class="tw small">一定出五星</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">出五星</text><text x="224" y="190.0" class="t">了嗎？</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">上一個</text><text x="396" y="190.0" class="t">有歪嗎？</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">明光計數</text><text x="568" y="190.0" class="t">是 3 嗎？</text><polygon points="740,125.0 811.0,175 740,225.0 669.0,175" class="n-q"/><text x="740" y="169.2" class="t">金光是</text><text x="740" y="190.0" class="t">常駐角色？</text><polygon points="912,125.0 983.0,175 912,225.0 841.0,175" class="n-qg"/><text x="912" y="169.2" class="t">觸發</text><text x="912" y="190.0" class="t">捕獲明光？</text><rect x="1030.0" y="133.0" width="116" height="84" rx="12" class="n-lose"/><text x="1088" y="160.0" class="t">歪了</text><text x="1088" y="180.8" class="t">拿到常駐</text><text x="1088" y="201.6" class="ts">下一個一定 UP</text><rect x="332.0" y="12.0" width="128" height="66" rx="12" class="n-win"/><text x="396" y="40.4" class="t">一定是 UP</text><text x="396" y="61.2" class="ts">大保底</text><rect x="504.0" y="12.0" width="128" height="66" rx="12" class="n-glow"/><text x="568" y="40.4" class="t">捕獲明光！</text><text x="568" y="61.2" class="ts">一定是 UP</text><rect x="676.0" y="272.0" width="128" height="66" rx="12" class="n-win"/><text x="740" y="309.6" class="t">UP 角色</text><rect x="848.0" y="272.0" width="128" height="66" rx="12" class="n-glow"/><text x="912" y="300.4" class="t">捕獲明光！</text><text x="912" y="321.2" class="ts">救回來變 UP</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">是</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">沒出：繼續抽</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">有</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">沒有</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">是</text><path d="M639.0,175 L663.0,175" class="ar" marker-end="url(#ah)"/><text x="654.0" y="165" class="lb" text-anchor="middle">不是</text><path d="M740,225.0 L740,267.0" class="ar" marker-end="url(#ah)"/><text x="750" y="247.0" class="lb" text-anchor="start">不是</text><path d="M811.0,175 L835.0,175" class="ar" marker-end="url(#ah)"/><text x="826.0" y="165" class="lb" text-anchor="middle">是</text><path d="M912,225.0 L912,267.0" class="ar" marker-end="url(#ah)"/><text x="922" y="247.0" class="lb" text-anchor="start">觸發</text><path d="M983.0,175 L1024,175" class="ar" marker-end="url(#ah)"/><text x="1006.5" y="165" class="lb" text-anchor="middle">沒有</text></svg>
+      <h2>캐릭터 기원: 이번 5성은 픽뚫일까?</h2>
+      <div class="flow" aria-label="캐릭터 이벤트 기원에서 5성이 나올 때의 판정 흐름">
+        <svg class="flow-svg" viewBox="0 0 1154 345" role="img" aria-label="캐릭터 이벤트 기원: 5성이 나오기까지와 픽뚫 판정 흐름도"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">기원</text><text x="64" y="182.0" class="tw small">최대 90회에</text><text x="64" y="200.4" class="tw small">5성 확정</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">5성이</text><text x="224" y="190.0" class="t">나왔나?</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">지난번에</text><text x="396" y="190.0" class="t">픽뚫이었나?</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">포착 카운트</text><text x="568" y="190.0" class="t">3인가?</text><polygon points="740,125.0 811.0,175 740,225.0 669.0,175" class="n-q"/><text x="740" y="169.2" class="t">상시</text><text x="740" y="190.0" class="t">캐릭터인가?</text><polygon points="912,125.0 983.0,175 912,225.0 841.0,175" class="n-qg"/><text x="912" y="169.2" class="t">별빛 포착</text><text x="912" y="190.0" class="t">발동?</text><rect x="1030.0" y="133.0" width="116" height="84" rx="12" class="n-lose"/><text x="1088" y="160.0" class="t">픽뚫</text><text x="1088" y="180.8" class="t">상시 캐릭터</text><text x="1088" y="201.6" class="ts">다음은 픽업 확정</text><rect x="332.0" y="12.0" width="128" height="66" rx="12" class="n-win"/><text x="396" y="40.4" class="t">픽업 확정</text><text x="396" y="61.2" class="ts">확정</text><rect x="504.0" y="12.0" width="128" height="66" rx="12" class="n-glow"/><text x="568" y="40.4" class="t">별빛 포착!</text><text x="568" y="61.2" class="ts">픽업 확정</text><rect x="676.0" y="272.0" width="128" height="66" rx="12" class="n-win"/><text x="740" y="309.6" class="t">픽업 캐릭터</text><rect x="848.0" y="272.0" width="128" height="66" rx="12" class="n-glow"/><text x="912" y="300.4" class="t">별빛 포착!</text><text x="912" y="321.2" class="ts">픽업으로 변경</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">예</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">아니요: 계속 뽑기</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">예</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">아니요</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">예</text><path d="M639.0,175 L663.0,175" class="ar" marker-end="url(#ah)"/><text x="654.0" y="165" class="lb" text-anchor="middle">아니요</text><path d="M740,225.0 L740,267.0" class="ar" marker-end="url(#ah)"/><text x="750" y="247.0" class="lb" text-anchor="start">아니요</text><path d="M811.0,175 L835.0,175" class="ar" marker-end="url(#ah)"/><text x="826.0" y="165" class="lb" text-anchor="middle">예</text><path d="M912,225.0 L912,267.0" class="ar" marker-end="url(#ah)"/><text x="922" y="247.0" class="lb" text-anchor="start">발동</text><path d="M983.0,175 L1024,175" class="ar" marker-end="url(#ah)"/><text x="1006.5" y="165" class="lb" text-anchor="middle">아니요</text></svg>
       </div>
-      <p class="flow-key"><span><b>明光計數</b>：歪一次 +1，贏一次 −1，最多 3</span><span>觸發捕獲明光後回到 1，所以觸發過後最多再歪兩次</span><span>官方保證連續歪三次必定觸發，「回到 1」和「贏一次 −1」是社群模型的設定</span></p>
+      <p class="flow-key"><span><b>별빛 포착 카운트</b>: 픽뚫 +1, 픽업 −1, 최대 3</span><span>별빛 포착이 발동하면 1로 돌아가므로 발동 후에는 픽뚫이 최대 2번까지</span><span>3번 연속 픽뚫이면 반드시 발동하는 것은 공식 보장이고, 「1로 복귀」와 「픽업 시 −1」은 커뮤니티 모델의 설정입니다</span></p>
     </section>
     <section class="card frame" id="flowWeap">
-      <h2>武器池：這把五星是不是定軌那把？</h2>
-      <div class="flow" aria-label="武器活動祈願出五星時的判斷流程">
-        <svg class="flow-svg" viewBox="0 0 880 345" role="img" aria-label="武器活動祈願：抽卡到出五星，判斷是不是定軌那把的流程圖"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">抽卡</text><text x="64" y="182.0" class="tw small">最多 77 抽</text><text x="64" y="200.4" class="tw small">一定出五星</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">出五星</text><text x="224" y="190.0" class="t">了嗎？</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">命定值</text><text x="396" y="190.0" class="t">是 1 嗎？</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">上一把</text><text x="568" y="190.0" class="t">歪到常駐？</text><rect x="327.0" y="12.0" width="138" height="66" rx="12" class="n-win"/><text x="396" y="39.2" class="t">一定是</text><text x="396" y="60.0" class="t">定軌那把</text><rect x="482.0" y="12.0" width="172" height="66" rx="12" class="n-neutral"/><text x="568" y="40.4" class="t">兩把 UP 二選一</text><text x="568" y="61.2" class="ts">不是定軌的 → 命定值 1</text><rect x="715.0" y="49.0" width="150" height="62" rx="12" class="n-win"/><text x="790" y="75.4" class="t">定軌那把</text><text x="790" y="96.2" class="ts">37.5%</text><rect x="715.0" y="144.0" width="150" height="62" rx="12" class="n-neutral"/><text x="790" y="170.4" class="t">另一把 UP</text><text x="790" y="191.2" class="ts">37.5%，命定值變 1</text><rect x="715.0" y="239.0" width="150" height="62" rx="12" class="n-lose"/><text x="790" y="265.4" class="t">常駐武器</text><text x="790" y="286.2" class="ts">25%，命定值變 1</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">是</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">沒出：繼續抽</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">是</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">不是</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">有</text><path d="M639.0,175 L709,175" class="ar" marker-end="url(#ah)"/><text x="677.0" y="165" class="lb" text-anchor="middle">沒有</text><path d="M680,175 L680,80 L709,80" class="ar" marker-end="url(#ah)"/><path d="M680,175 L680,270 L709,270" class="ar" marker-end="url(#ah)"/></svg>
+      <h2>무기 기원: 이번 5성은 지정한 무기일까?</h2>
+      <div class="flow" aria-label="무기 이벤트 기원에서 5성이 나올 때의 판정 흐름">
+        <svg class="flow-svg" viewBox="0 0 880 345" role="img" aria-label="무기 이벤트 기원: 5성이 나오기까지와 지정 무기 여부 흐름도"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">기원</text><text x="64" y="182.0" class="tw small">최대 77회에</text><text x="64" y="200.4" class="tw small">5성 확정</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">5성이</text><text x="224" y="190.0" class="t">나왔나?</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">운명 포인트</text><text x="396" y="190.0" class="t">1인가?</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">지난번에</text><text x="568" y="190.0" class="t">상시 무기?</text><rect x="327.0" y="12.0" width="138" height="66" rx="12" class="n-win"/><text x="396" y="39.2" class="t">지정한</text><text x="396" y="60.0" class="t">무기 확정</text><rect x="482.0" y="12.0" width="172" height="66" rx="12" class="n-neutral"/><text x="568" y="40.4" class="t">픽업 2개 중 하나</text><text x="568" y="61.2" class="ts">미지정 → 운명 포인트 1</text><rect x="715.0" y="49.0" width="150" height="62" rx="12" class="n-win"/><text x="790" y="75.4" class="t">지정한 무기</text><text x="790" y="96.2" class="ts">37.5%</text><rect x="715.0" y="144.0" width="150" height="62" rx="12" class="n-neutral"/><text x="790" y="170.4" class="t">다른 픽업</text><text x="790" y="191.2" class="ts">37.5%, 운명 포인트 1</text><rect x="715.0" y="239.0" width="150" height="62" rx="12" class="n-lose"/><text x="790" y="265.4" class="t">상시 무기</text><text x="790" y="286.2" class="ts">25%, 운명 포인트 1</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">예</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">아니요: 계속 뽑기</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">예</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">아니요</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">예</text><path d="M639.0,175 L709,175" class="ar" marker-end="url(#ah)"/><text x="677.0" y="165" class="lb" text-anchor="middle">아니요</text><path d="M680,175 L680,80 L709,80" class="ar" marker-end="url(#ah)"/><path d="M680,175 L680,270 L709,270" class="ar" marker-end="url(#ah)"/></svg>
       </div>
-      <p class="flow-key"><span><b>命定值</b>：抽到不是定軌的那把就變 1</span><span>換期、換定軌或取消定軌會歸 0</span></p>
+      <p class="flow-key"><span><b>운명 포인트</b>: 지정하지 않은 무기가 나오면 1이 됨</span><span>기원이 바뀌거나 궤도를 변경·해제하면 0으로 초기화</span></p>
     </section>
     <section class="card frame">
-      <h2>計算用的抽卡規則</h2>
+      <h2>계산에 쓰는 기원 규칙</h2>
       <div class="rules">
         <div>
-          <h3>三個官方數字</h3>
+          <h3>공식 수치 3가지</h3>
           <ul>
-            <li>0.600%：每一次祈願的五星基礎機率</li>
-            <li>1.600%：算進保底後的長期綜合五星率，約 62.5 抽一顆</li>
-            <li>90 抽：等待五星的硬上限</li>
-            <li>只有 0.6% 加 90 抽硬保底時平均要 69.7 抽 (1.435%)，所以 90 抽前一定有軟保底，但官方沒公布曲線</li>
+            <li>0.600%: 기원 1회당 5성 기본 확률</li>
+            <li>1.600%: 천장을 포함한 장기 종합 5성 확률, 약 62.5회에 1개</li>
+            <li>90회: 5성 확정 천장</li>
+            <li>0.6%와 90회 천장만 있다면 평균 69.7회 (1.435%)이므로 90회 전에 반드시 소프트 천장이 있지만, 공식적으로 확률 곡선은 공개되지 않았습니다</li>
           </ul>
         </div>
         <div>
-          <h3>五星何時出現 (社群擬合)</h3>
+          <h3>5성이 나오는 시점 (커뮤니티 추정)</h3>
           <ul>
-            <li>角色池：前 73 抽 0.6%，第 74 抽起每抽加 6%，第 89 抽約 96.6%，第 90 抽必出</li>
-            <li>首金分布峰值在第 77 抽 (約 10.5%)，第 80 抽前約 91.9% 已出金</li>
-            <li>長期五星率約 1.605%，與派蒙工具站約 2205 萬筆五星落點的實測形狀相近</li>
+            <li>캐릭터 기원: 73회까지 0.6%, 74회부터 1회마다 +6%, 89회에 약 96.6%, 90회에 확정</li>
+            <li>첫 5성은 77회째가 가장 많고 (약 10.5%), 80회까지 약 91.9%가 5성을 얻습니다</li>
+            <li>장기 5성 확률은 약 1.605%이며, paimon.moe의 약 2,205만 건 5성 데이터와 모양이 비슷합니다</li>
           </ul>
         </div>
         <div>
-          <h3>是不是當期 UP</h3>
+          <h3>픽업인지 아닌지</h3>
           <ul>
-            <li>小保底 50% 是 UP，歪了下一顆五星必定是 UP (大保底)</li>
-            <li>捕獲明光 (5.0 起)：只在小保底時參與判定，觸發的話這顆五星直接是當期 UP。官方公布基礎觸發機率 0.018%，但沒有說明是每抽還是每顆五星；包含明光的小保底 UP 綜合機率 55%</li>
-            <li>連續三輪「先歪，再靠大保底拿到 UP」(共 6 顆五星) 後，下一顆五星必定觸發捕獲明光</li>
-            <li>中間各階段的機率官方沒有公開，網頁的明光計數是推測模型</li>
-            <li>「角色活動祈願」和「角色活動祈願-2」共享墊抽、大保底和明光計數，每顆五星前都能自己選在哪個池子抽，所以總抽數只看總共要幾隻 UP。兩隻角色的先後順序可以在里程碑表拖動調整</li>
+            <li>반천장에서는 50%가 픽업이고, 픽뚫이 나면 다음 5성은 픽업 확정</li>
+            <li>별빛 포착 (5.0부터): 반천장일 때만 판정되며, 발동하면 그 5성이 바로 픽업 캐릭터가 됩니다. 공식 기본 발동 확률은 0.018%이지만 1회당인지 5성당인지는 밝히지 않았고, 별빛 포착을 포함한 픽업 종합 확률은 55%입니다</li>
+            <li>「픽뚫 후 확정으로 픽업」을 3번 연속 (5성 6개) 하면 다음 5성에서 반드시 별빛 포착이 발동합니다</li>
+            <li>중간 단계의 확률은 공개되지 않았으며, 이 사이트의 카운트는 추정 모델입니다</li>
+            <li>「캐릭터 이벤트 기원」과 「캐릭터 이벤트 기원-2」는 스택, 확정, 별빛 포착 카운트를 공유하고 5성마다 어느 쪽에서 뽑을지 고를 수 있어서, 총 횟수는 원하는 픽업 캐릭터의 총 수로만 정해집니다. 두 캐릭터의 순서는 단계별 목표 표에서 드래그해 바꿀 수 있습니다</li>
           </ul>
         </div>
         <div>
-          <h3>捕獲明光模型 (網頁用官方對應模型)</h3>
+          <h3>별빛 포착 모델 (공식 수치에 맞는 모델 사용)</h3>
           <ul>
-            <li>明光計數：小保底歪一次加 1，贏一次減 1，最多 3；觸發明光後回到 1，所以觸發過後最多再歪兩次就會必定觸發。官方只保證「連續歪三次必定觸發」，觸發後回到 1、贏一次減 1 是社群計數器模型 (一棵平衡樹、M0onck) 的設定。歪了之後一定是大保底，所以勾「大保底」時，計數會自動至少調成 1 (還是可以自己改)</li>
-            <li>計數 3：下一顆小保底五星必定觸發明光，計數回到 1。大保底不會改變計數</li>
-            <li>計數 0、1：每顆小保底五星有官方的基礎機率 0.018% 觸發明光 (明光只救本來會歪的那一半，所以是本來會歪時的 0.036%)，其他照 50/50。官方沒寫 0.018% 的單位，「計數還沒提高時每顆小保底五星」是網頁的解讀</li>
-            <li>計數 2：本來會歪的有約 8.86% 機率觸發明光，等於約 54.4% 不歪。這個數字不是官方公布的，是用 0.018%、計數 3 必定觸發和長期勝率 55% 三個官方數字反推出來的</li>
-            <li>三個官方數字一起套進去，長期小保底勝率剛好是 55.000%。如果計數 0~2 都沒有額外機率，長期勝率只有 54.5%，所以計數提高之後一定有額外機率</li>
-            <li>社群推測的「計數 2 時 75% 不歪」會讓長期勝率變成 57.1%，比官方高，所以不採用</li>
-            <li>不確定自己的明光計數時，小保底選 0，大保底選 1</li>
+            <li>별빛 포착 카운트: 픽뚫 +1, 픽업 −1, 최대 3이며, 발동하면 1로 돌아가므로 발동 후에는 최대 2번 더 픽뚫이 나면 반드시 발동합니다. 공식 보장은 「3번 연속 픽뚫이면 반드시 발동」뿐이고, 발동 후 1로 복귀와 픽업 시 −1은 커뮤니티 카운터 모델 (一棵平衡樹, M0onck)의 설정입니다. 픽뚫 뒤에는 항상 확정이므로 「확정」을 체크하면 카운트가 자동으로 1 이상이 됩니다 (직접 바꿀 수도 있음)</li>
+            <li>카운트 3: 다음 반천장 5성에서 반드시 별빛 포착이 발동하고 카운트는 1로 돌아갑니다. 확정 5성은 카운트를 바꾸지 않습니다</li>
+            <li>카운트 0·1: 반천장 5성마다 공식 기본 확률 0.018%로 발동합니다 (픽뚫이 날 절반만 구제하므로 픽뚫 시 0.036%). 나머지는 50/50입니다. 공식은 0.018%의 단위를 밝히지 않았고, 「카운트가 오르기 전 반천장 5성마다」는 이 사이트의 해석입니다</li>
+            <li>카운트 2: 픽뚫이 날 5성이 약 8.86% 확률로 별빛 포착이 되어, 픽업 확률은 약 54.4%입니다. 이 수치는 공식 발표가 아니라 0.018%, 카운트 3에서 반드시 발동, 장기 승률 55%라는 공식 수치 3가지로 역산한 것입니다</li>
+            <li>공식 수치 3가지를 모두 적용하면 장기 승률이 정확히 55.000%가 됩니다. 카운트 0~2에 추가 확률이 없다면 54.5%밖에 되지 않으므로, 카운트가 오르면 추가 확률이 있어야 합니다</li>
+            <li>커뮤니티에서 추정하는 「카운트 2에서 75% 픽업」은 장기 승률이 57.1%가 되어 공식보다 높으므로 쓰지 않습니다</li>
+            <li>자신의 카운트를 모르겠다면 반천장이면 0, 확정이면 1을 고르세요</li>
           </ul>
         </div>
         <div>
-          <h3>武器活動祈願</h3>
+          <h3>무기 이벤트 기원</h3>
           <ul>
-            <li>官方：五星基礎機率 0.7%，綜合機率 1.85%，標示 80 抽保底</li>
-            <li>社群擬合：前 62 抽 0.7%，第 63 抽起每抽加 7%，第 77 抽就到 100%，平均約 53.3 抽一把五星</li>
-            <li>每把五星 75% 是兩把 UP 之一 (各 37.5%)，25% 是常駐武器；歪常駐後下一把必定是 UP，兩把各 50%，這個大保底會跨期保留</li>
-            <li>5.0 起命定值上限 1：抽到的不是定軌那把，下一把必定是定軌。命定值在這期結束、換定軌或取消定軌時歸 0</li>
+            <li>공식: 5성 기본 확률 0.7%, 종합 확률 1.85%, 80회 천장으로 표기</li>
+            <li>커뮤니티 추정: 62회까지 0.7%, 63회부터 1회마다 +7%, 77회에 100%가 되어 평균 약 53.3회에 5성 1개</li>
+            <li>5성의 75%는 픽업 무기 2개 중 하나 (각 37.5%), 25%는 상시 무기입니다. 상시 무기가 나오면 다음은 반드시 픽업 (각 50%)이며, 이 확정은 다음 기원으로 이어집니다</li>
+            <li>5.0부터 운명 포인트 상한은 1: 지정하지 않은 무기가 나오면 다음은 반드시 지정한 무기입니다. 운명 포인트는 기원 종료, 궤도 변경·해제 시 0으로 초기화됩니다</li>
           </ul>
         </div>
       </div>
       <div class="rules">
         <div>
-          <h3>兩把 UP 武器都要</h3>
+          <h3>픽업 무기 2개 모두 원할 때</h3>
           <ul>
-            <li>歪到常駐時 (大保底、命定值 1)，先取消定軌再重新定軌：命定值歸 0，下一把一定是兩把 UP 之一，抽到哪把都有用</li>
-            <li>兩把各 1 把：歪常駐後繼續抽平均還要 2.625 把五星，重新定軌只要 2.3125 把，少 12%；從頭算 2.64 → 2.5625 把</li>
-            <li>一開始先定軌要抽得比較多的那把</li>
-            <li>網頁的「最佳策略」用動態規劃在每把五星前選最划算的做法，左邊會顯示現在該怎麼做</li>
+            <li>상시 무기로 픽뚫이 나면 (확정, 운명 포인트 1) 궤도를 해제하고 다시 지정: 운명 포인트는 0이 되고 다음은 반드시 픽업 무기 둘 중 하나라서 어느 쪽이든 쓸모가 있습니다</li>
+            <li>각 1개씩: 상시 무기 뒤 그대로 뽑으면 평균 5성 2.625개가 더 필요하지만 궤도를 다시 지정하면 2.3125개로 12% 적습니다. 처음부터 계산하면 2.64 → 2.5625개</li>
+            <li>처음에는 더 많이 필요한 쪽을 지정합니다</li>
+            <li>이 사이트의 「최적 전략」은 동적 계획법으로 5성마다 가장 유리한 방법을 고르고, 왼쪽에 지금 어떻게 해야 하는지 표시합니다</li>
           </ul>
         </div>
         <div>
-          <h3>三種抽法比較 (從頭抽，平均要幾把五星)</h3>
+          <h3>세 가지 방법 비교 (처음부터, 필요한 5성 평균 개수)</h3>
           <ul>
-            <li>各 1 把：最佳 2.56，缺得多 2.64，分開抽 2.64</li>
-            <li>各 2 把：最佳 4.95，缺得多 5.04，分開抽 5.28</li>
-            <li>各 5 把：最佳 11.97，缺得多 12.14 (省 1.4%)，分開抽 13.20 (省 9.4%)</li>
-            <li>來源：<a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">原神武器池重大概率漏洞，5.0 後最優抽卡策略解析 (一棵平衡樹)</a></li>
+            <li>각 1개: 최적 2.56, 많이 필요한 쪽 2.64, 하나씩 2.64</li>
+            <li>각 2개: 최적 4.95, 많이 필요한 쪽 5.04, 하나씩 5.28</li>
+            <li>각 5개: 최적 11.97, 많이 필요한 쪽 12.14 (1.4% 절약), 하나씩 13.20 (9.4% 절약)</li>
+            <li>출처 (중국어 영상): <a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">原神武器池重大概率漏洞，5.0 後最優抽卡策略解析 (一棵平衡樹)</a></li>
           </ul>
         </div>
       </div>
       <div class="rules">
         <div>
-          <h3>星輝返還 (官方)</h3>
+          <h3>별빛 환급 (공식)</h3>
           <ul>
-            <li>同一角色第 2~7 次獲得：命星加星輝，四星 2 顆、五星 10 顆</li>
-            <li>第 8 次起 (已滿命)：四星 5 顆、五星 25 顆</li>
-            <li>四星武器 2 顆、五星武器 10 顆，三星武器給的是星塵</li>
-            <li>星輝在「星輝兌換」換糾纏之緣沒有次數上限，5 顆換 1 抽</li>
+            <li>같은 캐릭터 2~7번째: 운명의 별 + 별빛 (4성 2개, 5성 10개)</li>
+            <li>8번째부터 (풀돌 이후): 4성 5개, 5성 25개</li>
+            <li>4성 무기 2개, 5성 무기 10개, 3성 무기는 별먼지를 줍니다</li>
+            <li>별빛은 상점에서 뒤엉킨 인연으로 제한 없이 교환할 수 있으며, 5개에 1회분</li>
           </ul>
         </div>
         <div>
-          <h3>返還怎麼算進來</h3>
+          <h3>환급 계산 방법</h3>
           <ul>
-            <li>四星：角色池綜合機率 13%，約 75% 是角色；武器池 14.5%，約 12.5% 是角色。數量多又穩定，用每抽平均返還計算</li>
-            <li>五星：精確追蹤途中歪了幾次，常駐角色等機率出現，會依你填的命座逐次升命</li>
-            <li>達成目標那一顆五星的返還，只能拿去抽後面的武器</li>
-            <li>第一次抽到的角色不返還星輝</li>
-            <li>星輝返還預設開啟，結果顯示「需準備抽數」，也就是總抽數扣掉途中返還的星輝換成的抽數；關掉時需準備抽數就等於總抽數</li>
+            <li>4성: 캐릭터 기원은 종합 확률 13%에 약 75%가 캐릭터, 무기 기원은 14.5%에 약 12.5%가 캐릭터입니다. 많이 나오고 안정적이라 1회당 평균 환급으로 계산합니다</li>
+            <li>5성: 도중에 픽뚫이 몇 번 났는지 정확히 추적하며, 상시 캐릭터는 같은 확률로 나오고 입력한 돌파 수부터 하나씩 올라갑니다</li>
+            <li>목표를 달성한 5성의 환급은 그 뒤의 무기에만 쓸 수 있습니다</li>
+            <li>처음 뽑은 캐릭터는 별빛을 돌려주지 않습니다</li>
+            <li>환급은 기본으로 켜져 있고, 결과는 「필요 횟수」(총 횟수에서 도중에 돌려받은 별빛으로 뽑는 횟수를 뺀 값)를 보여줍니다. 끄면 필요 횟수가 총 횟수와 같습니다</li>
           </ul>
         </div>
       </div>
-      <p class="note">結果是用機率分布精確計算出來的，不是隨機模擬，每次算出來都一樣。「角色活動祈願」與「角色活動祈願-2」共享抽數和大保底狀態，跟武器池互相獨立，保底會跨期繼承。逐抽機率是社群依大量抽卡紀錄擬合的結果，不是官方逐抽表，實際可能略有出入。</p>
+      <p class="note">결과는 확률 분포로 정확히 계산한 것이며 무작위 시뮬레이션이 아니므로 매번 같습니다. 「캐릭터 이벤트 기원」과 「캐릭터 이벤트 기원-2」는 스택과 확정을 공유하고 무기 기원과는 별개이며, 천장은 다음 기원으로 이어집니다. 회차별 확률은 대량의 기원 기록으로 커뮤니티가 추정한 값이며 공식 표가 아니므로 실제와 조금 다를 수 있습니다.</p>
     </section>
   </div>
 </div>
@@ -868,7 +868,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   <form method="dialog" class="hist-in frame" id="histForm">
     <div class="hist-head">
       <h2 id="histTitle"><span>✦</span>祈願歷史紀錄</h2>
-      <button type="submit" class="hist-x" value="cancel" aria-label="關閉">✕</button>
+      <button type="submit" class="hist-x" value="cancel" aria-label="닫기">✕</button>
     </div>
     <div class="hist-type"><span>祈願類型</span><b id="histPool">角色活動祈願與角色活動祈願-1</b></div>
     <p class="note">遊戲內顯示約延遲 1 小時，剛抽完的幾抽要自己加上。</p>
@@ -912,7 +912,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   <form method="dialog" class="hist-in frame imp-in" id="impForm">
     <div class="hist-head">
       <h2 id="impTitle"><span>✦</span>匯入祈願紀錄</h2>
-      <button type="submit" class="hist-x" value="cancel" aria-label="關閉">✕</button>
+      <button type="submit" class="hist-x" value="cancel" aria-label="닫기">✕</button>
     </div>
     <div class="imp-body">
     <label class="lab" for="impUrl">祈願紀錄網址</label>
@@ -987,8 +987,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <dialog class="hist" id="resultImgDlg" aria-labelledby="resultImgTitle">
   <div class="hist-in frame">
     <div class="hist-head">
-      <h2 id="resultImgTitle"><span>✦</span>分享結果</h2>
-      <button type="button" class="hist-x" id="resultImgClose" aria-label="關閉">✕</button>
+      <h2 id="resultImgTitle"><span>✦</span>결과 공유</h2>
+      <button type="button" class="hist-x" id="resultImgClose" aria-label="닫기">✕</button>
     </div>
     <div class="result-img-orient">
       <div class="seg" id="resultImgOrient" role="group" aria-label="圖片方向">
@@ -997,21 +997,21 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       </div>
     </div>
     <div class="result-img-prev">
-      <p class="note" id="resultImgWait">圖片產生中…</p>
-      <img id="resultImgPic" alt="這次計算結果的分享圖" hidden>
+      <p class="note" id="resultImgWait">이미지 만드는 중…</p>
+      <img id="resultImgPic" alt="이번 계산 결과 이미지" hidden>
     </div>
     <div class="hist-actions">
-      <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>下載圖片</button>
-      <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>分享圖片</button>
+      <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>이미지 저장</button>
+      <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>이미지 공유</button>
     </div>
     <p class="note" style="text-align: center">手機也可以長按上面的圖片儲存。</p>
     <hr>
     <div class="site-link-box">
-      <canvas id="qrSmall" role="img" aria-label="網站的 QR code"></canvas>
+      <canvas id="qrSmall" role="img" aria-label="사이트 QR 코드"></canvas>
       <div class="site-text">
-        <b>把這個網站分享給朋友</b>
+        <b>친구에게 이 사이트 공유하기</b>
         <span class="url" id="siteUrl">twl-benchen.github.io/genshin-wish/ko</span>
-        <span class="site-act"><button type="button" class="gbtn small light" id="copyUrl"><span class="ic">⧉</span>複製網址</button><span class="note" id="copyMsg" role="status"></span></span>
+        <span class="site-act"><button type="button" class="gbtn small light" id="copyUrl"><span class="ic">⧉</span>링크 복사</button><span class="note" id="copyMsg" role="status"></span></span>
       </div>
     </div>
   </div>
@@ -2192,7 +2192,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!r) return;
     paintChar();
     const w = r.weapon;
-    let h = '<h3>武器活動祈願</h3>';
+    let h = '<h3>무기 이벤트 기원</h3>';
     h += `<div>已墊 <b>${Math.min(w.pity, 76)}</b> 抽` + (w.last ? `，上一把五星是 ${escHtml(itemName(w.last.name))} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `，${w.daysAgo} 天前` : ''})` : '，紀錄裡沒有五星') + '</div>';
     h += w.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${w.guaranteed ? '有' : '沒有'}</b>${w.guaranteed ? ' (上次歪了常駐武器)' : ''}</div>`;
     $('impWeap').innerHTML = h;
@@ -3158,7 +3158,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const cv = document.createElement('canvas');
     let ctx = cv.getContext('2d');
     // 先載入畫圖要用的字型 (Google Fonts 的中文字是分段載入的，要指定實際會用到的字)
-    const sample = '0123456789+−%';
+    const sample = '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건것게겠격결경계고곡공과교구국궤귀규균그금급기까꾸꿀뀌끄나난날남났내너노높누느는늘능니닌다단닫달당대더덜데델도돌동되된됨됩두둘뒤드득든들때떻뚫라락래략량레려력련로록료류률르른를름리릭릴링마만많맞매머먼며면명몇모목못무물뮤뮬므미바밖반받발밝방배번법벤변별보복본볼부분비빛빼뺀뽑뿐사삭산상새서석선설성세션소속손수순숫스습슷승시식신실싶쓰쓸씩아안않았앱야약양어얻업없었엉에여역연였영예오올옵와왔왼요용우운워원위유율으은을음의이인일임입있자작장재저적전절점접정제져조종주준줄줍중지직집째쪽차착창처천첫체초총최추축출충치칙친침카캐커켜코크큰큼킨택터트티파판페평포폰표풀품프픽필하한할함합항해했현화확환회획횟후휴흐히，0123456789+−%';
     try {
       await Promise.race([
         Promise.all([`800 52px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map((f) => document.fonts.load(f, sample))),
@@ -3280,7 +3280,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!shareData || !shareData.has) return;
     const dlg = $('resultImgDlg');
     shareKind = 'result'; $('resultImgTitle').lastChild.textContent = '分享結果'; $('resultImgOrient').parentElement.hidden = false;
-    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '圖片產生中…';
+    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '이미지 만드는 중…';
     $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
     paintQrSmall();
     paintShareMode();
@@ -3301,7 +3301,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
         $('resultImgSend').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
       } catch (e) {}
     } catch (e) {
-      $('resultImgWait').textContent = '圖片產生失敗，請重新整理後再試一次。';
+      $('resultImgWait').textContent = '이미지를 만들지 못했습니다. 새로고침 후 다시 시도해 주세요.';
     }
   }
   $('resultImgBtn').addEventListener('click', () => (onRules ? openFlowShare() : openShare()));
@@ -3326,7 +3326,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     } catch (e) {}
   });
   $('copyUrl').addEventListener('click', () => {
-    const done = (ok) => { $('copyMsg').textContent = ok ? '已複製' : '請手動選取網址複製'; };
+    const done = (ok) => { $('copyMsg').textContent = ok ? '복사했습니다' : '링크를 직접 선택해 복사해 주세요'; };
     try {
       navigator.clipboard.writeText(SITE).then(() => done(true), () => { selectUrl(); done(false); });
     } catch (e) { selectUrl(); done(false); }
@@ -3367,7 +3367,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function renderFlowShare() {
     try {
       await Promise.race([
-        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '0123456789+−%'))),
+        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건것게겠격결경계고곡공과교구국궤귀규균그금급기까꾸꿀뀌끄나난날남났내너노높누느는늘능니닌다단닫달당대더덜데델도돌동되된됨됩두둘뒤드득든들때떻뚫라락래략량레려력련로록료류률르른를름리릭릴링마만많맞매머먼며면명몇모목못무물뮤뮬므미바밖반받발밝방배번법벤변별보복본볼부분비빛빼뺀뽑뿐사삭산상새서석선설성세션소속손수순숫스습슷승시식신실싶쓰쓸씩아안않았앱야약양어얻업없었엉에여역연였영예오올옵와왔왼요용우운워원위유율으은을음의이인일임입있자작장재저적전절점접정제져조종주준줄줍중지직집째쪽차착창처천첫체초총최추축출충치칙친침카캐커켜코크큰큼킨택터트티파판페평포폰표풀품프픽필하한할함합항해했현화확환회획횟후휴흐히，0123456789+−%'))),
         new Promise((r) => setTimeout(r, 3000)),
       ]);
     } catch (e) {}
@@ -3448,7 +3448,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function openFlowShare() {
     const dlg = $('resultImgDlg');
     shareKind = 'flow'; $('resultImgTitle').lastChild.textContent = '分享流程圖'; $('resultImgOrient').parentElement.hidden = true;
-    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '圖片產生中…';
+    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '이미지 만드는 중…';
     $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
     paintQrSmall();
     if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
@@ -3468,7 +3468,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
         $('resultImgSend').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
       } catch (e) {}
     } catch (e) {
-      $('resultImgWait').textContent = '圖片產生失敗，請重新整理後再試一次。';
+      $('resultImgWait').textContent = '이미지를 만들지 못했습니다. 새로고침 후 다시 시도해 주세요.';
     }
   }
 

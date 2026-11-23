@@ -543,12 +543,12 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   </div>
 
   <div class="tabbar">
-    <nav class="tabs" role="tablist" aria-label="頁面">
+    <nav class="tabs" role="tablist" aria-label="ページ">
       <button type="button" role="tab" id="tabBtnCalc" aria-controls="tabCalc" aria-selected="true">計算</button>
       <button type="button" role="tab" id="tabBtnShow" aria-controls="tabShow" aria-selected="false">角色聖遺物</button>
       <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">重塑規則</button>
     </nav>
-    <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>分享結果</button>
+    <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>結果を共有</button>
   </div>
 
   <div class="layout" id="tabCalc" role="tabpanel" aria-labelledby="tabBtnCalc">
@@ -671,25 +671,25 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
 <dialog class="hist" id="resultImgDlg" aria-labelledby="resultImgTitle">
   <div class="hist-in frame">
     <div class="hist-head">
-      <h2 id="resultImgTitle"><span>✦</span>分享結果</h2>
-      <button type="button" class="hist-x" id="resultImgClose" aria-label="關閉">✕</button>
+      <h2 id="resultImgTitle"><span>✦</span>結果を共有</h2>
+      <button type="button" class="hist-x" id="resultImgClose" aria-label="閉じる">✕</button>
     </div>
     <div class="result-img-prev">
-      <p class="note" id="resultImgWait">圖片產生中…</p>
-      <img id="resultImgPic" alt="這次計算結果的分享圖" hidden>
+      <p class="note" id="resultImgWait">画像を作成中…</p>
+      <img id="resultImgPic" alt="今回の計算結果の画像" hidden>
     </div>
     <div class="hist-actions">
-      <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>下載圖片</button>
-      <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>分享圖片</button>
+      <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>画像を保存</button>
+      <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>画像を共有</button>
     </div>
     <p class="note" style="text-align: center">手機也可以長按上面的圖片儲存。圖上會附 2 顆隨機符合目標的聖遺物樣子，每次打開都不一樣。</p>
     <hr>
     <div class="site-link-box">
-      <canvas id="qrSmall" role="img" aria-label="網站的 QR code"></canvas>
+      <canvas id="qrSmall" role="img" aria-label="このサイトのQRコード"></canvas>
       <div class="site-text">
-        <b>把這個網站分享給朋友</b>
+        <b>このサイトを友達に共有</b>
         <span class="url" id="siteUrl">twl-benchen.github.io/genshin-wish/ja/artifact.html</span>
-        <span class="site-act"><button type="button" class="gbtn light" id="copyUrl"><span class="ic">⧉</span>複製網址</button><span class="note" id="copyMsg" role="status"></span></span>
+        <span class="site-act"><button type="button" class="gbtn light" id="copyUrl"><span class="ic">⧉</span>URLをコピー</button><span class="note" id="copyMsg" role="status"></span></span>
       </div>
     </div>
   </div>
@@ -1792,7 +1792,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   // 直式 (寬 1080)：標題、重點數字、機率表、兩顆符合目標的聖遺物、QR code
   async function renderShare() {
     let cv = document.createElement('canvas'), ctx = cv.getContext('2d');
-    const sample = '0123456789+−%';
+    const sample = '…→↓↗−≡✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみめもやょよらりるれわをんアィイウェオカガキクグゲコサシジスソタダチッテデトドナニパピフブプベペホボポマミムモャュョラリルレロン・ー一万丈上下世両中主乗了予井交今仕以件任伸位体何作使例価保個倍値側像優元光入公共典内再凸出分切初判別制削前割創力功加動勝半単卡原友可台各合同命器回国均基場増変外多大天夫字存安完定実少履左差布常平度式引当形待後得必性恒意態成戦戻手抜択抽持指排採控推掴揃換救数新方明星時晶曲更書替最有期本析果格棵概構様標樹次欲正武歴残段毎比池決法洞流済減湾源漏点無片物状狙率用画略番発的目直石確示祈神種積等策算節築精約紡累終結統継続総線繰聖能自致衡表複要見解言計記設訳証試認語説読課資購跡軌較込近返追逆途通連進運達違適選遺還釈重量金鋳錬長閉開降限除階際面項順願類駄高！＋，：？0123456789+−%';
     const [, img] = await Promise.all([
       Promise.race([
         Promise.all([`800 50px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `900 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map(f => document.fonts.load(f, sample))),
@@ -1862,7 +1862,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   }
   async function openShare() {
     const dlg = $('resultImgDlg');
-    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '圖片產生中…';
+    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '画像を作成中…';
     $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
     paintQrSmall();
     if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
@@ -1870,7 +1870,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     try {
       const cv = await renderShare();
       if (ticket !== openShare.ticket) return;
-      $('resultImgPic').alt = '這次計算結果的分享圖';
+      $('resultImgPic').alt = '今回の計算結果の画像';
       shareBlob = await new Promise(r => cv.toBlob(r, 'image/png'));
       if (shareUrl) URL.revokeObjectURL(shareUrl);
       shareUrl = URL.createObjectURL(shareBlob);
@@ -1882,7 +1882,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         $('resultImgSend').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
       } catch (e) {}
     } catch (e) {
-      $('resultImgWait').textContent = '圖片產生失敗，請重新整理後再試一次。';
+      $('resultImgWait').textContent = '画像を作成できませんでした。ページを再読み込みしてもう一度お試しください。';
     }
   }
   $('resultImgBtn').addEventListener('click', openShare);
@@ -1898,7 +1898,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   });
   const selectUrl = () => { try { const r = document.createRange(); r.selectNodeContents($('siteUrl')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} };
   $('copyUrl').addEventListener('click', () => {
-    const done = ok => { $('copyMsg').textContent = ok ? '已複製' : '請手動選取網址複製'; };
+    const done = ok => { $('copyMsg').textContent = ok ? 'コピーしました' : 'URLを選択して手動でコピーしてください'; };
     try { navigator.clipboard.writeText(SITE).then(() => done(true), () => { selectUrl(); done(false); }); } catch (e) { selectUrl(); done(false); }
   });
 

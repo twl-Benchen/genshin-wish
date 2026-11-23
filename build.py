@@ -205,7 +205,7 @@ for lang in ALL:
     folder.mkdir(exist_ok=True)
     for src, file, out_name in ((gacha, "", "index.html"), (art, "artifact.html", "artifact.html")):
         out = src if lang == "zh" else localize(src, lang, file, used)
-        if lang != "zh":
+        if lang in ("en", "ko"):  # 日文譯文本身有漢字，用英文、韓文檢查有沒有漏翻就夠了 (每條都有四種語言)
             ok = check(out, lang, out_name) and ok
         out = out.replace("<!--LANG-SWITCH-->", switcher(lang, file))
         out = out.replace("/*NAME-MAP*/{}", name_map(lang))

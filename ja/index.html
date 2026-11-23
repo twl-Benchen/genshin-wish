@@ -15,7 +15,7 @@ img { max-width: 100%; }
 <link rel="alternate" hreflang="ja" href="https://twl-benchen.github.io/genshin-wish/ja/">
 <link rel="alternate" hreflang="ko" href="https://twl-benchen.github.io/genshin-wish/ko/">
 <link rel="alternate" hreflang="x-default" href="https://twl-benchen.github.io/genshin-wish/">
-<title>原神期望抽數計算</title>
+<title>原神 ガチャ期待値計算</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -477,7 +477,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <body>
 <div class="wrap">
   <div class="site-head">
-    <a class="switch-link" href="artifact.html" aria-label="切換到聖遺物重塑計算" title="聖遺物重塑計算：副詞條升級跳次數與數值的成功機率、重塑模擬">
+    <a class="switch-link" href="artifact.html" aria-label="聖遺物再構築計算に切り替え" title="聖遺物再構築計算：サブステータスの伸び回数と数値の成功確率、再構築シミュレーター">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <defs><linearGradient id="sw-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5366"/><stop offset="1" stop-color="#2B3142"/></linearGradient></defs>
         <circle cx="24" cy="24" r="21" fill="url(#sw-bg)" stroke="#D3BC8E" stroke-width="1.5"/>
@@ -488,135 +488,135 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <span>聖遺物</span>
     </a>
     <header>
-      <h1><span class="star">✦</span> 原神期望抽數計算</h1>
-      <p class="lede">輸入想抽的目標和手上的資源，算出抽到的機率。</p>
+      <h1><span class="star">✦</span> 原神 ガチャ期待値計算</h1>
+      <p class="lede">欲しいキャラ・武器と手持ちの資源を入力すると、引ける確率を計算します。</p>
     </header>
     <details class="lang-switch"><summary aria-label="言語"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 8h12.4M8 1.6c-3.2 3.6-3.2 9.2 0 12.8M8 1.6c3.2 3.6 3.2 9.2 0 12.8" fill="none" stroke="currentColor" stroke-width="1.1"/></svg><span>日本語</span></summary><div class="lang-menu"><a href="../" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a href="../en/" hreflang="en" lang="en">English</a><a href="../ja/" hreflang="ja" lang="ja" aria-current="true">日本語</a><a href="../ko/" hreflang="ko" lang="ko">한국어</a></div></details><script>document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href') + location.hash; }));document.addEventListener('click', e => { const d = document.querySelector('.lang-switch'); if (d && d.open && !d.contains(e.target)) d.open = false; });</script>
   </div>
 
   <div class="tabbar">
-    <nav class="tabs" role="tablist" aria-label="頁面">
+    <nav class="tabs" role="tablist" aria-label="ページ">
       <button type="button" role="tab" id="tabBtnCalc" aria-controls="tabCalc" aria-selected="true">計算</button>
-      <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">抽卡規則</button>
+      <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">ガチャの仕様</button>
     </nav>
-    <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span><span id="resultImgLabel">分享結果</span></button>
+    <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span><span id="resultImgLabel">結果を共有</span></button>
   </div>
 
   <div class="layout" id="tabCalc" role="tabpanel" aria-labelledby="tabBtnCalc">
     <form class="panel frame" id="form" autocomplete="off">
       <div class="imp-row">
-        <button type="button" class="gbtn small" id="impOpen"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>匯入祈願紀錄</button>
+        <button type="button" class="gbtn small" id="impOpen"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5.5 1.5h5v6h3.2L8 14.5 2.3 7.5h3.2z" fill="currentColor"/></svg></span>祈願履歴をインポート</button>
       </div>
 
       <hr>
 
       <fieldset>
-        <legend><span class="dot c"></span>角色活動祈願</legend>
+        <legend><span class="dot c"></span>イベント祈願・キャラクター</legend>
         <div class="field">
-          <span class="lab-row"><label for="chT" id="chTLab" class="sr-only">想抽到幾隻 UP 角色</label><span class="info-wrap" id="ch2Info" hidden><button type="button" class="info" aria-label="兩隻角色說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">「角色活動祈願」和「角色活動祈願-2」共享墊抽、大保底和明光計數。</span></span></span>
+          <span class="lab-row"><label for="chT" id="chTLab" class="sr-only">ピックアップキャラを何体引くか</label><span class="info-wrap" id="ch2Info" hidden><button type="button" class="info" aria-label="キャラ2体の説明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">「イベント祈願・キャラクター」と「イベント祈願・キャラクター2」は、天井カウント・確定・明光カウントを共有しています。</span></span></span>
           <div class="pick" id="chPick">
-            <div class="pk"><label class="sublab" for="chT" id="chSub1" hidden>角色一</label>
+            <div class="pk"><label class="sublab" for="chT" id="chSub1" hidden>キャラ1</label>
             <select id="chT">
-              <option value="0">不抽角色</option>
-              <option value="1">1 隻 (0 命)</option>
-              <option value="2" selected>2 隻 (1 命)</option>
-              <option value="3">3 隻 (2 命)</option>
-              <option value="4">4 隻 (3 命)</option>
-              <option value="5">5 隻 (4 命)</option>
-              <option value="6">6 隻 (5 命)</option>
-              <option value="7">7 隻 (滿命)</option>
+              <option value="0">キャラは引かない</option>
+              <option value="1">1体 (無凸)</option>
+              <option value="2" selected>2体 (1凸)</option>
+              <option value="3">3体 (2凸)</option>
+              <option value="4">4体 (3凸)</option>
+              <option value="5">5体 (4凸)</option>
+              <option value="6">6体 (5凸)</option>
+              <option value="7">7体 (完凸)</option>
             </select></div>
-            <div class="pk" id="ch2Box" hidden><label class="sublab" for="chT2">角色二</label>
+            <div class="pk" id="ch2Box" hidden><label class="sublab" for="chT2">キャラ2</label>
               <select id="chT2">
-                <option value="1" selected>1 隻 (0 命)</option>
-                <option value="2">2 隻 (1 命)</option>
-                <option value="3">3 隻 (2 命)</option>
-                <option value="4">4 隻 (3 命)</option>
-                <option value="5">5 隻 (4 命)</option>
-                <option value="6">6 隻 (5 命)</option>
-                <option value="7">7 隻 (滿命)</option>
+                <option value="1" selected>1体 (無凸)</option>
+                <option value="2">2体 (1凸)</option>
+                <option value="3">3体 (2凸)</option>
+                <option value="4">4体 (3凸)</option>
+                <option value="5">5体 (4凸)</option>
+                <option value="6">6体 (5凸)</option>
+                <option value="7">7体 (完凸)</option>
               </select></div>
-            <button type="button" class="addbtn" id="chAdd" aria-label="再加一隻 UP 角色 (另一個角色活動祈願)"><b>+</b>另一個角色</button>
-            <button type="button" class="addbtn rm" id="chRm" aria-label="移除角色二" hidden>移除</button>
+            <button type="button" class="addbtn" id="chAdd" aria-label="もう1体のピックアップキャラを追加 (もう一方のキャラクター祈願)"><b>+</b>別のキャラ</button>
+            <button type="button" class="addbtn rm" id="chRm" aria-label="キャラ2を削除" hidden>削除</button>
           </div>
           <input type="hidden" id="ch2On" value="0">
         </div>
         <div class="pool-rest" id="chRest">
         <div class="row2">
           <div class="field">
-            <label for="chPity">已墊抽數</label>
+            <label for="chPity">天井カウント</label>
             <div class="inline">
-              <button type="button" class="gbtn small" data-hist="char" aria-label="從祈願紀錄推算角色池墊抽"><span class="ic">≡</span>算抽數</button>
+              <button type="button" class="gbtn small" data-hist="char" aria-label="祈願履歴からキャラ祈願の天井カウントを数える"><span class="ic">≡</span>数える</button>
               <input type="number" id="chPity" min="0" max="89" value="20" inputmode="numeric">
             </div>
           </div>
           <div class="field">
-            <span class="lab-row"><label for="chC">明光計數</label><span class="info-wrap"><button type="button" class="info" aria-label="明光計數說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">捕獲明光：小保底歪一次加 1，沒歪一次減 1，最多 3，觸發明光後回到 1。官方只確認連續三輪「先歪，再靠大保底拿到 UP」之後，下一顆五星必定觸發捕獲明光。</span></span></span>
-            <div class="seg num-seg" data-for="chC" role="group" aria-label="明光計數"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
+            <span class="lab-row"><label for="chC">明光カウント</label><span class="info-wrap"><button type="button" class="info" aria-label="明光カウントの説明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">掴みし明光：すり抜けるたびに+1、すり抜けなければ−1、最大3で、明光が発動すると1に戻ります。公式に確認されているのは、「すり抜け→確定でピックアップ」を3回連続で繰り返すと、次の星5で必ず掴みし明光が発動することだけです。</span></span></span>
+            <div class="seg num-seg" data-for="chC" role="group" aria-label="明光カウント"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
             <input type="hidden" id="chC" value="1">
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="chG"> 大保底 (上次五星角色是常駐)</label>
+        <label class="check"><input type="checkbox" id="chG"> 確定 (前回の星5が恒常キャラ)</label>
         </div>
       </fieldset>
 
       <hr>
 
       <fieldset>
-        <legend><span class="dot w"></span>武器活動祈願</legend>
+        <legend><span class="dot w"></span>イベント祈願・武器</legend>
         <div class="field">
-          <label for="wpT" id="wpTLab" class="sr-only">想抽到幾把定軌武器</label>
+          <label for="wpT" id="wpTLab" class="sr-only">定軌した武器を何本引くか</label>
           <div class="pick" id="wpPick">
-            <div class="pk"><label class="sublab" for="wpT" id="wpSub1" hidden>定軌的那把</label>
+            <div class="pk"><label class="sublab" for="wpT" id="wpSub1" hidden>定軌した武器</label>
             <select id="wpT">
-              <option value="0">不抽武器</option>
-              <option value="1" selected>1 把 (精 1)</option>
-              <option value="2">2 把 (精 2)</option>
-              <option value="3">3 把 (精 3)</option>
-              <option value="4">4 把 (精 4)</option>
-              <option value="5">5 把 (精 5)</option>
+              <option value="0">武器は引かない</option>
+              <option value="1" selected>1本 (精錬1)</option>
+              <option value="2">2本 (精錬2)</option>
+              <option value="3">3本 (精錬3)</option>
+              <option value="4">4本 (精錬4)</option>
+              <option value="5">5本 (精錬5)</option>
             </select></div>
-            <div class="pk" id="wp2Box" hidden><label class="sublab" for="wpT2">另一把 UP</label>
+            <div class="pk" id="wp2Box" hidden><label class="sublab" for="wpT2">もう一方のピックアップ</label>
               <select id="wpT2">
-                <option value="1" selected>1 把 (精 1)</option>
-                <option value="2">2 把 (精 2)</option>
-                <option value="3">3 把 (精 3)</option>
-                <option value="4">4 把 (精 4)</option>
-                <option value="5">5 把 (精 5)</option>
+                <option value="1" selected>1本 (精錬1)</option>
+                <option value="2">2本 (精錬2)</option>
+                <option value="3">3本 (精錬3)</option>
+                <option value="4">4本 (精錬4)</option>
+                <option value="5">5本 (精錬5)</option>
               </select></div>
-            <button type="button" class="addbtn" id="wpAdd" aria-label="另一把 UP 武器也要"><b>+</b>另一把武器</button>
-            <button type="button" class="addbtn rm" id="wpRm" aria-label="移除另一把 UP 武器" hidden>移除</button>
+            <button type="button" class="addbtn" id="wpAdd" aria-label="もう一方のピックアップ武器も欲しい"><b>+</b>別の武器</button>
+            <button type="button" class="addbtn rm" id="wpRm" aria-label="もう一方のピックアップ武器を削除" hidden>削除</button>
           </div>
         </div>
         <div class="pool-rest" id="wpRest">
         <div class="second" id="wp2Row" hidden>
           <div class="field">
-            <span class="lab-row"><label for="wpStrat">兩把都要時的定軌方式</label><span class="info-wrap"><button type="button" class="info" aria-label="定軌方式說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">兩把 UP 都要的時候，歪到常駐武器 (有大保底、命定值 1) 不一定要繼續抽。先取消定軌再重新定軌，命定值歸 0，大保底還在，下一把五星一定是兩把 UP 之一，抽到哪一把都有用。兩把各 1 把時，這樣比繼續抽少 12%；從頭算省約 3%，各 5 把省約 1.4%。<br><a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">看影片：武器池5.0 後最優抽卡策略解析 (一棵平衡樹)</a></span></span></span>
+            <span class="lab-row"><label for="wpStrat">両方欲しいときの定軌の仕方</label><span class="info-wrap"><button type="button" class="info" aria-label="定軌の仕方の説明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">ピックアップ武器を2本とも狙うとき、恒常武器にすり抜けた (確定・命定値1) 状態でそのまま引き続ける必要はありません。定軌をいったん解除して定軌し直すと、命定値は0に戻りますが確定は残るので、次の星5は必ず2本のピックアップのどちらかになり、どちらが出ても無駄になりません。各1本なら、そのまま引くより星5が12%少なく済みます。最初から数えると約3%、各5本なら約1.4%の節約です。<br><a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">動画 (中国語)：Ver.5.0以降の武器祈願の最適な引き方 (一棵平衡樹)</a></span></span></span>
             <select id="wpStrat">
-              <option value="optimal" selected>最佳策略 (會重新定軌)</option>
-              <option value="more">定軌缺得多的那把</option>
-              <option value="separate">分開抽，一把抽滿再換</option>
+              <option value="optimal" selected>最適な戦略 (定軌し直す)</option>
+              <option value="more">必要数が多い方を定軌</option>
+              <option value="separate">1本ずつ、片方を揃えてから切り替え</option>
             </select>
           </div>
           <input type="hidden" id="wp2On" value="0">
         </div>
         <div class="row2">
           <div class="field">
-            <label for="wpPity">已墊抽數</label>
+            <label for="wpPity">天井カウント</label>
             <div class="inline">
-              <button type="button" class="gbtn small" data-hist="weapon" aria-label="從祈願紀錄推算武器池墊抽"><span class="ic">≡</span>算抽數</button>
+              <button type="button" class="gbtn small" data-hist="weapon" aria-label="祈願履歴から武器祈願の天井カウントを数える"><span class="ic">≡</span>数える</button>
               <input type="number" id="wpPity" min="0" max="76" value="0" inputmode="numeric">
             </div>
           </div>
           <div class="field">
-            <span class="lab-row"><label for="wpF">命定值 (本期)</label><span class="info-wrap"><button type="button" class="info" aria-label="命定值說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">照遊戲裡「神鑄定軌」畫面顯示的命定值選就好。新的一期一定是 0，上一期留下的不算。</span></span></span>
-            <div class="seg num-seg" data-for="wpF" role="group" aria-label="命定值"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button></div>
+            <span class="lab-row"><label for="wpF">命定値 (今回の祈願)</label><span class="info-wrap"><button type="button" class="info" aria-label="命定値の説明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">ゲーム内の「神鋳定軌」画面に表示されている命定値を選んでください。新しい祈願では必ず0で、前回の祈願の分は引き継がれません。</span></span></span>
+            <div class="seg num-seg" data-for="wpF" role="group" aria-label="命定値"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button></div>
             <input type="hidden" id="wpF" value="0">
           </div>
         </div>
         <div class="check-row">
-          <label class="check"><input type="checkbox" id="wpG"> 大保底 (上次五星武器是常駐)</label>
-          <span class="info-wrap"><button type="button" class="info" aria-label="武器大保底說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">上一把五星武器是常駐武器就勾。這個會跨期保留，就算是上一期歪的也要勾。</span></span>
+          <label class="check"><input type="checkbox" id="wpG"> 確定 (前回の星5が恒常武器)</label>
+          <span class="info-wrap"><button type="button" class="info" aria-label="武器の確定の説明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">前回の星5武器が恒常武器ならチェックします。確定は次の祈願に引き継がれるので、前回の祈願ですり抜けた場合もチェックしてください。</span></span>
         </div>
         <p class="advice" id="wpAdvice" hidden></p>
         </div>
@@ -625,54 +625,54 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <hr>
 
       <fieldset>
-        <legend><span class="dot b"></span>手上的資源 <span class="ex" id="exBadge">範例數字</span></legend>
+        <legend><span class="dot b"></span>手持ちの資源 <span class="ex" id="exBadge">入力例</span></legend>
         <div class="row3">
           <div class="field">
             <label for="bPrimo">原石</label>
             <input type="number" id="bPrimo" min="0" step="10" value="24000" inputmode="numeric">
           </div>
           <div class="field">
-            <label for="bFate">糾纏之緣</label>
+            <label for="bFate">紡がれた運命</label>
             <input type="number" id="bFate" min="0" value="60" inputmode="numeric">
           </div>
           <div class="field">
-            <label for="bStar">無主星輝</label>
+            <label for="bStar">無主のスターグリッター</label>
             <input type="number" id="bStar" min="0" value="40" inputmode="numeric">
           </div>
         </div>
         <div class="budget-total" id="budgetBox">
-          <label for="bTotal">可抽</label>
+          <label for="bTotal">引ける回数</label>
           <input type="number" id="bTotal" min="0" inputmode="numeric">
-          <span>抽</span>
+          <span>回</span>
           <span class="eq" id="budgetEq"></span>
-          <button type="button" class="linkbtn" id="bRevert" hidden>改回逐項填寫</button>
+          <button type="button" class="linkbtn" id="bRevert" hidden>項目ごとの入力に戻す</button>
         </div>
         <button type="button" class="toggle" id="tuToggle" aria-expanded="false" aria-controls="tuBox">
-          <span>課金試算 <span class="st" id="tuState">未計入</span></span><span class="chev" aria-hidden="true">▾</span>
+          <span>課金シミュレーション <span class="st" id="tuState">なし</span></span><span class="chev" aria-hidden="true">▾</span>
         </button>
         <div class="sub" id="tuBox" hidden>
           <div class="tu-row">
-            <span class="lab" id="tuLab">課幾單</span>
+            <span class="lab" id="tuLab">課金回数</span>
             <div class="stepper" role="group" aria-labelledby="tuLab">
-              <button type="button" class="step" id="tuMinus" aria-label="少 0.5 單">−</button>
-              <input type="number" id="tuN" min="0" max="99" step="0.5" value="0" inputmode="decimal" aria-label="課幾單">
-              <button type="button" class="step" id="tuPlus" aria-label="多 0.5 單">+</button>
+              <button type="button" class="step" id="tuMinus" aria-label="0.5回減らす">−</button>
+              <input type="number" id="tuN" min="0" max="99" step="0.5" value="0" inputmode="decimal" aria-label="課金回数">
+              <button type="button" class="step" id="tuPlus" aria-label="0.5回増やす">+</button>
             </div>
           </div>
           <p class="tu-eq" id="tuEq"></p>
-          <label class="check"><input type="checkbox" id="tuFirst"> 第一單是首儲雙倍</label>
-          <p class="hint">一單是 NT$3,290 那一檔，平常實拿 8,080 創世結晶 (6,480 加贈送 1,600)，首儲雙倍那單是 12,960。1 創世結晶換 1 原石，0.5 單是換算值。價格以台灣 App 內儲值為準。</p>
+          <label class="check"><input type="checkbox" id="tuFirst"> 1回目は初回購入ボーナス (2倍)</label>
+          <p class="hint">1回はNT$3,290 (最上位のパック) で、通常は創世結晶8,080個 (6,480個＋おまけ1,600個)、初回購入ボーナスなら12,960個です。創世結晶1個は原石1個に交換でき、0.5回は換算値です。価格は台湾のアプリ内価格です。</p>
         </div>
         <button type="button" class="toggle" id="rfToggle" aria-expanded="false" aria-controls="rfBox">
-          <span>星輝返還 <span class="st" id="rfState">未計入</span></span><span class="chev" aria-hidden="true">▾</span>
+          <span>スターグリッター還元 <span class="st" id="rfState">なし</span></span><span class="chev" aria-hidden="true">▾</span>
         </button>
         <div class="sub" id="rfBox" hidden>
           <div class="check-row">
-            <label class="check"><input type="checkbox" id="rfOn" checked> 計入抽卡過程中返還的星輝</label>
-            <span class="info-wrap"><button type="button" class="info" aria-label="星輝返還說明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">抽到重複的角色和武器會拿回星輝，可以再換抽。勾了之後結果會扣掉這些抽數，比較接近實際要花的；想保守估計就不要勾。下面的設定用預設值就好。</span></span>
+            <label class="check"><input type="checkbox" id="rfOn" checked> ガチャ中に戻ってくるスターグリッターを計算に入れる</label>
+            <span class="info-wrap"><button type="button" class="info" aria-label="スターグリッター還元の説明" aria-expanded="false">i</button><span class="info-pop" role="tooltip">重複したキャラや武器からはスターグリッターが戻り、さらにガチャを引けます。チェックすると結果からその回数を差し引くので、実際に使う量に近くなります。控えめに見積もりたいならチェックを外してください。下の設定は初期値のままで大丈夫です。</span></span>
           </div>
           <div class="field">
-            <span class="lab" id="rfC6Lab">四星角色大約有幾成已經滿命</span>
+            <span class="lab" id="rfC6Lab">星4キャラのうち完凸している割合</span>
             <div class="seg full" id="rfC6Seg" role="group" aria-labelledby="rfC6Lab">
               <button type="button" data-v="0">0%</button>
               <button type="button" data-v="0.25">25%</button>
@@ -683,7 +683,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
             <input type="hidden" id="rfC6" value="0.25">
           </div>
           <div class="field">
-            <span class="lab">常駐五星命座 (歪的時候會抽到)</span>
+            <span class="lab">恒常星5の凸数 (すり抜けで出るキャラ)</span>
             <div class="cons" id="cons"></div>
             <input type="hidden" id="rfCons" value="">
             <input type="hidden" id="order" value="">
@@ -699,28 +699,28 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 
       <section class="card frame">
         <div class="card-head">
-          <h2 id="chartTitle">準備幾抽能達成目標</h2>
+          <h2 id="chartTitle">何回で目標を達成できるか</h2>
           <div class="legend">
-            <span><i class="sw" style="background: var(--gold)"></i>累積達成機率</span>
-            <span><i class="sw" style="background: var(--ink)"></i>你的預算</span>
+            <span><i class="sw" style="background: var(--gold)"></i>累積達成確率</span>
+            <span><i class="sw" style="background: var(--ink)"></i>あなたの予算</span>
             <span id="lgFree" hidden><i class="sw dash"></i>課金前</span>
           </div>
         </div>
         <div class="chart-box" id="chartBox">
-          <svg id="chart" viewBox="0 0 800 300" role="img" aria-label="累積達成機率曲線"></svg>
+          <svg id="chart" viewBox="0 0 800 300" role="img" aria-label="累積達成確率の曲線"></svg>
           <div class="tip" id="tip" hidden></div>
         </div>
-        <p class="note">把滑鼠移到曲線上 (手機用手指拖曳) 可以看任意抽數的達成機率。</p>
+        <p class="note">曲線にマウスを乗せる (スマホは指でなぞる) と、任意の回数での達成確率が見られます。</p>
       </section>
 
       <section class="card frame">
         <div class="card-head">
-          <h2>每個里程碑</h2>
-          <span class="note">按住左邊的點點上下拖動，可以調整抽的順序，抽數為累計 <button type="button" class="linkbtn" id="orderReset" hidden>恢復先角色後武器</button></span>
+          <h2>目標ごとの内訳</h2>
+          <span class="note">左の点をドラッグすると引く順番を変えられます。回数は累計です <button type="button" class="linkbtn" id="orderReset" hidden>キャラ→武器の順に戻す</button></span>
         </div>
         <div class="tbl-wrap">
           <table class="gtable" id="plan">
-            <thead><tr><th>目標</th><th id="thMean">需準備 (平均)</th><th>九成機率</th><th>最多</th><th id="thBudget">預算內達成率</th></tr></thead>
+            <thead><tr><th>目標</th><th id="thMean">必要数 (平均)</th><th>90%の確率</th><th>最大</th><th id="thBudget">予算内の達成率</th></tr></thead>
             <tbody id="tbody"></tbody>
           </table>
         </div>
@@ -731,135 +731,135 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   <div class="rules-page" id="tabRules" role="tabpanel" aria-labelledby="tabBtnRules" hidden>
     <section class="card frame">
       <div class="card-head">
-        <h2>下一顆五星的等待</h2>
+        <h2>次の星5までの回数</h2>
         <div class="ctrls">
-          <div class="seg" id="waitPool" aria-label="卡池">
-            <button type="button" data-v="char" aria-pressed="true">角色池</button>
-            <button type="button" data-v="weapon" aria-pressed="false">武器池</button>
+          <div class="seg" id="waitPool" aria-label="祈願">
+            <button type="button" data-v="char" aria-pressed="true">キャラ</button>
+            <button type="button" data-v="weapon" aria-pressed="false">武器</button>
           </div>
-          <div class="seg" id="waitView" aria-label="圖表類型">
-            <button type="button" data-v="hazard" aria-pressed="false">條件機率</button>
-            <button type="button" data-v="pmf" aria-pressed="true">首金分布</button>
-            <button type="button" data-v="cdf" aria-pressed="false">累計出金率</button>
-            <button type="button" data-v="up" aria-pressed="false">首個 UP</button>
+          <div class="seg" id="waitView" aria-label="グラフの種類">
+            <button type="button" data-v="hazard" aria-pressed="false">各回の確率</button>
+            <button type="button" data-v="pmf" aria-pressed="true">星5が出る回数</button>
+            <button type="button" data-v="cdf" aria-pressed="false">累計排出率</button>
+            <button type="button" data-v="up" aria-pressed="false">初めてのPU</button>
           </div>
         </div>
       </div>
       <p class="note" id="waitDesc"></p>
       <div class="chart-box" id="waitBox">
-        <svg id="wait" viewBox="0 0 800 260" role="img" aria-label="下一顆五星的等待分布"></svg>
+        <svg id="wait" viewBox="0 0 800 260" role="img" aria-label="次の星5までの回数の分布"></svg>
         <div class="tip" id="tip2" hidden></div>
       </div>
       <div class="wait-facts" id="waitFacts"></div>
     </section>
     <section class="card frame" id="flowChar">
-      <h2>角色池：這顆五星會不會歪？</h2>
-      <div class="flow" aria-label="角色活動祈願出五星時的判斷流程">
-        <svg class="flow-svg" viewBox="0 0 1154 345" role="img" aria-label="角色活動祈願：抽卡到出五星，判斷會不會歪的流程圖"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">抽卡</text><text x="64" y="182.0" class="tw small">最多 90 抽</text><text x="64" y="200.4" class="tw small">一定出五星</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">出五星</text><text x="224" y="190.0" class="t">了嗎？</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">上一個</text><text x="396" y="190.0" class="t">有歪嗎？</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">明光計數</text><text x="568" y="190.0" class="t">是 3 嗎？</text><polygon points="740,125.0 811.0,175 740,225.0 669.0,175" class="n-q"/><text x="740" y="169.2" class="t">金光是</text><text x="740" y="190.0" class="t">常駐角色？</text><polygon points="912,125.0 983.0,175 912,225.0 841.0,175" class="n-qg"/><text x="912" y="169.2" class="t">觸發</text><text x="912" y="190.0" class="t">捕獲明光？</text><rect x="1030.0" y="133.0" width="116" height="84" rx="12" class="n-lose"/><text x="1088" y="160.0" class="t">歪了</text><text x="1088" y="180.8" class="t">拿到常駐</text><text x="1088" y="201.6" class="ts">下一個一定 UP</text><rect x="332.0" y="12.0" width="128" height="66" rx="12" class="n-win"/><text x="396" y="40.4" class="t">一定是 UP</text><text x="396" y="61.2" class="ts">大保底</text><rect x="504.0" y="12.0" width="128" height="66" rx="12" class="n-glow"/><text x="568" y="40.4" class="t">捕獲明光！</text><text x="568" y="61.2" class="ts">一定是 UP</text><rect x="676.0" y="272.0" width="128" height="66" rx="12" class="n-win"/><text x="740" y="309.6" class="t">UP 角色</text><rect x="848.0" y="272.0" width="128" height="66" rx="12" class="n-glow"/><text x="912" y="300.4" class="t">捕獲明光！</text><text x="912" y="321.2" class="ts">救回來變 UP</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">是</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">沒出：繼續抽</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">有</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">沒有</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">是</text><path d="M639.0,175 L663.0,175" class="ar" marker-end="url(#ah)"/><text x="654.0" y="165" class="lb" text-anchor="middle">不是</text><path d="M740,225.0 L740,267.0" class="ar" marker-end="url(#ah)"/><text x="750" y="247.0" class="lb" text-anchor="start">不是</text><path d="M811.0,175 L835.0,175" class="ar" marker-end="url(#ah)"/><text x="826.0" y="165" class="lb" text-anchor="middle">是</text><path d="M912,225.0 L912,267.0" class="ar" marker-end="url(#ah)"/><text x="922" y="247.0" class="lb" text-anchor="start">觸發</text><path d="M983.0,175 L1024,175" class="ar" marker-end="url(#ah)"/><text x="1006.5" y="165" class="lb" text-anchor="middle">沒有</text></svg>
+      <h2>キャラ祈願：この星5はすり抜ける？</h2>
+      <div class="flow" aria-label="イベント祈願・キャラクターで星5が出たときの判定の流れ">
+        <svg class="flow-svg" viewBox="0 0 1154 345" role="img" aria-label="イベント祈願・キャラクター：星5が出るまでとすり抜け判定のフローチャート"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">祈願</text><text x="64" y="182.0" class="tw small">最大90回で</text><text x="64" y="200.4" class="tw small">星5確定</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">星5が</text><text x="224" y="190.0" class="t">出た？</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">前回</text><text x="396" y="190.0" class="t">すり抜けた？</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">明光カウント</text><text x="568" y="190.0" class="t">は3？</text><polygon points="740,125.0 811.0,175 740,225.0 669.0,175" class="n-q"/><text x="740" y="169.2" class="t">恒常キャラ</text><text x="740" y="190.0" class="t">だった？</text><polygon points="912,125.0 983.0,175 912,225.0 841.0,175" class="n-qg"/><text x="912" y="169.2" class="t">明光が</text><text x="912" y="190.0" class="t">発動？</text><rect x="1030.0" y="133.0" width="116" height="84" rx="12" class="n-lose"/><text x="1088" y="160.0" class="t">すり抜け</text><text x="1088" y="180.8" class="t">恒常キャラ</text><text x="1088" y="201.6" class="ts">次はPU確定</text><rect x="332.0" y="12.0" width="128" height="66" rx="12" class="n-win"/><text x="396" y="40.4" class="t">PU確定</text><text x="396" y="61.2" class="ts">確定</text><rect x="504.0" y="12.0" width="128" height="66" rx="12" class="n-glow"/><text x="568" y="40.4" class="t">掴みし明光！</text><text x="568" y="61.2" class="ts">PU確定</text><rect x="676.0" y="272.0" width="128" height="66" rx="12" class="n-win"/><text x="740" y="309.6" class="t">PUキャラ</text><rect x="848.0" y="272.0" width="128" height="66" rx="12" class="n-glow"/><text x="912" y="300.4" class="t">掴みし明光！</text><text x="912" y="321.2" class="ts">PUに変わる</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">はい</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">出ない：引き続ける</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">はい</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">いいえ</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">はい</text><path d="M639.0,175 L663.0,175" class="ar" marker-end="url(#ah)"/><text x="654.0" y="165" class="lb" text-anchor="middle">いいえ</text><path d="M740,225.0 L740,267.0" class="ar" marker-end="url(#ah)"/><text x="750" y="247.0" class="lb" text-anchor="start">いいえ</text><path d="M811.0,175 L835.0,175" class="ar" marker-end="url(#ah)"/><text x="826.0" y="165" class="lb" text-anchor="middle">はい</text><path d="M912,225.0 L912,267.0" class="ar" marker-end="url(#ah)"/><text x="922" y="247.0" class="lb" text-anchor="start">発動</text><path d="M983.0,175 L1024,175" class="ar" marker-end="url(#ah)"/><text x="1006.5" y="165" class="lb" text-anchor="middle">いいえ</text></svg>
       </div>
-      <p class="flow-key"><span><b>明光計數</b>：歪一次 +1，贏一次 −1，最多 3</span><span>觸發捕獲明光後回到 1，所以觸發過後最多再歪兩次</span><span>官方保證連續歪三次必定觸發，「回到 1」和「贏一次 −1」是社群模型的設定</span></p>
+      <p class="flow-key"><span><b>明光カウント</b>：すり抜けで+1、PUで−1、最大3</span><span>掴みし明光が発動すると1に戻るので、発動後のすり抜けは最大2回まで</span><span>3回連続すり抜けで必ず発動するのは公式の保証で、「1に戻る」と「PUで−1」はコミュニティのモデルの設定です</span></p>
     </section>
     <section class="card frame" id="flowWeap">
-      <h2>武器池：這把五星是不是定軌那把？</h2>
-      <div class="flow" aria-label="武器活動祈願出五星時的判斷流程">
-        <svg class="flow-svg" viewBox="0 0 880 345" role="img" aria-label="武器活動祈願：抽卡到出五星，判斷是不是定軌那把的流程圖"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">抽卡</text><text x="64" y="182.0" class="tw small">最多 77 抽</text><text x="64" y="200.4" class="tw small">一定出五星</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">出五星</text><text x="224" y="190.0" class="t">了嗎？</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">命定值</text><text x="396" y="190.0" class="t">是 1 嗎？</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">上一把</text><text x="568" y="190.0" class="t">歪到常駐？</text><rect x="327.0" y="12.0" width="138" height="66" rx="12" class="n-win"/><text x="396" y="39.2" class="t">一定是</text><text x="396" y="60.0" class="t">定軌那把</text><rect x="482.0" y="12.0" width="172" height="66" rx="12" class="n-neutral"/><text x="568" y="40.4" class="t">兩把 UP 二選一</text><text x="568" y="61.2" class="ts">不是定軌的 → 命定值 1</text><rect x="715.0" y="49.0" width="150" height="62" rx="12" class="n-win"/><text x="790" y="75.4" class="t">定軌那把</text><text x="790" y="96.2" class="ts">37.5%</text><rect x="715.0" y="144.0" width="150" height="62" rx="12" class="n-neutral"/><text x="790" y="170.4" class="t">另一把 UP</text><text x="790" y="191.2" class="ts">37.5%，命定值變 1</text><rect x="715.0" y="239.0" width="150" height="62" rx="12" class="n-lose"/><text x="790" y="265.4" class="t">常駐武器</text><text x="790" y="286.2" class="ts">25%，命定值變 1</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">是</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">沒出：繼續抽</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">是</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">不是</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">有</text><path d="M639.0,175 L709,175" class="ar" marker-end="url(#ah)"/><text x="677.0" y="165" class="lb" text-anchor="middle">沒有</text><path d="M680,175 L680,80 L709,80" class="ar" marker-end="url(#ah)"/><path d="M680,175 L680,270 L709,270" class="ar" marker-end="url(#ah)"/></svg>
+      <h2>武器祈願：この星5は定軌した武器？</h2>
+      <div class="flow" aria-label="イベント祈願・武器で星5が出たときの判定の流れ">
+        <svg class="flow-svg" viewBox="0 0 880 345" role="img" aria-label="イベント祈願・武器：星5が出るまでと定軌した武器かどうかのフローチャート"><defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><rect x="8.0" y="133.0" width="112" height="84" rx="12" class="n-start"/><text x="64" y="161.2" class="tw">祈願</text><text x="64" y="182.0" class="tw small">最大77回で</text><text x="64" y="200.4" class="tw small">星5確定</text><polygon points="224,125.0 295.0,175 224,225.0 153.0,175" class="n-q"/><text x="224" y="169.2" class="t">星5が</text><text x="224" y="190.0" class="t">出た？</text><polygon points="396,125.0 467.0,175 396,225.0 325.0,175" class="n-q"/><text x="396" y="169.2" class="t">命定値</text><text x="396" y="190.0" class="t">は1？</text><polygon points="568,125.0 639.0,175 568,225.0 497.0,175" class="n-q"/><text x="568" y="169.2" class="t">前回は</text><text x="568" y="190.0" class="t">恒常武器？</text><rect x="327.0" y="12.0" width="138" height="66" rx="12" class="n-win"/><text x="396" y="39.2" class="t">定軌した</text><text x="396" y="60.0" class="t">武器で確定</text><rect x="482.0" y="12.0" width="172" height="66" rx="12" class="n-neutral"/><text x="568" y="40.4" class="t">PU2本のどちらか</text><text x="568" y="61.2" class="ts">定軌以外 → 命定値1</text><rect x="715.0" y="49.0" width="150" height="62" rx="12" class="n-win"/><text x="790" y="75.4" class="t">定軌した武器</text><text x="790" y="96.2" class="ts">37.5%</text><rect x="715.0" y="144.0" width="150" height="62" rx="12" class="n-neutral"/><text x="790" y="170.4" class="t">もう一方のPU</text><text x="790" y="191.2" class="ts">37.5%、命定値1に</text><rect x="715.0" y="239.0" width="150" height="62" rx="12" class="n-lose"/><text x="790" y="265.4" class="t">恒常武器</text><text x="790" y="286.2" class="ts">25%、命定値1に</text><path d="M120,175 L147.0,175" class="ar" marker-end="url(#ah)"/><path d="M295.0,175 L319.0,175" class="ar" marker-end="url(#ah)"/><text x="310.0" y="165" class="lb" text-anchor="middle">はい</text><path d="M224,125.0 L224,45 L64,45 L64,127" class="ar" marker-end="url(#ah)"/><text x="144.0" y="37" class="lb" text-anchor="middle">出ない：引き続ける</text><path d="M396,125.0 L396,83.0" class="ar" marker-end="url(#ah)"/><text x="406" y="113.0" class="lb" text-anchor="start">はい</text><path d="M467.0,175 L491.0,175" class="ar" marker-end="url(#ah)"/><text x="482.0" y="165" class="lb" text-anchor="middle">いいえ</text><path d="M568,125.0 L568,83.0" class="ar" marker-end="url(#ah)"/><text x="578" y="113.0" class="lb" text-anchor="start">はい</text><path d="M639.0,175 L709,175" class="ar" marker-end="url(#ah)"/><text x="677.0" y="165" class="lb" text-anchor="middle">いいえ</text><path d="M680,175 L680,80 L709,80" class="ar" marker-end="url(#ah)"/><path d="M680,175 L680,270 L709,270" class="ar" marker-end="url(#ah)"/></svg>
       </div>
-      <p class="flow-key"><span><b>命定值</b>：抽到不是定軌的那把就變 1</span><span>換期、換定軌或取消定軌會歸 0</span></p>
+      <p class="flow-key"><span><b>命定値</b>：定軌していない武器が出ると1になる</span><span>祈願の切り替え、定軌の変更・解除で0に戻る</span></p>
     </section>
     <section class="card frame">
-      <h2>計算用的抽卡規則</h2>
+      <h2>計算に使うガチャの仕様</h2>
       <div class="rules">
         <div>
-          <h3>三個官方數字</h3>
+          <h3>3つの公式の数字</h3>
           <ul>
-            <li>0.600%：每一次祈願的五星基礎機率</li>
-            <li>1.600%：算進保底後的長期綜合五星率，約 62.5 抽一顆</li>
-            <li>90 抽：等待五星的硬上限</li>
-            <li>只有 0.6% 加 90 抽硬保底時平均要 69.7 抽 (1.435%)，所以 90 抽前一定有軟保底，但官方沒公布曲線</li>
+            <li>0.600%：1回の祈願ごとの星5の基本確率</li>
+            <li>1.600%：天井込みの長期的な統合確率で、約62.5回に1体</li>
+            <li>90回：星5の天井</li>
+            <li>0.6%と90回の天井だけなら平均69.7回 (1.435%) になるので、90回より前にソフト天井があるはずですが、公式は確率の上がり方を公開していません</li>
           </ul>
         </div>
         <div>
-          <h3>五星何時出現 (社群擬合)</h3>
+          <h3>星5が出るタイミング (コミュニティの推定)</h3>
           <ul>
-            <li>角色池：前 73 抽 0.6%，第 74 抽起每抽加 6%，第 89 抽約 96.6%，第 90 抽必出</li>
-            <li>首金分布峰值在第 77 抽 (約 10.5%)，第 80 抽前約 91.9% 已出金</li>
-            <li>長期五星率約 1.605%，與派蒙工具站約 2205 萬筆五星落點的實測形狀相近</li>
+            <li>キャラ祈願：73回目までは0.6%、74回目から1回ごとに+6%、89回目で約96.6%、90回目で確定</li>
+            <li>星5が出る回数のピークは77回目 (約10.5%) で、80回目までに約91.9%が星5を引いています</li>
+            <li>長期的な星5率は約1.605%で、paimon.moeにある約2,205万件の星5データの形とよく一致します</li>
           </ul>
         </div>
         <div>
-          <h3>是不是當期 UP</h3>
+          <h3>ピックアップかどうか</h3>
           <ul>
-            <li>小保底 50% 是 UP，歪了下一顆五星必定是 UP (大保底)</li>
-            <li>捕獲明光 (5.0 起)：只在小保底時參與判定，觸發的話這顆五星直接是當期 UP。官方公布基礎觸發機率 0.018%，但沒有說明是每抽還是每顆五星；包含明光的小保底 UP 綜合機率 55%</li>
-            <li>連續三輪「先歪，再靠大保底拿到 UP」(共 6 顆五星) 後，下一顆五星必定觸發捕獲明光</li>
-            <li>中間各階段的機率官方沒有公開，網頁的明光計數是推測模型</li>
-            <li>「角色活動祈願」和「角色活動祈願-2」共享墊抽、大保底和明光計數，每顆五星前都能自己選在哪個池子抽，所以總抽數只看總共要幾隻 UP。兩隻角色的先後順序可以在里程碑表拖動調整</li>
+            <li>すり抜けありの状態ではPUが50%、すり抜けると次の星5はPU確定</li>
+            <li>掴みし明光 (Ver.5.0から)：すり抜けありのときだけ判定され、発動するとその星5がPUキャラになります。公式の基本確率は0.018%ですが、1回ごとか星5ごとかは書かれていません。明光込みのPU統合確率は55%です</li>
+            <li>「すり抜け→確定でPU」を3回連続 (星5を計6体) すると、次の星5で必ず掴みし明光が発動します</li>
+            <li>途中の段階の確率は公開されておらず、このサイトの明光カウントは推定モデルです</li>
+            <li>「イベント祈願・キャラクター」と「イベント祈願・キャラクター2」は天井カウント・確定・明光カウントを共有し、星5ごとにどちらで引くか選べるので、合計回数は欲しいPUキャラの合計数だけで決まります。2体の順番は内訳の表でドラッグして変えられます</li>
           </ul>
         </div>
         <div>
-          <h3>捕獲明光模型 (網頁用官方對應模型)</h3>
+          <h3>掴みし明光のモデル (公式の数字に合うモデルを使用)</h3>
           <ul>
-            <li>明光計數：小保底歪一次加 1，贏一次減 1，最多 3；觸發明光後回到 1，所以觸發過後最多再歪兩次就會必定觸發。官方只保證「連續歪三次必定觸發」，觸發後回到 1、贏一次減 1 是社群計數器模型 (一棵平衡樹、M0onck) 的設定。歪了之後一定是大保底，所以勾「大保底」時，計數會自動至少調成 1 (還是可以自己改)</li>
-            <li>計數 3：下一顆小保底五星必定觸發明光，計數回到 1。大保底不會改變計數</li>
-            <li>計數 0、1：每顆小保底五星有官方的基礎機率 0.018% 觸發明光 (明光只救本來會歪的那一半，所以是本來會歪時的 0.036%)，其他照 50/50。官方沒寫 0.018% 的單位，「計數還沒提高時每顆小保底五星」是網頁的解讀</li>
-            <li>計數 2：本來會歪的有約 8.86% 機率觸發明光，等於約 54.4% 不歪。這個數字不是官方公布的，是用 0.018%、計數 3 必定觸發和長期勝率 55% 三個官方數字反推出來的</li>
-            <li>三個官方數字一起套進去，長期小保底勝率剛好是 55.000%。如果計數 0~2 都沒有額外機率，長期勝率只有 54.5%，所以計數提高之後一定有額外機率</li>
-            <li>社群推測的「計數 2 時 75% 不歪」會讓長期勝率變成 57.1%，比官方高，所以不採用</li>
-            <li>不確定自己的明光計數時，小保底選 0，大保底選 1</li>
+            <li>明光カウント：すり抜けで+1、PUで−1、最大3。発動すると1に戻るので、発動後は最大2回すり抜けると次で必ず発動します。公式が保証しているのは「3回連続すり抜けで必ず発動」だけで、発動後に1に戻ることとPUで−1はコミュニティのカウンターモデル (一棵平衡樹、M0onck) の設定です。すり抜けた後は必ず確定なので、「確定」にチェックするとカウントは自動で1以上になります (自分で変更も可能)</li>
+            <li>カウント3：次のすり抜けありの星5で必ず明光が発動し、カウントは1に戻ります。確定の星5ではカウントは変わりません</li>
+            <li>カウント0・1：すり抜けありの星5ごとに公式の基本確率0.018%で明光が発動します (明光はすり抜けるはずだった半分だけを救うので、すり抜け時の0.036%)。それ以外は50/50です。公式は0.018%の単位を書いておらず、「カウントが上がる前のすり抜けありの星5ごと」はこのサイトの解釈です</li>
+            <li>カウント2：すり抜けるはずの星5が約8.86%で明光になり、PUになる確率は約54.4%です。この数字は公式発表ではなく、0.018%・カウント3で必ず発動・長期勝率55%という3つの公式の数字から逆算したものです</li>
+            <li>3つの公式の数字をすべて当てはめると、長期的なPU勝率はちょうど55.000%になります。カウント0〜2で追加の確率がなければ54.5%にしかならないので、カウントが上がると追加の確率があるはずです</li>
+            <li>コミュニティで言われている「カウント2では75%でPU」だと長期勝率が57.1%になり公式より高いので、採用していません</li>
+            <li>自分の明光カウントがわからないときは、すり抜けありなら0、確定なら1を選んでください</li>
           </ul>
         </div>
         <div>
-          <h3>武器活動祈願</h3>
+          <h3>イベント祈願・武器</h3>
           <ul>
-            <li>官方：五星基礎機率 0.7%，綜合機率 1.85%，標示 80 抽保底</li>
-            <li>社群擬合：前 62 抽 0.7%，第 63 抽起每抽加 7%，第 77 抽就到 100%，平均約 53.3 抽一把五星</li>
-            <li>每把五星 75% 是兩把 UP 之一 (各 37.5%)，25% 是常駐武器；歪常駐後下一把必定是 UP，兩把各 50%，這個大保底會跨期保留</li>
-            <li>5.0 起命定值上限 1：抽到的不是定軌那把，下一把必定是定軌。命定值在這期結束、換定軌或取消定軌時歸 0</li>
+            <li>公式：星5の基本確率0.7%、統合確率1.85%、天井は80回と表記</li>
+            <li>コミュニティの推定：62回目までは0.7%、63回目から1回ごとに+7%、77回目で100%に達し、平均で約53.3回に1本</li>
+            <li>星5の75%は2本のPUのどちらか (各37.5%)、25%は恒常武器です。恒常武器が出ると次は必ずPU (各50%) で、この確定は次の祈願に引き継がれます</li>
+            <li>Ver.5.0から命定値の上限は1：定軌した武器以外が出たら、次は必ず定軌した武器です。命定値は祈願の終了、定軌の変更・解除で0に戻ります</li>
           </ul>
         </div>
       </div>
       <div class="rules">
         <div>
-          <h3>兩把 UP 武器都要</h3>
+          <h3>PU武器を2本とも狙う</h3>
           <ul>
-            <li>歪到常駐時 (大保底、命定值 1)，先取消定軌再重新定軌：命定值歸 0，下一把一定是兩把 UP 之一，抽到哪把都有用</li>
-            <li>兩把各 1 把：歪常駐後繼續抽平均還要 2.625 把五星，重新定軌只要 2.3125 把，少 12%；從頭算 2.64 → 2.5625 把</li>
-            <li>一開始先定軌要抽得比較多的那把</li>
-            <li>網頁的「最佳策略」用動態規劃在每把五星前選最划算的做法，左邊會顯示現在該怎麼做</li>
+            <li>恒常武器にすり抜けたら (確定・命定値1)、定軌を解除して定軌し直す：命定値は0になり、次は必ず2本のPUのどちらかで、どちらが出ても無駄になりません</li>
+            <li>各1本の場合：恒常武器が出た後、そのまま引くと平均であと星5が2.625本必要ですが、定軌し直すと2.3125本で12%少なく済みます。最初からだと2.64 → 2.5625本</li>
+            <li>最初は必要数が多い方を定軌する</li>
+            <li>このサイトの「最適な戦略」は動的計画法で星5ごとに一番得な方法を選び、左側に今どうすべきかを表示します</li>
           </ul>
         </div>
         <div>
-          <h3>三種抽法比較 (從頭抽，平均要幾把五星)</h3>
+          <h3>3つの引き方の比較 (最初から、必要な星5の平均本数)</h3>
           <ul>
-            <li>各 1 把：最佳 2.56，缺得多 2.64，分開抽 2.64</li>
-            <li>各 2 把：最佳 4.95，缺得多 5.04，分開抽 5.28</li>
-            <li>各 5 把：最佳 11.97，缺得多 12.14 (省 1.4%)，分開抽 13.20 (省 9.4%)</li>
-            <li>來源：<a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">原神武器池重大概率漏洞，5.0 後最優抽卡策略解析 (一棵平衡樹)</a></li>
+            <li>各1本：最適 2.56、必要数が多い方 2.64、1本ずつ 2.64</li>
+            <li>各2本：最適 4.95、必要数が多い方 5.04、1本ずつ 5.28</li>
+            <li>各5本：最適 11.97、必要数が多い方 12.14 (1.4%節約)、1本ずつ 13.20 (9.4%節約)</li>
+            <li>出典 (中国語の動画)：<a href="https://www.bilibili.com/video/BV1UQzBYFEut" target="_blank" rel="noopener noreferrer">原神武器池重大概率漏洞，5.0 後最優抽卡策略解析 (一棵平衡樹)</a></li>
           </ul>
         </div>
       </div>
       <div class="rules">
         <div>
-          <h3>星輝返還 (官方)</h3>
+          <h3>スターグリッターの還元 (公式)</h3>
           <ul>
-            <li>同一角色第 2~7 次獲得：命星加星輝，四星 2 顆、五星 10 顆</li>
-            <li>第 8 次起 (已滿命)：四星 5 顆、五星 25 顆</li>
-            <li>四星武器 2 顆、五星武器 10 顆，三星武器給的是星塵</li>
-            <li>星輝在「星輝兌換」換糾纏之緣沒有次數上限，5 顆換 1 抽</li>
+            <li>同じキャラの2〜7体目：命星＋スターグリッター (星4は2個、星5は10個)</li>
+            <li>8体目以降 (完凸済み)：星4は5個、星5は25個</li>
+            <li>星4武器は2個、星5武器は10個。星3武器はスターダストになります</li>
+            <li>スターグリッターはショップで紡がれた運命と交換でき、回数制限はなく5個で1回分</li>
           </ul>
         </div>
         <div>
-          <h3>返還怎麼算進來</h3>
+          <h3>還元の計算方法</h3>
           <ul>
-            <li>四星：角色池綜合機率 13%，約 75% 是角色；武器池 14.5%，約 12.5% 是角色。數量多又穩定，用每抽平均返還計算</li>
-            <li>五星：精確追蹤途中歪了幾次，常駐角色等機率出現，會依你填的命座逐次升命</li>
-            <li>達成目標那一顆五星的返還，只能拿去抽後面的武器</li>
-            <li>第一次抽到的角色不返還星輝</li>
-            <li>星輝返還預設開啟，結果顯示「需準備抽數」，也就是總抽數扣掉途中返還的星輝換成的抽數；關掉時需準備抽數就等於總抽數</li>
+            <li>星4：キャラ祈願は統合確率13%で約75%がキャラ、武器祈願は14.5%で約12.5%がキャラ。数が多く安定しているので、1回あたりの平均還元で計算します</li>
+            <li>星5：途中で何回すり抜けたかを正確に追跡し、恒常キャラは等確率で出て、入力した凸数から1つずつ凸が進みます</li>
+            <li>目標を達成した星5の還元は、その後の武器にしか使えません</li>
+            <li>初めて引いたキャラからはスターグリッターは戻りません</li>
+            <li>還元は初期設定でオンで、結果は「必要な回数」(総回数から、途中で戻ったスターグリッターで引ける回数を引いたもの) を表示します。オフにすると必要な回数は総回数と同じです</li>
           </ul>
         </div>
       </div>
-      <p class="note">結果是用機率分布精確計算出來的，不是隨機模擬，每次算出來都一樣。「角色活動祈願」與「角色活動祈願-2」共享抽數和大保底狀態，跟武器池互相獨立，保底會跨期繼承。逐抽機率是社群依大量抽卡紀錄擬合的結果，不是官方逐抽表，實際可能略有出入。</p>
+      <p class="note">結果は確率分布から正確に計算したもので、ランダムなシミュレーションではないため毎回同じになります。「イベント祈願・キャラクター」と「イベント祈願・キャラクター2」は天井カウントと確定を共有し、武器祈願とは別で、天井は次の祈願に引き継がれます。1回ごとの確率は大量の祈願履歴からコミュニティが推定したもので公式の表ではないため、実際とは少し違う可能性があります。</p>
     </section>
   </div>
 </div>
@@ -868,7 +868,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   <form method="dialog" class="hist-in frame" id="histForm">
     <div class="hist-head">
       <h2 id="histTitle"><span>✦</span>祈願歷史紀錄</h2>
-      <button type="submit" class="hist-x" value="cancel" aria-label="關閉">✕</button>
+      <button type="submit" class="hist-x" value="cancel" aria-label="閉じる">✕</button>
     </div>
     <div class="hist-type"><span>祈願類型</span><b id="histPool">角色活動祈願與角色活動祈願-1</b></div>
     <p class="note">遊戲內顯示約延遲 1 小時，剛抽完的幾抽要自己加上。</p>
@@ -912,7 +912,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   <form method="dialog" class="hist-in frame imp-in" id="impForm">
     <div class="hist-head">
       <h2 id="impTitle"><span>✦</span>匯入祈願紀錄</h2>
-      <button type="submit" class="hist-x" value="cancel" aria-label="關閉">✕</button>
+      <button type="submit" class="hist-x" value="cancel" aria-label="閉じる">✕</button>
     </div>
     <div class="imp-body">
     <label class="lab" for="impUrl">祈願紀錄網址</label>
@@ -987,8 +987,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 <dialog class="hist" id="resultImgDlg" aria-labelledby="resultImgTitle">
   <div class="hist-in frame">
     <div class="hist-head">
-      <h2 id="resultImgTitle"><span>✦</span>分享結果</h2>
-      <button type="button" class="hist-x" id="resultImgClose" aria-label="關閉">✕</button>
+      <h2 id="resultImgTitle"><span>✦</span>結果を共有</h2>
+      <button type="button" class="hist-x" id="resultImgClose" aria-label="閉じる">✕</button>
     </div>
     <div class="result-img-orient">
       <div class="seg" id="resultImgOrient" role="group" aria-label="圖片方向">
@@ -997,21 +997,21 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       </div>
     </div>
     <div class="result-img-prev">
-      <p class="note" id="resultImgWait">圖片產生中…</p>
-      <img id="resultImgPic" alt="這次計算結果的分享圖" hidden>
+      <p class="note" id="resultImgWait">画像を作成中…</p>
+      <img id="resultImgPic" alt="今回の計算結果の画像" hidden>
     </div>
     <div class="hist-actions">
-      <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>下載圖片</button>
-      <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>分享圖片</button>
+      <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>画像を保存</button>
+      <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>画像を共有</button>
     </div>
     <p class="note" style="text-align: center">手機也可以長按上面的圖片儲存。</p>
     <hr>
     <div class="site-link-box">
-      <canvas id="qrSmall" role="img" aria-label="網站的 QR code"></canvas>
+      <canvas id="qrSmall" role="img" aria-label="このサイトのQRコード"></canvas>
       <div class="site-text">
-        <b>把這個網站分享給朋友</b>
+        <b>このサイトを友達に共有</b>
         <span class="url" id="siteUrl">twl-benchen.github.io/genshin-wish/ja</span>
-        <span class="site-act"><button type="button" class="gbtn small light" id="copyUrl"><span class="ic">⧉</span>複製網址</button><span class="note" id="copyMsg" role="status"></span></span>
+        <span class="site-act"><button type="button" class="gbtn small light" id="copyUrl"><span class="ic">⧉</span>URLをコピー</button><span class="note" id="copyMsg" role="status"></span></span>
       </div>
     </div>
   </div>
@@ -2192,7 +2192,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!r) return;
     paintChar();
     const w = r.weapon;
-    let h = '<h3>武器活動祈願</h3>';
+    let h = '<h3>イベント祈願・武器</h3>';
     h += `<div>已墊 <b>${Math.min(w.pity, 76)}</b> 抽` + (w.last ? `，上一把五星是 ${escHtml(itemName(w.last.name))} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `，${w.daysAgo} 天前` : ''})` : '，紀錄裡沒有五星') + '</div>';
     h += w.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${w.guaranteed ? '有' : '沒有'}</b>${w.guaranteed ? ' (上次歪了常駐武器)' : ''}</div>`;
     $('impWeap').innerHTML = h;
@@ -3158,7 +3158,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const cv = document.createElement('canvas');
     let ctx = cv.getContext('2d');
     // 先載入畫圖要用的字型 (Google Fonts 的中文字是分段載入的，要指定實際會用到的字)
-    const sample = '0123456789+−%';
+    const sample = '…→↓↗−≡✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみめもやょよらりるれわをんアィイウェオカガキクグゲコサシジスソタダチッテデトドナニパピフブプベペホボポマミムモャュョラリルレロン・ー一万丈上下世両中主乗了予井交今仕以件任伸位体何作使例価保個倍値側像優元光入公共典内再凸出分切初判別制削前割創力功加動勝半単卡原友可台各合同命器回国均基場増変外多大天夫字存安完定実少履左差布常平度式引当形待後得必性恒意態成戦戻手抜択抽持指排採控推掴揃換救数新方明星時晶曲更書替最有期本析果格棵概構様標樹次欲正武歴残段毎比池決法洞流済減湾源漏点無片物状狙率用画略番発的目直石確示祈神種積等策算節築精約紡累終結統継続総線繰聖能自致衡表複要見解言計記設訳証試認語説読課資購跡軌較込近返追逆途通連進運達違適選遺還釈重量金鋳錬長閉開降限除階際面項順願類駄高！＋，：？0123456789+−%';
     try {
       await Promise.race([
         Promise.all([`800 52px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map((f) => document.fonts.load(f, sample))),
@@ -3280,7 +3280,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!shareData || !shareData.has) return;
     const dlg = $('resultImgDlg');
     shareKind = 'result'; $('resultImgTitle').lastChild.textContent = '分享結果'; $('resultImgOrient').parentElement.hidden = false;
-    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '圖片產生中…';
+    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '画像を作成中…';
     $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
     paintQrSmall();
     paintShareMode();
@@ -3301,7 +3301,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
         $('resultImgSend').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
       } catch (e) {}
     } catch (e) {
-      $('resultImgWait').textContent = '圖片產生失敗，請重新整理後再試一次。';
+      $('resultImgWait').textContent = '画像を作成できませんでした。ページを再読み込みしてもう一度お試しください。';
     }
   }
   $('resultImgBtn').addEventListener('click', () => (onRules ? openFlowShare() : openShare()));
@@ -3326,7 +3326,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     } catch (e) {}
   });
   $('copyUrl').addEventListener('click', () => {
-    const done = (ok) => { $('copyMsg').textContent = ok ? '已複製' : '請手動選取網址複製'; };
+    const done = (ok) => { $('copyMsg').textContent = ok ? 'コピーしました' : 'URLを選択して手動でコピーしてください'; };
     try {
       navigator.clipboard.writeText(SITE).then(() => done(true), () => { selectUrl(); done(false); });
     } catch (e) { selectUrl(); done(false); }
@@ -3367,7 +3367,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function renderFlowShare() {
     try {
       await Promise.race([
-        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '0123456789+−%'))),
+        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '…→↓↗−≡✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみめもやょよらりるれわをんアィイウェオカガキクグゲコサシジスソタダチッテデトドナニパピフブプベペホボポマミムモャュョラリルレロン・ー一万丈上下世両中主乗了予井交今仕以件任伸位体何作使例価保個倍値側像優元光入公共典内再凸出分切初判別制削前割創力功加動勝半単卡原友可台各合同命器回国均基場増変外多大天夫字存安完定実少履左差布常平度式引当形待後得必性恒意態成戦戻手抜択抽持指排採控推掴揃換救数新方明星時晶曲更書替最有期本析果格棵概構様標樹次欲正武歴残段毎比池決法洞流済減湾源漏点無片物状狙率用画略番発的目直石確示祈神種積等策算節築精約紡累終結統継続総線繰聖能自致衡表複要見解言計記設訳証試認語説読課資購跡軌較込近返追逆途通連進運達違適選遺還釈重量金鋳錬長閉開降限除階際面項順願類駄高！＋，：？0123456789+−%'))),
         new Promise((r) => setTimeout(r, 3000)),
       ]);
     } catch (e) {}
@@ -3448,7 +3448,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function openFlowShare() {
     const dlg = $('resultImgDlg');
     shareKind = 'flow'; $('resultImgTitle').lastChild.textContent = '分享流程圖'; $('resultImgOrient').parentElement.hidden = true;
-    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '圖片產生中…';
+    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '画像を作成中…';
     $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
     paintQrSmall();
     if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
@@ -3468,7 +3468,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
         $('resultImgSend').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
       } catch (e) {}
     } catch (e) {
-      $('resultImgWait').textContent = '圖片產生失敗，請重新整理後再試一次。';
+      $('resultImgWait').textContent = '画像を作成できませんでした。ページを再読み込みしてもう一度お試しください。';
     }
   }
 
