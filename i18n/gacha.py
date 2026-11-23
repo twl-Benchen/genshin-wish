@@ -10,7 +10,7 @@ T = [
      'aria-label="聖遺物再構築計算に切り替え" title="聖遺物再構築計算：サブステータスの伸び回数と数値の成功確率、再構築シミュレーター"',
      'aria-label="성유물 재구축 계산기로 전환" title="성유물 재구축 계산기: 부옵 강화 횟수와 수치의 성공 확률, 재구축 시뮬레이터"'),
     ('<span>聖遺物</span>', '<span>Artifacts</span>', '<span>聖遺物</span>', '<span>성유물</span>'),
-    ('<span class="star">✦</span> 原神期望抽數計算</h1>', '<span class="star">✦</span> Genshin Impact Wish Calculator</h1>', '<span class="star">✦</span> 原神 ガチャ期待値計算</h1>', '<span class="star">✦</span> 원신 기원 기대 횟수 계산기</h1>'),
+    ('<span class="star">✦</span> 原神期望抽數計算</h1>', '<span class="star">✦</span> Genshin Impact Wish Calculator</h1>', '<span class="star">✦</span> 原神 <span class="nw">ガチャ期待値計算</span></h1>', '<span class="star">✦</span> 원신 기원 기대 횟수 계산기</h1>'),
     ('輸入想抽的目標和手上的資源，算出抽到的機率。', 'Enter what you want to pull and what you have saved, and see your odds of getting it.', '欲しいキャラ・武器と手持ちの資源を入力すると、引ける確率を計算します。', '뽑고 싶은 목표와 보유 재화를 입력하면 획득 확률을 계산합니다.'),
     ('>抽卡規則</button>', '>Wish rules</button>', '>ガチャの仕様</button>', '>기원 규칙</button>'),
 
