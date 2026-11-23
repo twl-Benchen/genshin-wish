@@ -404,6 +404,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       <h1><span class="star">✦</span> 聖遺物重塑計算</h1>
       <p class="lede">設定副詞條目標與重塑保底，算出成功機率，也能模擬重塑。</p>
     </header>
+    <!--LANG-SWITCH-->
   </div>
 
   <div class="tabbar">
@@ -778,12 +779,13 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
 
   /* ---------- 計算結果 ---------- */
   // 八成機率那格的小字：重塑時換算成啟聖之塵 (每次 S.cost 個)
+  const ACT = { reshape: '重塑', enhance: '強化' }; // 顯示用的動作名稱，程式判斷用 reshape/enhance
   const need80Sub = (k80, act) => (!isFinite(k80) ? '不可能達成'
-    : act === '重塑' ? `約 ${(k80 * S.cost).toLocaleString()} 個啟聖之塵 (每次 ${S.cost} 個)` : '一般強化，不用啟聖之塵');
+    : act === 'reshape' ? `約 ${(k80 * S.cost).toLocaleString()} 個啟聖之塵 (每次 ${S.cost} 個)` : '一般強化，不用啟聖之塵');
   /* 第三格：八成機率要用的啟聖之塵，照每版本 4 個、一版本 42 天換算 */
   const PER_VER = 4, VER_DAYS = 42;
   function versionTime(k80, act) {
-    if (act !== '重塑') return { v: '-', s: '一般強化，不用啟聖之塵', t: '-' };
+    if (act !== 'reshape') return { v: '-', s: '一般強化，不用啟聖之塵', t: '-' };
     if (!isFinite(k80)) return { v: '-', s: '不可能達成', t: '-' };
     const ver = k80 * S.cost / PER_VER, txt = ver < 10 ? String(+ver.toFixed(1)) : Math.round(ver).toLocaleString();
     return { v: `<small class="pre">大約</small>${txt}<small>個版本</small>`, t: `大約 ${txt} 個版本`, pre: '大約', main: txt, unit: '個版本', s: `≈${Math.round(ver * VER_DAYS).toLocaleString()} 天` };
@@ -795,12 +797,12 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const { success, marginal } = E.exact(calcOpts()), n = N();
     lastP = success;
     const k80_ = E.trialsFor(success, 0.8);
-    lastCalc = { success, marginal, n, k80: k80_, act: S.g > 0 && locked().length === 2 ? '重塑' : '強化' };
-    const act = S.g > 0 && locked().length === 2 ? '重塑' : '強化';
+    lastCalc = { success, marginal, n, k80: k80_, act: S.g > 0 && locked().length === 2 ? 'reshape' : 'enhance' };
+    const act = S.g > 0 && locked().length === 2 ? 'reshape' : 'enhance';
     $('pct').textContent = fmtP(success);
-    $('pctDesc').textContent = success > 0 && success < 1 ? `大約每${act} ${perOne(success)} 顆成功 1 顆` : (success >= 1 ? '一定成功' : '不可能達成');
+    $('pctDesc').textContent = success > 0 && success < 1 ? `大約每${ACT[act]} ${perOne(success)} 顆成功 1 顆` : (success >= 1 ? '一定成功' : '不可能達成');
     const k80 = E.trialsFor(success, 0.8);
-    $('need80K').textContent = `八成機率成功，需要${act}`;
+    $('need80K').textContent = `八成機率成功，需要${ACT[act]}`;
     $('need80').innerHTML = isFinite(k80) ? `${k80.toLocaleString()}<small>顆</small>` : '-';
     $('need80Desc').textContent = need80Sub(k80, act);
     const vt = versionTime(k80, act);
@@ -1077,12 +1079,12 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const d = lastCalc, H = SH.stats, gap = 14;
     const hw = Math.round(CW * 0.42), bw = (CW - hw - 2 * gap) / 2;
     const vt = versionTime(d.k80, d.act);
-    const desc = d.success > 0 && d.success < 1 ? `大約每${d.act} ${perOne(d.success)} 顆成功 1 顆` : (d.success >= 1 ? '一定成功' : '不可能達成');
+    const desc = d.success > 0 && d.success < 1 ? `大約每${ACT[d.act]} ${perOne(d.success)} 顆成功 1 顆` : (d.success >= 1 ? '一定成功' : '不可能達成');
     // 三格：[x, 寬, 標題, 數字前的小字, 數字, 小字, 是否第一格, 數字後的單位 (小字)]
     const fin = isFinite(d.k80);
     const cells = [
       [CX, hw, '全部條件同時符合', '', fmtP(d.success), desc, true, ''],
-      [CX + hw + gap, bw, `八成機率成功，需要${d.act}`, '', fin ? d.k80.toLocaleString() : '-', need80Sub(d.k80, d.act), false, fin ? '顆' : ''],
+      [CX + hw + gap, bw, `八成機率成功，需要${ACT[d.act]}`, '', fin ? d.k80.toLocaleString() : '-', need80Sub(d.k80, d.act), false, fin ? '顆' : ''],
       [CX + hw + gap + bw + gap, bw, `每版本 ${PER_VER} 個羽毛`, vt.pre || '', vt.main || vt.t, vt.s, false, vt.unit || ''],
     ];
     // 小字 (大約、單位) 是數字的一半大，跟數字之間空 0.25 個小字寬
@@ -1696,7 +1698,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
    * 重塑只重新分配升級跳，結果比原本差可以不換，所以只算變好的部分。保底照一般重塑 (2 次)。
    * 最划算 = 每個啟聖之塵平均能多幾個有效詞條最多的那件 (變好機率 × 變好時平均多幾個 ÷ 每次用幾個)
    * 啟聖之塵：花、羽每次 1 個，沙、杯、冠每次 2 個 */
-  const DUST = { 生之花: 1, 死之羽: 1, 時之沙: 2, 空之杯: 2, 理之冠: 2 };
+  const DUST = { '生之花': 1, '死之羽': 1, '時之沙': 2, '空之杯': 2, '理之冠': 2 };
   const PLAN_STATS = ['cr', 'cd', 'em', 'er', 'atkp', 'hpp', 'defp'];
   /* 主要詞條預設自動選：武器副詞條、沙杯冠的主詞條、五件聖遺物的副詞條加總，
    * 每個詞條除以平均一跳 (四個檔位的平均，例如暴擊約 3.31%、精通約 19.82) 換成詞條數才能互相比較，取前三高；

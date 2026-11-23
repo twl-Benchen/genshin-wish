@@ -1,4 +1,4 @@
-# 從 Enka.Network 官方 API-docs 的 store/gi 產生 enka-data.js (角色、技能圖示、繁中名稱、五星副詞條 ID 對照)
+# 從 Enka.Network 官方 API-docs 的 store/gi 產生 enka-data.js (角色、技能圖示、繁中名稱、五星副詞條 ID 對照，另附英日韓名稱給多語系網頁)
 # 用法：
 #   git clone --depth 1 https://github.com/EnkaNetwork/API-docs /tmp/enka-docs
 #   python3 scripts/build_enka_data.py /tmp/enka-docs
@@ -11,7 +11,10 @@ src = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/enka-docs") / "store" / "
 out = Path(__file__).resolve().parent.parent / "enka-data.js"
 
 avatars = json.loads((src / "avatars.json").read_text(encoding="utf-8"))
-loc = json.loads((src / "locs.json").read_text(encoding="utf-8"))["zh-tw"]
+locs = json.loads((src / "locs.json").read_text(encoding="utf-8"))
+loc = locs["zh-tw"]
+# 其他語言的網頁 (build.py 產生 en/、ja/、ko/) 用的名稱：角色名、套裝名、整份 loc，建置時換掉繁中
+LANGS = ["en", "ja", "ko"]
 affixes = json.loads((src / "affixes.json").read_text(encoding="utf-8"))
 relics = json.loads((src / "relics.json").read_text(encoding="utf-8"))
 
@@ -44,7 +47,16 @@ affix5 = {k: [v["PropType"], v["Position"], v["Value"]] for k, v in affixes.item
 # 聖遺物套裝：套裝 ID → 繁中名稱。API 回應的聖遺物圖示名 UI_RelicIcon_{套裝ID}_{部位} 帶有套裝 ID
 sets = {sid: loc.get(str(v.get("Name")), "") for sid, v in relics.get("Sets", {}).items()}
 
-data = {"chars": chars, "loc": loc, "affix5": affix5, "sets": sets}
+i18n = {}
+for lg in LANGS:
+    L = locs[lg]
+    i18n[lg] = {
+        "n": {key: L.get(str(a["NameTextMapHash"]), "") for key, a in avatars.items() if key in chars},
+        "sets": {sid: L.get(str(v.get("Name")), "") for sid, v in relics.get("Sets", {}).items()},
+        "loc": L,
+    }
+
+data = {"chars": chars, "loc": loc, "affix5": affix5, "sets": sets, "i18n": i18n}
 js = (
     "/* Enka.Network 資料 (由 scripts/build_enka_data.py 產生，不要手改) */\n"
     "(function (root) {\n  const data = "

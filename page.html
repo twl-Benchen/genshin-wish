@@ -103,6 +103,16 @@ h1 .star { color: var(--star-on); }
 .switch-link:focus-visible { outline: none; }
 .switch-link:focus-visible svg { border-radius: 50%; outline: 3px solid var(--focus); outline-offset: 2px; }
 .switch-link span { font-size: 11px; font-weight: 500; line-height: 1.2; white-space: nowrap; opacity: .85; }
+/* 標題列右邊的語言選單 (build.py 產生 <details class="lang-switch">) */
+.lang-switch { flex: none; align-self: flex-start; position: relative; z-index: 30; font-size: 13px; }
+.lang-switch summary { list-style: none; display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; background: var(--btn); color: var(--btn-ink); font-weight: 500; user-select: none; box-shadow: 0 2px 6px rgba(30, 40, 70, .18); }
+.lang-switch summary::-webkit-details-marker { display: none; }
+.lang-switch summary svg { width: 15px; height: 15px; }
+.lang-switch summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 6px); display: grid; min-width: 128px; padding: 6px; background: var(--surface); border: 1px solid var(--frame); border-radius: 6px; box-shadow: 0 8px 24px rgba(30, 40, 70, .2); }
+.lang-menu a { padding: 7px 12px; border-radius: 4px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.lang-menu a:hover, .lang-menu a:focus-visible { background: var(--sunken); outline: none; }
+.lang-menu a[aria-current] { font-weight: 700; color: var(--gold); }
 /* 只給螢幕閱讀器讀的文字 */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* 分段按鈕的滑動底色 (seg-slide.js)：底塊在按鈕下面滑動，選中的按鈕本身改成透明 */
@@ -463,6 +473,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       <h1><span class="star">✦</span> 原神期望抽數計算</h1>
       <p class="lede">輸入想抽的目標和手上的資源，算出抽到的機率。</p>
     </header>
+    <!--LANG-SWITCH-->
   </div>
 
   <div class="tabbar">
@@ -1469,6 +1480,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const PROXY = 'https://enka-proxy.twl-benchen.workers.dev';
   const imp = { busy: false, res: null, what: 'course', when: 'now', token: 0, rad: 'none', radPage: 0, skip: false };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // 祈願紀錄固定用 lang=zh-tw 讀取 (常駐判斷用繁中名稱比對)，其他語言的網頁用 build.py 帶入的對照表顯示當地名稱
+  const NAME_MAP = /*NAME-MAP*/{};
+  const itemName = (n) => NAME_MAP[n] || n;
   const GACHA_ERR = { '-101': '網址已經過期 (24 小時有效)，請重新取得一次網址。', '-100': '網址裡的 authkey 不正確，請確認有整串複製。' };
   const isFive = (x) => String(x.rank_type) === '5';
 
@@ -1510,7 +1524,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   function paintChar() {
     const c = imp.res.char;
     let h = '<h3>角色活動祈願</h3>';
-    h += `<div>已墊 <b>${Math.min(c.pity, 89)}</b> 抽` + (c.last ? `，上一顆五星是 ${escHtml(c.last.name)} (${escHtml(shortDate(c.last.time))})` : '，紀錄裡沒有五星') + '</div>';
+    h += `<div>已墊 <b>${Math.min(c.pity, 89)}</b> 抽` + (c.last ? `，上一顆五星是 ${escHtml(itemName(c.last.name))} (${escHtml(shortDate(c.last.time))})` : '，紀錄裡沒有五星') + '</div>';
     h += c.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${c.guaranteed ? '有' : '沒有'}</b>${c.guaranteed ? ' (上次歪了常駐角色)' : ''}</div>`;
     const range = c.radianceRange ? `可能是 ${c.radianceRange[0]}~${c.radianceRange[1]}，先填最可能的值，套用後可以自己修改。` : '';
     if (!c.fiveCount) h += '<div>明光計數：紀錄裡沒有五星，維持原本的設定</div>';
@@ -1531,7 +1545,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     paintChar();
     const w = r.weapon;
     let h = '<h3>武器活動祈願</h3>';
-    h += `<div>已墊 <b>${Math.min(w.pity, 76)}</b> 抽` + (w.last ? `，上一把五星是 ${escHtml(w.last.name)} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `，${w.daysAgo} 天前` : ''})` : '，紀錄裡沒有五星') + '</div>';
+    h += `<div>已墊 <b>${Math.min(w.pity, 76)}</b> 抽` + (w.last ? `，上一把五星是 ${escHtml(itemName(w.last.name))} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `，${w.daysAgo} 天前` : ''})` : '，紀錄裡沒有五星') + '</div>';
     h += w.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${w.guaranteed ? '有' : '沒有'}</b>${w.guaranteed ? ' (上次歪了常駐武器)' : ''}</div>`;
     $('impWeap').innerHTML = h;
 

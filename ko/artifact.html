@@ -1,0 +1,2453 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://enka.network https://enka-proxy.twl-benchen.workers.dev; connect-src https://enka-proxy.twl-benchen.workers.dev; object-src 'none'; base-uri 'none'">
+<style>
+:root { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font-size: 14px; font-family: system-ui, sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<link rel="alternate" hreflang="zh-Hant" href="https://twl-benchen.github.io/genshin-wish/artifact.html">
+<link rel="alternate" hreflang="en" href="https://twl-benchen.github.io/genshin-wish/en/artifact.html">
+<link rel="alternate" hreflang="ja" href="https://twl-benchen.github.io/genshin-wish/ja/artifact.html">
+<link rel="alternate" hreflang="ko" href="https://twl-benchen.github.io/genshin-wish/ko/artifact.html">
+<link rel="alternate" hreflang="x-default" href="https://twl-benchen.github.io/genshin-wish/artifact.html">
+<title>原神聖遺物重塑計算</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --sky-top: #8fb6dd;
+  --sky-bot: #dbe7f2;
+  --cloud: rgba(255, 255, 255, .6);
+  --bg: #e4ecf4;
+  --surface: #f4efe6;
+  --sunken: #ebe3d4;
+  --head: #e4d4b2;
+  --frame: #d3bc8e;
+  --frame-soft: #e3d4b4;
+  --ink: #4a5366;
+  --muted: #847b6c;
+  --line: #ddd0b8;
+  --gold: #bd6932;
+  --gold-soft: #f3e2cb;
+  --hero-a: #8a4b20;
+  --hero-b: #b77630;
+  --hero-ink: #fff6e6;
+  --violet: #8d55c2;
+  --violet-soft: #ece1f5;
+  --btn: #4a5366;
+  --btn-ink: #ece5d8;
+  --star-on: #e0a93a;
+  --star-off: #d6cbb6;
+  --good: #3f7f52;
+  --warn: #a8701c;
+  --bad: #b5483b;
+  --focus: #3a6fb0;
+  --f-display: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky-top: #0b1024; --sky-bot: #1b2342; --cloud: rgba(160, 180, 255, .07); --bg: #141a30;
+    --surface: #262a38; --sunken: #1e2230; --head: #343848; --frame: #a88d5c; --frame-soft: #4a4536;
+    --ink: #ece5d8; --muted: #aaa293; --line: #3c3f4c; --gold: #e8a160; --gold-soft: #3d2f22;
+    --hero-a: #7a3f18; --hero-b: #a8692a; --hero-ink: #fff3e0; --violet: #c49af0; --violet-soft: #33284a;
+    --btn: #ece5d8; --btn-ink: #333a4c; --star-on: #f0c060; --star-off: #4a4a52;
+    --good: #6cc48a; --warn: #e5ae55; --bad: #ef8a7c; --focus: #8eb4ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky-top: #0b1024; --sky-bot: #1b2342; --cloud: rgba(160, 180, 255, .07); --bg: #141a30;
+  --surface: #262a38; --sunken: #1e2230; --head: #343848; --frame: #a88d5c; --frame-soft: #4a4536;
+  --ink: #ece5d8; --muted: #aaa293; --line: #3c3f4c; --gold: #e8a160; --gold-soft: #3d2f22;
+  --hero-a: #7a3f18; --hero-b: #a8692a; --hero-ink: #fff3e0; --violet: #c49af0; --violet-soft: #33284a;
+  --btn: #ece5d8; --btn-ink: #333a4c; --star-on: #f0c060; --star-off: #4a4a52;
+  --good: #6cc48a; --warn: #e5ae55; --bad: #ef8a7c; --focus: #8eb4ff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background:
+    radial-gradient(60% 220px at 12% 90px, var(--cloud), transparent 70%),
+    radial-gradient(50% 180px at 88% 40px, var(--cloud), transparent 70%),
+    linear-gradient(180deg, var(--sky-top), var(--sky-bot) 560px, var(--bg) 900px);
+  background-color: var(--bg);
+  background-repeat: no-repeat;
+  color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 24px; }
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.7rem, 3.2vw, 2.3rem); margin: 0; letter-spacing: .04em; text-wrap: balance; color: var(--ink); }
+h1 .star { color: var(--star-on); }
+.lede { margin: 0; color: var(--ink); opacity: .85; max-width: 62ch; }
+.layout { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* 遊戲視窗框：金色外框 + 內側細線 + 四角括號 */
+.frame {
+  --c: var(--frame);
+  background:
+    linear-gradient(var(--c), var(--c)) left 5px top 5px / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) left 5px top 5px / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) right 5px top 5px / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) right 5px top 5px / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) left 5px bottom 5px / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) left 5px bottom 5px / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) right 5px bottom 5px / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) right 5px bottom 5px / 2px 14px no-repeat,
+    var(--surface);
+  border: 1px solid var(--frame); border-radius: 4px;
+  outline: 1px solid var(--frame-soft); outline-offset: -9px;
+  box-shadow: 0 6px 24px rgba(30, 40, 70, .12);
+}
+
+/* 左上角：切換到另一個工具 (抽卡計算 / 聖遺物重塑) */
+.site-head { display: flex; align-items: center; gap: 14px; } /* 切換鈕對齊標題加說明文字的垂直中間 */
+.site-head header { flex: 1; min-width: 0; }
+.switch-link { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; color: var(--ink); text-decoration: none; }
+.switch-link svg { display: block; width: 48px; height: 48px; filter: drop-shadow(0 2px 4px rgba(43, 49, 66, .35)); transition: filter .25s, transform .25s; }
+.switch-link:hover svg { filter: drop-shadow(0 0 6px rgba(255, 230, 178, .9)); transform: scale(1.06); }
+.switch-link:focus-visible { outline: none; }
+.switch-link:focus-visible svg { border-radius: 50%; outline: 3px solid var(--focus); outline-offset: 2px; }
+.switch-link span { font-size: 11px; font-weight: 500; line-height: 1.2; white-space: nowrap; opacity: .85; }
+/* 標題列右邊的語言選單 (build.py 產生 <details class="lang-switch">) */
+.lang-switch { flex: none; align-self: flex-start; position: relative; z-index: 30; font-size: 13px; }
+.lang-switch summary { list-style: none; display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; background: var(--btn); color: var(--btn-ink); font-weight: 500; user-select: none; box-shadow: 0 2px 6px rgba(30, 40, 70, .18); }
+.lang-switch summary::-webkit-details-marker { display: none; }
+.lang-switch summary svg { width: 15px; height: 15px; }
+.lang-switch summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 6px); display: grid; min-width: 128px; padding: 6px; background: var(--surface); border: 1px solid var(--frame); border-radius: 6px; box-shadow: 0 8px 24px rgba(30, 40, 70, .2); }
+.lang-menu a { padding: 7px 12px; border-radius: 4px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.lang-menu a:hover, .lang-menu a:focus-visible { background: var(--sunken); outline: none; }
+.lang-menu a[aria-current] { font-weight: 700; color: var(--gold); }
+/* 只給螢幕閱讀器讀的文字 */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* 分段按鈕的滑動底色 (seg-slide.js)：底塊在按鈕下面滑動，選中的按鈕本身改成透明 */
+:is(.seg, .segs, .mini-segs, .num-seg) { position: relative; isolation: isolate; }
+.seg-thumb { position: absolute; left: 0; top: 0; z-index: 0; background: var(--btn); pointer-events: none; transition: transform .32s cubic-bezier(.3, .7, .2, 1), width .32s cubic-bezier(.3, .7, .2, 1), height .32s; }
+.seg-thumb.no-anim { transition: none; }
+:is(.seg, .segs, .mini-segs, .num-seg).has-thumb > button { position: relative; z-index: 1; transition: color .2s; }
+:is(.seg, .segs, .mini-segs, .num-seg).has-thumb > button + button { border-left-color: transparent; }
+.seg-line { position: absolute; left: 0; top: 0; z-index: 0; width: 1px; background: var(--frame-soft); pointer-events: none; }
+:is(.seg, .segs, .mini-segs, .num-seg).has-thumb > button[aria-pressed="true"], :is(.seg, .segs, .mini-segs, .num-seg).has-thumb > button.on { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .seg-thumb { transition: none; } }
+
+/* 以下是聖遺物頁自己的樣式，主題色與外框沿用抽卡頁 (build.py 從 page.html 帶入) */
+.panel { padding: 22px; display: grid; gap: 20px; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+legend { width: 100%; box-sizing: border-box; font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; padding: 0; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+legend .dot { width: 10px; height: 10px; transform: rotate(45deg); display: inline-block; background: var(--gold); }
+.hint { font-size: .78rem; color: var(--muted); margin: 0; }
+hr { border: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--frame), transparent); margin: 0; }
+select { width: 100%; font: inherit; font-size: .92rem; color: var(--ink); background: var(--sunken); border: 1px solid var(--frame-soft); border-radius: 6px; padding: 0 8px; height: 38px; min-width: 0; }
+select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.segs { display: flex; border: 1px solid var(--frame-soft); border-radius: 6px; overflow: hidden; background: var(--sunken); }
+.segs button { flex: 1; font: inherit; font-size: .88rem; height: 38px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0 6px; white-space: nowrap; }
+.segs button + button { border-left: 1px solid var(--frame-soft); }
+.segs button.on { background: var(--btn); color: var(--btn-ink); font-weight: 700; }
+.segs button:disabled { opacity: .35; cursor: not-allowed; }
+.check { display: flex; align-items: center; gap: 8px; font-size: .9rem; cursor: pointer; }
+.check input { width: 17px; height: 17px; accent-color: var(--gold); margin: 0; }
+
+.subrows { display: grid; gap: 8px; }
+.subrow { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.subrow.locked { border-color: var(--gold); background: var(--gold-soft); }
+.subrow { -webkit-touch-callout: none; transition: box-shadow .15s; }
+.subrow.dragging { position: relative; z-index: 5; box-shadow: 0 10px 26px rgba(30, 40, 70, .28); cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.subrows.sorting .subrow:not(.dragging) { transition: transform .15s; }
+.subrow .top { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.subrow .idx { font-family: var(--f-num); color: var(--muted); font-size: .85rem; }
+/* 選定詞條：仿遊戲裡副詞條右邊的金色圓圈十字星 */
+.lockbtn { width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.lockbtn svg { width: 28px; height: 28px; display: block; }
+.lockbtn .c { fill: transparent; stroke: var(--frame); stroke-width: 1.5; }
+.lockbtn .s { fill: var(--frame); }
+.lockbtn[aria-pressed="true"] .c { fill: #eecc7b; stroke: none; }
+.lockbtn[aria-pressed="true"] .s { fill: #cc842c; }
+.lockbtn:hover:not(:disabled) .c { stroke: var(--gold); }
+.lockbtn:disabled { opacity: .3; cursor: not-allowed; }
+.cond { display: grid; gap: 8px; padding-left: 26px; font-size: .85rem; color: var(--muted); }
+.cond-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mini-segs { display: inline-flex; border: 1px solid var(--frame-soft); border-radius: 999px; overflow: hidden; background: var(--sunken); }
+.mini-segs button { font: inherit; font-size: .78rem; height: 26px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.mini-segs button.on { background: var(--btn); color: var(--btn-ink); font-weight: 700; }
+/* 升級跳次數：仿抽卡頁明光計數的分段按鈕 */
+.num-seg { display: flex; height: 34px; border: 1px solid var(--frame-soft); border-radius: 6px; overflow: hidden; background: var(--sunken); }
+.num-seg button { flex: 1; font: 600 .92rem var(--f-num); border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0 4px; }
+.num-seg button + button { border-left: 1px solid var(--frame-soft); }
+.num-seg button.on { background: var(--btn); color: var(--btn-ink); }
+.valrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.valrow label { display: grid; gap: 3px; font-size: .78rem; }
+.vwarn { grid-column: 1 / -1; margin: 0; font-size: .78rem; color: var(--bad); }
+.valrow select, .valrow input { height: 34px; font-family: var(--f-num); }
+.valrow input { width: 100%; font: inherit; font-family: var(--f-num); font-size: .92rem; color: var(--ink); background: var(--sunken); border: 1px solid var(--frame-soft); border-radius: 6px; padding: 0 8px; min-width: 0; box-sizing: border-box; }
+.tag { font-size: .7rem; padding: 0 7px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); white-space: nowrap; }
+.combo { display: grid; gap: 6px; font-size: .85rem; color: var(--muted); }
+
+.results { display: grid; gap: 20px; min-width: 0; }
+.card { padding: 22px; display: grid; gap: 12px; min-width: 0; }
+.card h2 { font-family: var(--f-display); font-weight: 600; font-size: 1.12rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+.card h2::before { content: "✦"; color: var(--star-on); font-size: .95rem; }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1040px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .summary .hero { grid-column: 1 / -1; } }
+@media (max-width: 380px) { .summary { grid-template-columns: minmax(0, 1fr); } }
+.stat { background: var(--surface); border: 1px solid var(--frame); border-radius: 4px; padding: 14px 16px; display: grid; gap: 2px; align-content: start; }
+.stat .k { font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+.stat .v { font-family: var(--f-num); font-weight: 600; font-size: 2.4rem; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.stat { min-width: 0; }
+@media (max-width: 1040px) { .stat:not(.hero) .v { font-size: 1.85rem; } }
+.stat .s { font-size: .8rem; color: var(--muted); }
+.stat .v small { font-family: var(--f-body); font-size: .5em; font-weight: 500; margin-left: .25em; }
+.stat .v small.pre { margin-left: 0; margin-right: .25em; }
+.stat.hero { background: linear-gradient(150deg, var(--hero-a), var(--hero-b)); color: var(--hero-ink); position: relative; overflow: hidden; }
+.stat.hero::after { content: "★★★★★"; position: absolute; right: 10px; top: 8px; font-size: .62rem; letter-spacing: 1px; opacity: .55; }
+.stat.hero .k, .stat.hero .s { color: var(--hero-ink); opacity: .9; }
+.stat.hero .v { font-size: 2.4rem; }
+.warn { border: 1px solid var(--bad); color: var(--bad); border-radius: 6px; padding: 8px 10px; font-size: .85rem; }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 460px; }
+.gtable { border: 1px solid var(--frame-soft); font-size: .85rem; }
+.gtable th, .gtable td { border: 1px solid var(--line); padding: 6px 6px; text-align: center; }
+.gtable th { background: var(--head); font-weight: 500; white-space: nowrap; }
+.gtable td.name { text-align: left; white-space: nowrap; }
+.gtable td.num { font-family: var(--f-num); }
+.gtable td.in { background: var(--gold-soft); color: var(--gold); font-weight: 600; }
+.gtable td.part { background: repeating-linear-gradient(135deg, var(--gold-soft) 0 4px, transparent 4px 8px); color: var(--gold); }
+.gtable td.zero { color: var(--muted); opacity: .5; }
+
+/* 強化模擬：仿遊戲裡的五星聖遺物卡 (副詞條是深色底、金色細框) */
+.sim { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); grid-template-areas: "art side" "verdict ."; gap: 10px 16px; align-items: stretch; }
+.sim > .art { grid-area: art; display: flex; flex-direction: column; }
+.sim > .art .art-top { flex: 1 0 auto; }
+.sim > .verdict { grid-area: verdict; }
+.sim-side { grid-area: side; display: grid; gap: 10px; min-width: 0; align-content: start; }
+@media (max-width: 700px) { .sim { grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "verdict" "side"; } }
+.art { border-radius: 6px; overflow: hidden; box-shadow: 0 4px 14px rgba(30, 40, 70, .18); }
+.art-top { background: linear-gradient(150deg, #8a4b20, #c27a35); color: #fff6e6; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+.art-top .stars { color: #ffd86b; letter-spacing: 2px; font-size: .9rem; }
+.art-top .lv { font-family: var(--f-num); font-weight: 600; background: rgba(0, 0, 0, .3); border-radius: 4px; padding: 1px 9px; }
+.art-body { background: #ece5d8; color: #495366; padding: 6px 14px 8px; }
+.asub { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 24px; gap: 8px; align-items: center; min-height: 40px; border-bottom: 1px dashed #cfc6b4; font-size: .98rem; }
+.asub:last-child { border-bottom: 0; }
+.asub .mk { display: grid; place-items: center; }
+/* 升級跳的次數：黃色圓圈 */
+.asub .mk b { width: 21px; height: 21px; border-radius: 50%; background: #e6cc8d; color: #83570a; font: 900 .86rem/21px 'Arial Black', 'Noto Sans KR', system-ui, sans-serif; -webkit-text-stroke: .4px #83570a; text-align: center; }
+.asub .val { font-family: var(--f-num); font-weight: 600; text-align: right; }
+.asub .lk svg { width: 22px; height: 22px; display: block; }
+.asub .lk .c { fill: #eecc7b; }
+.asub .lk .s { fill: #cc842c; }
+.asub.pending { opacity: .45; }
+.asub.flash { animation: fl .8s ease; }
+@keyframes fl { from { background: #ffe7a6; } to { background: transparent; } }
+.log .tally { color: var(--muted); }
+.log .bt b { color: var(--gold); }
+.verdict { font-size: .9rem; padding: 0 4px; }
+.verdict:empty { display: none; }
+.verdict .ok { color: var(--good); font-weight: 700; } .verdict .ng { color: var(--bad); font-weight: 700; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.gbtn { font: inherit; font-size: .85rem; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--btn); color: var(--btn-ink); border: 0; border-radius: 999px; padding: 6px 14px 6px 6px; height: 38px; cursor: pointer; white-space: nowrap; }
+.gbtn .ic { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .75rem; border: 1.5px solid var(--frame); color: var(--frame); line-height: 1; }
+.gbtn.light { background: var(--sunken); color: var(--ink); border: 1px solid var(--frame-soft); }
+.gbtn:hover { filter: brightness(1.08); }
+.gbtn:disabled { opacity: .4; cursor: not-allowed; filter: none; }
+.log { font-size: .85rem; max-height: 210px; overflow: auto; background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-variant-numeric: tabular-nums; }
+.log div { padding: 3px 0; border-bottom: 1px solid var(--line); }
+.log div:last-child { border-bottom: 0; }
+.log .f { color: var(--gold); font-weight: 600; }
+.log .lvl { font-family: var(--f-num); color: var(--muted); display: inline-block; width: 36px; }
+.tabbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.tabs { display: flex; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+.tabs button, .result-img-btn { white-space: nowrap; flex: none; }
+.tabs button { font: inherit; font-size: .92rem; font-weight: 500; padding: 7px 18px; border-radius: 999px; border: 1px solid var(--frame); background: var(--surface); color: var(--ink); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); font-weight: 700; }
+.rules-page { max-width: 980px; display: grid; gap: 20px; }
+.legend-segs { margin-left: auto; font-family: var(--f-body); font-weight: 400; }
+/* 分享結果視窗 (跟抽卡頁一樣) */
+.note { font-size: .8rem; color: var(--muted); margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--frame-soft); border-radius: 999px; overflow: hidden; background: var(--sunken); }
+.seg button { font: inherit; font-size: .82rem; padding: 5px 12px; background: transparent; color: var(--muted); border: 0; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--frame-soft); }
+.seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); font-weight: 700; }
+dialog.hist { padding: 0; border: 0; background: transparent; color: var(--ink); width: min(980px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
+.hist-in { padding: 24px 24px 20px; display: grid; gap: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.hist-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hist-head h2 { font-family: var(--f-display); font-size: 1.3rem; margin: 0; display: flex; gap: 8px; align-items: center; }
+.hist-head h2 span { color: var(--star-on); }
+.hist-x { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--btn); color: var(--btn-ink); font-size: 1rem; cursor: pointer; flex: none; }
+.hist-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.hist-actions .gbtn { min-width: 130px; }
+.result-img-btn { font-size: .92rem; padding: 7px 18px 7px 7px; box-shadow: 0 2px 10px rgba(30, 40, 70, .18); }
+/* 手機：分頁和分享結果擠在同一行 */
+@media (max-width: 520px) { .tabs { gap: 5px; } .tabs button { font-size: .8rem; padding: 6px 10px; } .result-img-btn { font-size: .8rem; padding: 5px 10px 5px 5px; gap: 5px; } .result-img-btn .ic { width: 20px; height: 20px; } }
+@media (max-width: 380px) { .tabs { gap: 4px; } .tabs button { font-size: .76rem; padding: 6px 8px; } .result-img-btn { font-size: .76rem; padding: 6px 9px; } .result-img-btn .ic { display: none; } }
+.result-img-prev { display: grid; place-items: center; min-height: 160px; background: var(--sunken); border-radius: 6px; padding: 10px; }
+.result-img-prev img { display: block; max-width: 100%; max-height: 58vh; width: auto; height: auto; border-radius: 4px; box-shadow: 0 4px 16px rgba(30, 40, 70, .2); }
+/* 電腦版預覽放大到看得清楚 (寬 620px)，視窗內可以捲動 */
+@media (min-width: 701px) { .result-img-prev img { width: min(100%, 620px); max-height: none; } }
+.site-link-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+#qrSmall { width: 123px; height: 123px; border-radius: 6px; border: 1px solid var(--frame); background: #fffaf0; }
+.site-text { display: grid; gap: 6px; min-width: 0; }
+.site-text b { font-family: var(--f-display); font-size: 1.05rem; }
+.site-text .url { font-family: var(--f-num); font-size: .85rem; color: var(--gold); word-break: break-all; user-select: all; }
+.site-act { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rules { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: .9rem; }
+/* UID 查詢欄 */
+.uidbox { display: flex; height: 40px; border: 1px solid var(--frame-soft); border-radius: 999px; overflow: hidden; background: var(--sunken); }
+.uidbox input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 600 .95rem var(--f-num); padding: 0 14px; letter-spacing: .04em; }
+.uidbox input:focus-visible { outline: none; }
+.uidbox:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.uid-go { flex: none; width: 46px; border: 0; background: var(--btn); color: var(--btn-ink); cursor: pointer; display: grid; place-items: center; }
+.uid-go svg { width: 18px; height: 18px; }
+.uid-go:hover { filter: brightness(1.1); }
+.apply-msg { margin: 0; font-size: .82rem; color: var(--good); font-weight: 700; }
+
+/* 角色展示分頁 */
+.showcase { display: grid; gap: 16px; min-width: 0; }
+.sc-top { padding: 16px 18px; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 10px 18px; align-items: center; }
+@media (max-width: 700px) { .sc-top { grid-template-columns: minmax(0, 1fr); } }
+.sc-player { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: .88rem; color: var(--muted); min-width: 0; }
+.sc-player b { font-family: var(--f-display); font-size: 1.15rem; color: var(--ink); }
+.sc-player .sig { flex-basis: 100%; font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-player { position: relative; padding-right: 150px; }
+.sc-player .enka-link { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: .98rem; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 700px) { .sc-player { padding-right: 0; } .sc-player .enka-link { position: static; transform: none; flex-basis: 100%; } }
+/* 讀取中的骨架畫面 */
+.sk { background: linear-gradient(100deg, var(--sunken) 30%, var(--surface) 50%, var(--sunken) 70%); background-size: 300% 100%; animation: sk 1.3s ease-in-out infinite; border-radius: 6px; }
+@keyframes sk { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sk-line { display: inline-block; height: 16px; }
+.sk-av { flex: none; width: 68px; height: 68px; border-radius: 50%; }
+.sk-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.25fr); gap: 18px; min-height: 540px; padding: 22px; border-radius: 10px;
+  background: linear-gradient(100deg, #3a4357 30%, #4c566d 50%, #3a4357 70%); background-size: 300% 100%; }
+.sk-col { display: grid; gap: 12px; align-content: start; }
+.sk-bar, .sk-box { display: block; border-radius: 6px; background: rgba(255, 255, 255, .08); }
+.sk-bar { height: 34px; } .sk-box { height: 88px; }
+@media (max-width: 640px) { .sk-card { grid-template-columns: minmax(0, 1fr); min-height: 420px; } .sk-col:first-child { min-height: 200px; } }
+.sc-msg { margin: 0; font-size: .88rem; color: var(--muted); }
+.sc-msg.bad { color: var(--bad); }
+.sc-avatars { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
+@media (min-width: 701px) { .sc-avatars > :first-child { margin-left: auto; } .sc-avatars > :last-child { margin-right: auto; } }
+.sc-av { flex: none; position: relative; width: 68px; height: 68px; border-radius: 50%; padding: 0; border: 3px solid var(--frame-soft); background: linear-gradient(160deg, #6b5b8f, #3b3556); cursor: pointer; }
+.sc-av.q5 { background: linear-gradient(160deg, #b5793a, #7a4a22); }
+.relic-tip { position: fixed; z-index: 50; pointer-events: none; display: grid; gap: 3px; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--frame); background: var(--surface); color: var(--ink); box-shadow: 0 8px 24px rgba(30, 40, 70, .25); font-size: .82rem; white-space: nowrap; }
+.relic-tip b { font-family: var(--f-display); font-size: .88rem; }
+.relic-tip .tip-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 2px; }
+.relic-tip .tip-pill { font-size: .72rem; font-weight: 600; padding: 1px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); border: 1px solid var(--frame-soft); }
+.relic-tip div { display: grid; grid-template-columns: 6.5em auto; gap: 8px; }
+.relic-tip .nm { color: var(--muted); }
+.relic-tip .pr { font-family: var(--f-num); }
+.relic-tip em { font-style: normal; color: var(--gold); }
+.sc-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.sc-av .lv { position: absolute; right: -4px; bottom: -2px; font: 600 .7rem var(--f-num); background: #2b3142; color: #ece5d8; border-radius: 6px; padding: 0 5px; }
+.sc-av[aria-selected="true"] { border-color: var(--good); }
+/* 目前不在展示櫃、存在這台裝置的角色 */
+.sc-av.old { border-style: dashed; }
+.sc-av.old img { opacity: .7; }
+.sc-old { margin: 0; font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+
+/* 角色卡：三欄 (立繪與武器、詞條數與屬性、聖遺物)，底色跟著元素 */
+.sc-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.25fr); gap: 0; min-height: 540px; border-radius: 10px; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 90% at 20% 30%, var(--el2), var(--el1) 70%); box-shadow: 0 8px 28px rgba(20, 28, 50, .3); }
+.sc-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 22px);
+  /* 斜線在立繪和屬性兩塊的中間淡掉 (以中心為圓心的漸層)，邊緣保留 */
+  -webkit-mask-image: radial-gradient(ellipse 22% 46% at 16% 50%, transparent 35%, #000 100%), radial-gradient(ellipse 18% 44% at 46% 60%, transparent 35%, #000 100%); -webkit-mask-composite: source-in; mask-image: radial-gradient(ellipse 22% 46% at 16% 50%, transparent 35%, #000 100%), radial-gradient(ellipse 18% 44% at 46% 60%, transparent 35%, #000 100%); mask-composite: intersect; }
+.sc-art { position: relative; min-height: 540px; }
+/* 立繪的框比左欄寬，延伸到中間欄底下，從大約左欄 70% 的地方開始往右淡出 (中間欄的字蓋在上面) */
+.sc-art .splash-box { position: absolute; top: 0; bottom: 0; left: 0; width: 135%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 50%, rgba(0, 0, 0, .55) 62%, transparent 76%); mask-image: linear-gradient(90deg, #000 50%, rgba(0, 0, 0, .55) 62%, transparent 76%); }
+/* 立繪往上移、稍微縮小，左下角留給武器 */
+.sc-art .splash { position: absolute; top: 0; left: 0; width: 74%; height: 100%; object-fit: cover; object-position: 50% 20%; transform: translateY(calc(-11% + 46px)) scale(1.02); transform-origin: 50% 25%; }
+.sc-name, .sc-lv { position: absolute; z-index: 1; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.sc-name { left: 18px; top: 14px; display: flex; align-items: baseline; gap: 10px; }
+.sc-name b { font-family: var(--f-display); font-size: 1.7rem; }
+.sc-name span { font-size: .8rem; opacity: .85; }
+.sc-lv { left: 18px; top: 58px; font: 600 1rem var(--f-num); display: grid; gap: 4px; }
+.sc-lv .cons { font: 500 .8rem var(--f-body); background: rgba(0, 0, 0, .35); border-radius: 999px; padding: 1px 10px; justify-self: start; }
+.sc-mid { position: relative; z-index: 1; padding: 22px 16px; display: flex; flex-direction: column; gap: 14px; }
+.sc-mid .sc-stats { flex: 1; align-content: space-evenly; }
+.sc-weapon { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; }
+/* 武器在立繪左下角，底色用卡片的元素深色 (半透明) 加輕微模糊，跟整張卡融在一起 */
+.sc-art .sc-weapon { position: absolute; z-index: 1; left: 40px; bottom: 14px; max-width: calc(100% - 54px); padding: 8px 12px 8px 6px; }
+/* 底色和模糊放在 ::before，四周 (左、右、上) 用 mask 漸層淡出，跟立繪之間沒有硬邊；字和圖示不受影響 */
+.sc-art .sc-weapon::before { content: ""; position: absolute; z-index: -1; inset: -30px -34px -14px -44px; pointer-events: none; border-radius: 28px 28px 0 0;
+  background: color-mix(in srgb, var(--el1) 68%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  -webkit-mask-image: radial-gradient(ellipse 66% 125% at 50% 100%, #000 64%, transparent 100%); mask-image: radial-gradient(ellipse 66% 125% at 50% 100%, #000 64%, transparent 100%); }
+/* 武器有兩份：電腦版用立繪左下角那份 (w-art)，手機版 (640px 以下) 用中間欄最上面那份 (w-mid)，有效詞條數放在它右邊 */
+.sc-weapon.w-mid { display: none; }
+/* 武器星星：電腦版接在等級後面，手機版移到武器圖片下方 */
+.sc-weapon .wimg { display: grid; justify-items: center; }
+.sc-weapon .wstars { display: none; color: #ffd86b; font-size: .62rem; letter-spacing: 0; line-height: 1; margin-top: 2px; }
+/* 中間欄最上面：有效詞條數 (重塑方案選的主要、次要詞條，只算副詞條) */
+.sc-rolls { display: grid; gap: 8px; align-content: center; min-height: 76px; }
+/* 兩欄排列、整塊置中，單數個時最後一個靠左 (落在左欄) */
+.sc-rolls .rc-chips { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; justify-content: center; justify-items: start; }
+.sc-rolls .rc-chips span { background: rgba(0, 0, 0, .28); border-radius: 4px; padding: 2px 9px; font-size: .84rem; white-space: nowrap; }
+.sc-rolls .rc-chips b { font: 600 .98rem var(--f-num); margin: 0 .25em 0 1px; }
+.sc-rolls .rc-total { grid-column: 1 / -1; justify-self: center; }
+.sc-rolls .rc-total span { display: inline-block; font-size: 1.1rem; padding: 3px 12px; background: rgba(0, 0, 0, .36); }
+.sc-rolls .rc-total b { font-size: 1.4rem; }
+.sc-rolls .rc-chips .rc-long { display: inline; background: none; padding: 0; margin: 0; font-size: inherit; }
+.sc-rolls .rc-none { margin: 0; font-size: .8rem; opacity: .75; }
+.sc-weapon img { width: 76px; height: 76px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .4)); }
+.sc-weapon .wn { font-family: var(--f-display); font-size: 1.05rem; margin-bottom: 4px; }
+.wst { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: .78rem; margin-top: 3px; }
+.wst span { background: rgba(0, 0, 0, .28); border-radius: 4px; padding: 1px 7px; font-family: var(--f-num); }
+.wst .r { background: #e8c26a; color: #3b2a10; font-weight: 700; }
+.wst .stars { background: none; color: #ffd86b; padding: 0; letter-spacing: 1px; }
+.sc-stats { display: grid; gap: 2px; }
+.sc-stats .st { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; padding: 6px 4px; border-bottom: 1px solid rgba(255, 255, 255, .12); font-size: .9rem; }
+.sc-stats .st b { font: 600 1rem var(--f-num); justify-self: end; }
+.sc-stats .st small { grid-column: 2; text-align: right; font: .68rem var(--f-num); opacity: .7; }
+.sc-stats .st small em { font-style: normal; color: #9df29a; }
+.sc-set { display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, .25); border-radius: 6px; padding: 7px 12px; font-size: .88rem; color: #b8f0a8; }
+.sc-set b { font-family: var(--f-num); background: rgba(0, 0, 0, .35); color: #fff; border-radius: 4px; padding: 0 7px; }
+.sc-set.muted { color: rgba(255, 255, 255, .6); }
+/* 中間欄比較高時，五件聖遺物第一件貼頂、最後一件貼底，多出來的高度平均分到中間的間距 */
+.sc-relics { position: relative; z-index: 1; padding: 14px 14px 14px 0; display: grid; gap: 8px; align-content: space-between; }
+.sc-relic { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding: 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .2); transition: background .15s, border-color .15s; }
+.sc-relic:hover { background: rgba(0, 0, 0, .3); }
+.sc-relic.on { border-color: var(--el3); background: rgba(0, 0, 0, .34); box-shadow: inset 0 0 0 1px var(--el3); }
+.rl-main { position: relative; display: grid; align-content: end; justify-items: end; min-height: 84px; padding: 2px 4px; }
+.rl-main img { position: absolute; left: -6px; top: -6px; width: 84px; height: 84px; opacity: .9;
+  -webkit-mask-image: linear-gradient(90deg, #000 35%, transparent 92%); mask-image: linear-gradient(90deg, #000 35%, transparent 92%); }
+.rl-main .mn { position: relative; font-size: .95rem; font-weight: 700; margin-bottom: 6px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.rl-main b { position: relative; font: 600 1.25rem var(--f-num); text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+.rl-foot { position: relative; display: flex; gap: 6px; align-items: center; font-size: .66rem; }
+.rl-foot .stars { color: #ffd86b; letter-spacing: 0; }
+.rl-foot .plus { font-family: var(--f-num); background: rgba(0, 0, 0, .45); border-radius: 4px; padding: 0 5px; }
+.rl-subs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-content: center; }
+.rs { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 6px; padding-bottom: 3px; border-bottom: 1px solid rgba(255, 255, 255, .12); min-width: 0; }
+.rs .nm { font-size: .7rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs b { font: 600 .98rem var(--f-num); }
+/* 每次一條 (第一條是初始那次)：第七到第十檔越來越長、越亮 */
+.rs .dots { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; height: 9px; }
+.rs .dots i { position: relative; height: 4px; border-radius: 2px; background: #fff; }
+.rs .dots i.t0 { width: 6px; opacity: .3; } .rs .dots i.t1 { width: 10px; opacity: .5; } .rs .dots i.t2 { width: 14px; opacity: .75; } .rs .dots i.t3 { width: 18px; opacity: 1; background: #ffe7a6; }
+
+.sc-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* 重塑方案和詞條明細兩格一樣高：多出來的高度平均分到帶入按鈕的上下，按鈕不會離表格太遠 */
+.sc-detail { display: flex; flex-direction: column; }
+/* 帶入按鈕那塊撐滿剩下的高度，表格到按鈕、按鈕到說明、說明到卡片底部的間距約 3:2:3 (卡片底部內距併進最後一段) */
+.sc-detail { padding-bottom: 0; }
+.sc-detail .apply-box { flex: 1; margin: -10px 0 0; gap: 0; grid-template-rows: minmax(18px, 3fr) auto minmax(12px, 2fr) auto minmax(18px, 3fr); }
+.sc-detail .apply-box > :first-child { grid-row: 2; }
+.sc-detail .apply-box > :last-child { grid-row: 4; }
+@media (max-width: 900px) { .sc-bottom { align-items: start; } }
+@media (max-width: 900px) { .sc-bottom { grid-template-columns: minmax(0, 1fr); } }
+.sc-detail, .sc-plan { gap: 10px; }
+.sc-detail > *, .sc-plan > * { min-width: 0; }
+.plan-tbl, .sc-tbl { min-width: 0; }
+@media (max-width: 520px) { .plan-tbl td, .plan-tbl th, .sc-tbl td, .sc-tbl th { padding: 5px 3px; font-size: .76rem; } .sc-plan .segs button { font-size: .8rem; } }
+.sc-tbl .proc { text-align: left; white-space: nowrap; }
+.sc-tbl .proc b, .sc-tbl .proc .add { color: var(--ink); }
+.sc-tbl th, .plan-tbl th { text-align: center; }
+.sc-tbl .proc span { color: var(--muted); }
+.pill-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.pill-lab { font-size: .8rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.pills { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pill { flex: none; font: inherit; font-size: .84rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--frame); background: var(--surface); color: var(--ink); cursor: pointer; opacity: .45; transition: opacity .15s; }
+.pill:hover { opacity: .75; }
+.pill.on { opacity: 1; background: var(--btn); color: var(--btn-ink); border-color: var(--btn); font-weight: 700; }
+.linkbtn { font: inherit; font-size: .82rem; color: var(--gold); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+.plan-tbl td, .plan-tbl th { font-size: .82rem; }
+.plan-tbl td small { display: block; color: var(--muted); font-size: .7rem; font-weight: 400; }
+/* 重塑方案的表格：窄的時候 (手機，或兩欄並排但還不夠寬) 把「大約需要幾次」收到變好機率下面的小字，表頭分兩行，不用左右滑 */
+.plan-tbl td small.pt-narrow { display: none; }
+@media (max-width: 520px) { .plan-tbl td, .plan-tbl th { font-size: .76rem; } }
+@media (max-width: 520px), (min-width: 901px) and (max-width: 1080px) {
+  .plan-tbl th { white-space: normal; word-break: keep-all; line-height: 1.25; }
+  .plan-tbl .pt-wide { display: none; }
+  .plan-tbl td small.pt-narrow { display: block; }
+}
+.plan-tbl .muted { color: var(--muted); font-weight: 400; }
+.plan-auto { margin: 0; }
+.apply-box { display: grid; justify-items: center; gap: 6px; margin-top: 4px; }
+.apply-btn { height: 60px; min-width: min(320px, 100%); font-size: 1.35rem; font-weight: 700; padding: 6px 34px 6px 10px; }
+.apply-box .hint { max-width: 32em; text-align: center; line-height: 1.6; }
+.apply-btn .ic { width: 40px; height: 40px; background: var(--frame); border-color: var(--frame); color: var(--btn); }
+.apply-btn .ic svg { width: 21px; height: 21px; }
+.plan-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.plan-tbl tr[data-r] { cursor: pointer; }
+.plan-tbl tr.best td { background: var(--gold-soft); }
+.plan-tbl tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+.plan-tbl tr.na td { color: var(--muted); }
+.best-tag { background: var(--gold); color: #fff; }
+.sc-credit { margin: 0; font-size: .76rem; color: var(--muted); text-align: center; }
+.sc-credit a { color: var(--gold); }
+.sc-tbl td small { color: var(--muted); font-size: .72rem; }
+.sc-tbl .muted { color: var(--muted); }
+@media (max-width: 1040px) {
+  .sc-card::after { -webkit-mask-image: radial-gradient(ellipse 34% 30% at 25% 32%, transparent 35%, #000 100%), radial-gradient(ellipse 30% 26% at 75% 30%, transparent 35%, #000 100%); -webkit-mask-composite: source-in; mask-image: radial-gradient(ellipse 34% 30% at 25% 32%, transparent 35%, #000 100%), radial-gradient(ellipse 30% 26% at 75% 30%, transparent 35%, #000 100%); mask-composite: intersect; }
+  .sc-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sc-art { grid-row: span 2; }
+  .sc-relics { padding: 0 14px 14px; grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .sc-card { grid-template-columns: minmax(0, 1fr); }
+  .sc-art { grid-row: auto; min-height: 380px; }
+  .sc-art .splash-box { width: 100%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+  .sc-art .splash { width: 100%; transform: scale(1.15); }
+  .sc-card::after { -webkit-mask-image: radial-gradient(ellipse 70% 190px at 50% 190px, transparent 35%, #000 100%), radial-gradient(ellipse 75% 320px at 50% 660px, transparent 35%, #000 100%); -webkit-mask-composite: source-in; mask-image: radial-gradient(ellipse 70% 190px at 50% 190px, transparent 35%, #000 100%), radial-gradient(ellipse 75% 320px at 50% 660px, transparent 35%, #000 100%); mask-composite: intersect; }
+  .sc-weapon.w-art { display: none; }
+  .sc-rolls .rc-chips .rc-long { display: none; }
+  .sc-weapon.w-mid { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px; }
+  .sc-weapon.w-mid img { width: 52px; height: 52px; }
+  .sc-weapon.w-mid .wn { font-size: .95rem; }
+  .sc-weapon.w-mid .wst { font-size: .72rem; gap: 4px; }
+  .sc-weapon.w-mid .wstars { display: block; }
+  .sc-weapon.w-mid .wst .stars { display: none; }
+  .sc-head { display: flex; align-items: center; gap: 8px; }
+  .sc-head .sc-weapon { flex: 1 1 0; min-width: 0; }
+  .sc-head .sc-rolls { flex: none; min-height: 0; }
+  .sc-rolls .rc-chips { grid-template-columns: auto; gap: 4px; justify-items: stretch; }
+  .sc-rolls .rc-total { justify-self: stretch; }
+  .sc-rolls .rc-total span, .sc-rolls .rc-chips span { display: block; text-align: center; }
+  .sc-rolls .rc-total span { font-size: .9rem; padding: 2px 6px; white-space: nowrap; }
+  .sc-rolls .rc-total b { font-size: 1.2rem; }
+  .sc-rolls .rc-chips span { font-size: .7rem; padding: 1px 4px; }
+  .sc-rolls .rc-chips b { font-size: .86rem; }
+  .sc-relics { grid-template-columns: minmax(0, 1fr); padding: 0 10px 12px; }
+  .sc-relic { grid-template-columns: 96px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="site-head">
+    <a class="switch-link" href="./" aria-label="切換到期望抽數計算" title="期望抽數計算：角色與武器要準備幾抽">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <defs><linearGradient id="sw-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A5366"/><stop offset="1" stop-color="#2B3142"/></linearGradient></defs>
+        <circle cx="24" cy="24" r="21" fill="url(#sw-bg)" stroke="#D3BC8E" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="17.5" fill="none" stroke="#D3BC8E" stroke-opacity=".35" stroke-width=".8"/>
+        <g fill="#D3BC8E"><path d="M24 .8 25.6 3 24 5.2 22.4 3Z"/><path d="M24 42.8 25.6 45 24 47.2 22.4 45Z"/><path d="M.8 24 3 22.4 5.2 24 3 25.6Z"/><path d="M42.8 24 45 22.4 47.2 24 45 25.6Z"/></g>
+        <path d="M24 10.5 26.6 21.4 37.5 24 26.6 26.6 24 37.5 21.4 26.6 10.5 24 21.4 21.4Z" fill="#D3BC8E"/><path d="M33 13 33.9 15.1 36 16 33.9 16.9 33 19 32.1 16.9 30 16 32.1 15.1Z" fill="#F2D99B"/>
+      </svg>
+      <span>抽卡</span>
+    </a>
+    <header>
+      <h1><span class="star">✦</span> 聖遺物重塑計算</h1>
+      <p class="lede">設定副詞條目標與重塑保底，算出成功機率，也能模擬重塑。</p>
+    </header>
+    <details class="lang-switch"><summary aria-label="언어"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 8h12.4M8 1.6c-3.2 3.6-3.2 9.2 0 12.8M8 1.6c3.2 3.6 3.2 9.2 0 12.8" fill="none" stroke="currentColor" stroke-width="1.1"/></svg><span>한국어</span></summary><div class="lang-menu"><a href="../artifact.html" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a href="../en/artifact.html" hreflang="en" lang="en">English</a><a href="../ja/artifact.html" hreflang="ja" lang="ja">日本語</a><a href="../ko/artifact.html" hreflang="ko" lang="ko" aria-current="true">한국어</a></div></details><script>document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href') + location.hash; }));document.addEventListener('click', e => { const d = document.querySelector('.lang-switch'); if (d && d.open && !d.contains(e.target)) d.open = false; });</script>
+  </div>
+
+  <div class="tabbar">
+    <nav class="tabs" role="tablist" aria-label="頁面">
+      <button type="button" role="tab" id="tabBtnCalc" aria-controls="tabCalc" aria-selected="true">計算</button>
+      <button type="button" role="tab" id="tabBtnShow" aria-controls="tabShow" aria-selected="false">角色聖遺物</button>
+      <button type="button" role="tab" id="tabBtnRules" aria-controls="tabRules" aria-selected="false">重塑規則</button>
+    </nav>
+    <button type="button" class="gbtn result-img-btn" id="resultImgBtn"><span class="ic"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="currentColor"/><circle cx="4" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/><path d="M10.3 4.5 5.7 7M5.7 9l4.6 2.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>分享結果</button>
+  </div>
+
+  <div class="layout" id="tabCalc" role="tabpanel" aria-labelledby="tabBtnCalc">
+    <form class="panel frame" id="form" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend><span class="dot"></span>從遊戲讀取聖遺物</legend>
+        <div class="uidbox"><input type="text" id="uidInput" inputmode="numeric" maxlength="10" placeholder="輸入 UID" aria-label="UID"><button type="button" class="uid-go" id="uidGo" aria-label="查詢角色聖遺物" title="查詢角色聖遺物"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+        <p class="hint">讀取遊戲內角色展示的聖遺物，點聖遺物就能帶入下面的計算。</p>
+        <p class="apply-msg" id="applyMsg" role="status" hidden></p>
+      </fieldset>
+      <hr>
+      <fieldset>
+        <legend><span class="dot"></span>初始詞條數</legend>
+        <div class="segs" id="initSeg">
+          <button type="button" data-v="3">初始 3 詞條</button>
+          <button type="button" data-v="4">初始 4 詞條</button>
+        </div>
+      </fieldset>
+      <hr>
+      <fieldset>
+        <legend><span class="dot"></span>副詞條與目標<span class="mini-segs legend-segs" id="condSeg" role="group" aria-label="目標種類"><button type="button" data-v="cnt">次數</button><button type="button" data-v="val">數值</button><button type="button" data-v="each">逐條</button></span></legend>
+        <div class="subrows" id="rows"></div>
+        <p class="hint">金色圓圈是重塑的選定詞條，選兩個。次數只算升級跳，選最大代表不限制。長按卡片可以拖動順序。</p>
+      </fieldset>
+      <hr>
+      <fieldset>
+        <legend><span class="dot"></span>重塑保底</legend>
+        <div class="segs" id="gSeg">
+          <button type="button" data-v="0">不重塑</button>
+          <button type="button" data-v="2">重塑</button>
+          <button type="button" data-v="3">高階重塑</button>
+          <button type="button" data-v="4">諭告重塑</button>
+        </div>
+        <p class="hint" id="gHint"></p>
+        <label class="check"><input type="checkbox" id="comboOn">要求兩個選定詞條至少跳幾次</label>
+        <div class="combo" id="comboBox" hidden></div>
+      </fieldset>
+    </form>
+
+    <div class="results">
+      <div class="summary">
+        <div class="stat hero"><span class="k">全部條件同時符合</span><span class="v" id="pct">-</span><span class="s" id="pctDesc"></span></div>
+        <div class="stat"><span class="k" id="need80K">八成機率成功，需要重塑</span><span class="v" id="need80">-</span><span class="s" id="need80Desc"></span></div>
+        <div class="stat"><span class="k">每版本 4 個羽毛</span><span class="v" id="nUp">-</span><span class="s" id="nUpDesc"></span></div>
+      </div>
+      <div id="warn"></div>
+
+      <section class="card frame">
+        <h2>每個詞條升級跳幾次的機率</h2>
+        <div class="tbl-wrap"><table class="gtable" id="tbl"></table></div>
+        <p class="hint">金色是符合目標的次數，淡金色是有機會達到數值目標，最後一欄已算進數值的機率。全部是精確值。</p>
+      </section>
+
+      <section class="card frame">
+        <h2>重塑模擬</h2>
+        <div class="sim">
+          <div class="art">
+            <div class="art-top"><span>聖遺物 <span class="stars">★★★★★</span></span><span class="lv" id="lv">+0</span></div>
+            <div class="art-body" id="artBody"></div>
+          </div>
+          <div class="verdict" id="verdict"></div>
+          <div class="sim-side">
+            <div class="btns">
+              <button type="button" class="gbtn" id="bMain"></button>
+              <button type="button" class="gbtn light" id="bBatch"><span class="ic">∑</span>批量模擬十萬顆</button>
+            </div>
+            <div class="log" id="log"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="showcase" id="tabShow" role="tabpanel" aria-labelledby="tabBtnShow" hidden>
+    <div class="sc-top frame">
+      <div class="uidbox"><input type="text" id="uidInput2" inputmode="numeric" maxlength="10" placeholder="輸入 UID" aria-label="UID"><button type="button" class="uid-go" id="uidGo2" aria-label="查詢角色聖遺物" title="查詢角色聖遺物"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+      <div class="sc-player" id="scPlayer"></div>
+    </div>
+    <p class="sc-msg" id="scMsg" role="status">輸入 UID 查詢遊戲裡「角色展示」的角色和聖遺物。資料來自 Enka.Network，遊戲裡要先打開「顯示角色詳情」。</p>
+    <div class="sc-avatars" id="scAvatars" role="tablist" aria-label="角色"></div>
+    <p class="sc-old" id="scOld" hidden></p>
+    <div id="scCard"></div>
+    <div class="sc-bottom" id="scBottom" hidden>
+      <section class="card frame sc-plan" id="scPlan"></section>
+      <section class="card frame sc-detail" id="scDetail"></section>
+    </div>
+    <p class="sc-credit">角色、武器、聖遺物資料與圖片來自 <a href="https://enka.network/" target="_blank" rel="noopener">Enka.Network</a>，遊戲素材版權屬於 HoYoverse。本網站與 Enka.Network、HoYoverse 無關。</p>
+  </div>
+
+  <div class="rules-page" id="tabRules" role="tabpanel" aria-labelledby="tabBtnRules" hidden>
+      <section class="card frame">
+        <h2>遊戲內說明</h2>
+        <ul class="rules">
+          <li>重塑用「啟聖之塵」把已經 +20 的五星聖遺物重新分配升級跳的部分，要先選兩個副詞條當作選定詞條。生之花、死之羽每次用 1 個，時之沙、空之杯、理之冠每次用 2 個。</li>
+          <li>初始 4 詞條在 +4、+8、+12、+16、+20 共升級跳 5 次。初始 3 詞條在 +4 新增第 4 個詞條，之後 +8 到 +20 共升級跳 4 次。</li>
+          <li>一般情況下每次四個詞條的機率相等，各 1/4。</li>
+          <li>重塑保底是「兩個選定詞條合計至少升級跳 N 次」：一般重塑 2 次。每用 1 個啟聖之塵累積 1 點進度，到 6 點時觸發高階重塑 (3 次)，觸發 2 次高階重塑後下一次改成諭告重塑 (4 次)。</li>
+          <li>保底是最後才補：前面完全隨機，只有剩下的次數剛好等於還沒達成的保底次數時，才會強制跳到兩個選定詞條之一 (各 1/2)。所以保底只會把很差的結果拉上來，不會提高跳很多次的機率。</li>
+          <li>每次 (含初始) 的數值是四個檔位之一，機率相等。遊戲內部取到小數點後兩位，畫面上百分比四捨五入到小數點後一位，固定值四捨五入到整數。例如暴擊傷害最高檔顯示 7.8%，實際是 7.77%，6 次都最高檔是 46.62%，顯示 46.6%。</li>
+        </ul>
+      </section>
+      <section class="card frame">
+        <h2>網頁計算方式</h2>
+        <ul class="rules">
+          <li>機率是把所有升級跳的分配方式逐一列舉算出的精確值，不是隨機模擬。重塑後初始那一檔視為保留。</li>
+          <li>「幾個詞條」都以平均一跳為單位：平均一跳是四個檔位的平均，大約是最高檔的 0.85 倍。例如暴擊傷害 7.8% 約 1.18 個詞條，最低檔約 0.82 個。</li>
+          <li>批量模擬十萬顆是照順序連續重塑，一般重塑時會套用進度保底：每用 6 個啟聖之塵觸發一次保底 3 次，第 18 個觸發保底 4 次。上面的精確值只算單次一般重塑，所以批量模擬的成功率會高一點。</li>
+          <li>角色聖遺物的主要詞條會自動選：武器副詞條、沙杯冠的主詞條、五件聖遺物的副詞條，各自換成詞條數加總，取前三高；前兩高沒有暴擊率也沒有暴擊傷害 (多半是輔助) 就只取前兩高。</li>
+          <li>重塑方案的有效詞條數：主要詞條的詞條數加上次要詞條詞條數的一半，攻擊、生命、防禦固定值不算。都照一般重塑 (保底 2 次) 計算，選定詞條是最重要的兩個，結果比原本差可以不換。</li>
+          <li>「減少歪」：升級跳落在主要、次要詞條的次數比現在多，而且數值也比現在高才算變好。次數沒變多、只是檔位運氣比較好的不算，升級跳都沒歪的就是「沒有歪」。</li>
+          <li>「追提升」：數值比現在高就算變好，沒歪但檔位偏低的也算。升級跳都在主要詞條而且都是最高檔才是「已經最好」。</li>
+          <li>「變好時平均多」就是提升空間：重塑變好的時候，有效詞條數平均比現在多幾個，照實際檔位算。同樣歪 1 次，其他升級跳檔位偏低的那件多得比較多。</li>
+          <li>大約需要幾次 = 1 ÷ 重塑變好機率。排序比的是每個啟聖之塵平均能多幾個詞條 (重塑變好機率 × 變好時平均多 ÷ 每次用幾個)，最多的標「最划算」。</li>
+        </ul>
+      </section>
+  </div>
+</div>
+
+<dialog class="hist" id="resultImgDlg" aria-labelledby="resultImgTitle">
+  <div class="hist-in frame">
+    <div class="hist-head">
+      <h2 id="resultImgTitle"><span>✦</span>分享結果</h2>
+      <button type="button" class="hist-x" id="resultImgClose" aria-label="關閉">✕</button>
+    </div>
+    <div class="result-img-prev">
+      <p class="note" id="resultImgWait">圖片產生中…</p>
+      <img id="resultImgPic" alt="這次計算結果的分享圖" hidden>
+    </div>
+    <div class="hist-actions">
+      <button type="button" class="gbtn" id="resultImgSave" disabled><span class="ic">↓</span>下載圖片</button>
+      <button type="button" class="gbtn light" id="resultImgSend" hidden><span class="ic">↗</span>分享圖片</button>
+    </div>
+    <p class="note" style="text-align: center">手機也可以長按上面的圖片儲存。圖上會附 2 顆隨機符合目標的聖遺物樣子，每次打開都不一樣。</p>
+    <hr>
+    <div class="site-link-box">
+      <canvas id="qrSmall" role="img" aria-label="網站的 QR code"></canvas>
+      <div class="site-text">
+        <b>把這個網站分享給朋友</b>
+        <span class="url" id="siteUrl">twl-benchen.github.io/genshin-wish/ko/artifact.html</span>
+        <span class="site-act"><button type="button" class="gbtn light" id="copyUrl"><span class="ic">⧉</span>複製網址</button><span class="note" id="copyMsg" role="status"></span></span>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* 聖遺物重塑計算核心：瀏覽器 (window.ArtifactEngine) 與 Node (module.exports) 共用
+ *
+ * 模型 (詳見 HANDOFF.md 的「聖遺物重塑」一節)
+ * - 四個副詞條各自從 1 次 (初始) 開始，升級跳的次數 n：初始 4 詞條 5 次，初始 3 詞條 4 次 (+4 新增的詞條也算 1 次)
+ * - 一般強化每次四個詞條各 1/4
+ * - 重塑保底 X：兩個選定詞條合計至少跳 X 次。前面完全隨機，只有剩下的次數等於還沒達成的保底次數時，
+ *   才強制跳到兩個選定詞條之一 (各 1/2)
+ * - 每次 (含初始) 的數值是四檔之一，各 1/4。遊戲內部取到小數點後兩位，畫面顯示時百分比四捨五入到小數點後一位，
+ *   固定值四捨五入到整數。所以數值一律用「百分之一」的整數計算，避免浮點誤差
+ */
+(function (root) {
+  // tiers：第七到第十檔的精確值 (乘 100 的整數)
+  const STATS = [
+    { id: 'hp',   name: '生命值',       pct: false, tiers: [20913, 23900, 26888, 29875] },
+    { id: 'atk',  name: '攻擊力',       pct: false, tiers: [1362, 1556, 1751, 1945] },
+    { id: 'def',  name: '防禦力',       pct: false, tiers: [1620, 1852, 2083, 2315] },
+    { id: 'hpp',  name: '生命值%',      pct: true,  tiers: [408, 466, 525, 583] },
+    { id: 'atkp', name: '攻擊力%',      pct: true,  tiers: [408, 466, 525, 583] },
+    { id: 'defp', name: '防禦力%',      pct: true,  tiers: [510, 583, 656, 729] },
+    { id: 'em',   name: '元素精通',     pct: false, tiers: [1632, 1865, 2098, 2331] },
+    { id: 'er',   name: '元素充能效率', pct: true,  tiers: [453, 518, 583, 648] },
+    { id: 'cr',   name: '暴擊率',       pct: true,  tiers: [272, 311, 350, 389] },
+    { id: 'cd',   name: '暴擊傷害',     pct: true,  tiers: [544, 622, 699, 777] },
+  ];
+  const byId = Object.fromEntries(STATS.map(s => [s.id, s]));
+
+  const upgrades = init => (init === 4 ? 5 : 4);
+
+  /* 顯示值：精確值 (百分之一整數) → 畫面上的單位
+   * 百分比用「十分之一 %」(46.62% → 466)，固定值用整數 (1792.5 → 1793)，都是四捨五入 */
+  const toDisp = (statId, h) => (byId[statId].pct ? Math.round(h / 10) : Math.round(h / 100));
+  const dispText = (statId, d) => (byId[statId].pct ? (d / 10).toFixed(1) + '%' : d.toLocaleString('en-US'));
+  const fmtValue = (statId, h) => dispText(statId, toDisp(statId, h));
+
+  /* 最終顯示值的分布 (Map：顯示值 → 機率)
+   * jumps：升級跳的次數，init：初始那一檔 0..3，null 代表初始也是隨機 */
+  const distCache = new Map();
+  function valueDist(statId, jumps, init) {
+    const key = statId + '|' + jumps + '|' + init;
+    if (distCache.has(key)) return distCache.get(key);
+    const t = byId[statId].tiers;
+    let sums = new Map(init == null ? t.map(v => [v, 0.25]) : [[t[init], 1]]);
+    for (let k = 0; k < jumps; k++) {
+      const nx = new Map();
+      sums.forEach((p, s) => t.forEach(v => nx.set(s + v, (nx.get(s + v) || 0) + p / 4)));
+      sums = nx;
+    }
+    const out = new Map();
+    sums.forEach((p, s) => { const d = toDisp(statId, s); out.set(d, (out.get(d) || 0) + p); });
+    distCache.set(key, out);
+    return out;
+  }
+  // 顯示值至少 target (畫面單位) 的機率
+  function probAtLeast(statId, jumps, init, target) {
+    let p = 0;
+    valueDist(statId, jumps, init).forEach((q, d) => { if (d >= target) p += q; });
+    return Math.min(1, p);
+  }
+
+  // 這一步是否被保底強制 (rem：剩下幾次，hits：選定詞條已中幾次)
+  function isForced(X, hits, rem) {
+    const need = Math.max(0, X - hits);
+    return X > 0 && need > 0 && need >= rem;
+  }
+
+  /* 精確計算：列舉所有強化路徑 (最多 4^5 = 1024 條)
+   * opts = { init: 3|4, guarantee: 0..4, locked: [i, j] 或 [],
+   *          weight: counts => 這組次數下符合條件的機率 (0..1)，或 accept: counts => bool }
+   * counts 是四個詞條的總次數 (含初始 1 次)
+   * 回傳 { success, marginal[4][次數], comboDist[合計次數] } */
+  function exact(opts) {
+    const n = upgrades(opts.init);
+    const lk = opts.locked && opts.locked.length === 2 ? opts.locked : [];
+    const X = lk.length === 2 ? Math.min(opts.guarantee || 0, n) : 0;
+    const weight = opts.weight || (opts.accept ? (c => (opts.accept(c) ? 1 : 0)) : (() => 1));
+    const marginal = [0, 1, 2, 3].map(() => new Array(n + 2).fill(0));
+    const comboDist = new Array(n + 3).fill(0);
+    const c = [1, 1, 1, 1];
+    let success = 0;
+    (function rec(step, hits, p) {
+      if (step === n) {
+        for (let i = 0; i < 4; i++) marginal[i][c[i]] += p;
+        if (lk.length === 2) comboDist[c[lk[0]] + c[lk[1]]] += p;
+        success += p * weight(c);
+        return;
+      }
+      if (isForced(X, hits, n - step)) {
+        for (const j of lk) { c[j]++; rec(step + 1, hits + 1, p / 2); c[j]--; }
+      } else {
+        for (let j = 0; j < 4; j++) {
+          c[j]++;
+          rec(step + 1, hits + (X > 0 && lk.includes(j) ? 1 : 0), p / 4);
+          c[j]--;
+        }
+      }
+    })(0, 0, 1);
+    return { success, marginal, comboDist };
+  }
+
+  // 抽一次強化會跳到哪個詞條 (rand 回傳 [0,1) 的亂數)
+  function pickRoll(X, hits, rem, lk, rand) {
+    const forced = isForced(X, hits, rem);
+    const j = forced ? lk[rand() < 0.5 ? 0 : 1] : Math.floor(rand() * 4);
+    return { j, forced };
+  }
+
+  // 只算次數的快速模擬一顆，回傳四個詞條的最終次數
+  function simulateCounts(opts, rand) {
+    rand = rand || Math.random;
+    const n = upgrades(opts.init);
+    const lk = opts.locked && opts.locked.length === 2 ? opts.locked : [];
+    const X = lk.length === 2 ? Math.min(opts.guarantee || 0, n) : 0;
+    const c = [1, 1, 1, 1];
+    let hits = 0;
+    for (let s = 0; s < n; s++) {
+      const { j } = pickRoll(X, hits, n - s, lk, rand);
+      c[j]++;
+      if (X > 0 && lk.includes(j)) hits++;
+    }
+    return c;
+  }
+
+  // 隨機一檔的精確值 (百分之一整數)
+  const rollValue = (statId, rand) => byId[statId].tiers[Math.floor((rand || Math.random)() * 4)];
+
+  // 每顆成功機率 p，要重塑幾顆才有 prob 的機率至少成功一次
+  function trialsFor(p, prob) {
+    if (p <= 0) return Infinity;
+    if (p >= prob || p >= 1) return 1;
+    return Math.ceil(Math.log(1 - prob) / Math.log(1 - p) - 1e-9);
+  }
+
+  /* Enka.Network 的副詞條紀錄 (reliquary.appendPropIdList) 解碼
+   * 每個 ID 是一次詞條 (初始那幾次和之後每次升級跳各一個)，照發生順序排列。
+   * 五星 ID 格式是 501PPT：PP 是哪個詞條，T 是第幾檔 (1..4 = 第七到第十檔)，跟官方 affixes.json 核對過
+   * level：reliquary.level (1..21，+20 是 21)
+   * 回傳 { ok, init (初始詞條數), level (+0..+20), subs: [{ stat, initTier, rolls: [檔位...], total }] }，
+   * subs 照第一次出現的順序 (初始 3 詞條時第 4 個就是 +4 新增的那個)。不是五星或看不懂的 ID 回傳 ok: false */
+  const AFFIX_CODE = { '02': 'hp', '03': 'hpp', '05': 'atk', '06': 'atkp', '08': 'def', '09': 'defp', '20': 'cr', '22': 'cd', '23': 'er', '24': 'em' };
+  function decodeAffix(raw) {
+    const id = String(raw), stat = AFFIX_CODE[id.slice(3, 5)], tier = +id.slice(5) - 1;
+    return id.length === 6 && id.startsWith('501') && stat && tier >= 0 && tier <= 3 ? { stat, tier } : null;
+  }
+  function parseRelic(ids, level) {
+    const plus = Math.max(0, (level || 1) - 1);
+    const subs = [];
+    for (const raw of ids || []) {
+      const a = decodeAffix(raw);
+      if (!a) return { ok: false };
+      const { stat, tier } = a;
+      let s = subs.find(x => x.stat === stat);
+      if (!s) { s = { stat, initTier: tier, rolls: [], total: 0 }; subs.push(s); }
+      else s.rolls.push(tier);
+      s.total += byId[stat].tiers[tier];
+    }
+    const init = (ids || []).length - Math.floor(plus / 4);
+    if (subs.length < 3 || subs.length > 4 || init < 3 || init > 4) return { ok: false };
+    // 初始 3 詞條時，+4 新增的詞條本身算初始那 1 次，不是升級跳
+    return { ok: true, init, level: plus, subs };
+  }
+
+  /* 重塑方案：一顆 +20 五星聖遺物 (parseRelic 的結果) 重塑一次，達成目標的機率
+   * goals：1 或 2 個 { stat, mode: 'val' 最後顯示值至少 target (畫面單位，見 toDisp) | 'cnt' 升級跳至少 n 次 }
+   * 選定詞條：目標詞條；只有一個目標時，另一個選定詞條隨便挑 (四個詞條對稱，不影響目標的機率)
+   * 初始那一檔重塑後保留 (見 HANDOFF.md 的待辦)
+   * 回傳 { ok, p, avg (每個目標重塑後的平均顯示值), lock } 或 { ok: false, reason: 'missing' } */
+  function reshapeOdds(parsed, goals, guarantee) {
+    const idx = goals.map(g => parsed.subs.findIndex(s => s.stat === g.stat));
+    if (!parsed.ok || parsed.subs.length !== 4) return { ok: false, reason: 'relic' };
+    if (idx.some(i => i < 0)) return { ok: false, reason: 'missing' };
+    const lock = [...new Set(idx)];
+    for (let i = 0; lock.length < 2 && i < 4; i++) if (!lock.includes(i)) lock.push(i);
+    const base = { init: parsed.init, guarantee, locked: lock.slice(0, 2) };
+    const sub = k => parsed.subs[idx[k]];
+    const cond = (k, c) => {
+      const g = goals[k], j = c[idx[k]] - 1;
+      return g.mode === 'cnt' ? (j >= g.n ? 1 : 0) : probAtLeast(sub(k).stat, j, sub(k).initTier, g.target);
+    };
+    const p = exact(Object.assign({}, base, { weight: c => goals.reduce((w, g, k) => w * cond(k, c), 1) })).success;
+    const mean = (k, c) => { let m = 0; valueDist(sub(k).stat, c[idx[k]] - 1, sub(k).initTier).forEach((q, d) => { m += q * d; }); return m; };
+    const avg = goals.map((g, k) => exact(Object.assign({}, base, { weight: c => mean(k, c) })).success);
+    return { ok: true, p: Math.min(1, p), avg, lock: base.locked };
+  }
+
+  // 平均一跳 (四個檔位的平均，內部單位同 tiers)，「幾個詞條」都用這個當單位
+  const avgRoll = stat => byId[stat].tiers.reduce((a, b) => a + b, 0) / 4;
+
+  /* 角色卡上方的詞條數：每個副詞條的數值 ÷ 平均一跳，換成幾個詞條 (只算副詞條，主詞條不算)
+   * subs：[{ stat, h }]，h 是內部單位 (百分之一，同 tiers)
+   * base：{ hp, atk, def } 角色白字 (攻擊含武器基礎攻擊)。固定值先換成等效的百分比再算，併進對應的百分比詞條：
+   *   攻擊 37 ÷ (白字 1063 × 攻擊% 平均一跳 4.955%) ≈ 0.70 詞條，算在攻擊 (atkp)；生命、防禦同理
+   * 回傳 { 詞條 id: 詞條數 } */
+  const FLAT_TO = { hp: 'hpp', atk: 'atkp', def: 'defp' };
+  function rollCount(subs, base) {
+    const out = {};
+    (subs || []).forEach(({ stat, h }) => {
+      if (!byId[stat] || !isFinite(h)) return;
+      let id = stat, n;
+      if (FLAT_TO[stat]) {
+        id = FLAT_TO[stat];
+        const b = base && +base[stat];
+        if (!(b > 0)) return;
+        n = (h / b) * 100 / avgRoll(id); // h / 100 是固定值，÷ 白字 × 100 是百分比，再 × 100 換成內部單位
+      } else n = h / avgRoll(stat);
+      out[id] = (out[id] || 0) + n;
+    });
+    return out;
+  }
+
+  /* 重塑划不划算 (角色聖遺物的重塑方案)
+   * weight：詞條 → 2 (主要詞條)、1 (次要詞條)、0 (其他，包含攻擊、生命、防禦固定值)
+   * 有效詞條數 = Σ 權重/2 × 數值 ÷ 平均一跳 (四個檔位的平均，約最高檔的 0.85；例如暴傷 7.77% ≈ 1.18 詞條)，含初始
+   *   檔位比例第七到第十檔是 0.7、0.8、0.9、1.0 倍最高檔，所以每次是 RATIO / 85 個詞條
+   * 重塑只重新分配升級跳、初始保留，結果比原本差可以不換，所以只算變好的部分。
+   * mode：'count' 減少歪：有用詞條的升級跳 (主要算 1 次、次要算半次) 比原本多，而且升級跳的有效詞條數比原本高才算變好。
+   *               次數沒有變多、只是檔位運氣比較好的不算，所以升級跳全在主要詞條時不可能變好，畫面顯示「沒有歪」
+   *       'tier' 追提升 (沒指定時也是這個)：升級跳的有效詞條數比原本高就算變好，不設門檻，純檔位運氣也算。
+   *               升級跳全在主要詞條而且都是最高檔時才不可能變好，畫面顯示「已經最好」
+   * 兩個模式的提升幅度都照數值 (檔位) 算：同樣歪 1 次，其他升級跳檔位低的那件拿回來之後多得比較多。
+   * 排序用「每次重塑平均多幾個」(exp = 變好機率 × 變好時平均多幾個) 除以每次用的啟聖之塵，也就是提升空間有多大又有多容易拿到。
+   * 2026-11-16 以前追提升有 0.7 個有效詞條的門檻 (MIN_GAIN)、減少歪只看次數、排序用 1 ÷ 變好機率；
+   * 門檻是手動訂的數字，最划算的那件會跟著門檻變，而且只看機率分不出歪 5 次和歪 4 次，所以改成現在這樣
+   * 選定詞條是權重最高的兩個 (同權重照順序)，保底用一般重塑 (2 次)
+   * 回傳 { ok, total (目前有效詞條數), pUp (每次重塑變好的機率), gain (變好時平均多幾個有效詞條，不可能變好時 0),
+   *        exp (每次重塑平均多幾個有效詞條 = pUp × gain), tries (平均要重塑幾次，不可能變好時 Infinity), lock } */
+  const RATIO = [70, 80, 90, 100];
+  // 內部用整數：主要詞條每次 2 × RATIO，次要 1 × RATIO，有效詞條數 = 整數 ÷ UNIT
+  const UNIT = 170; // 2 (主要詞條權重) × 85 (平均一跳的檔位比例)
+  const upCache = new Map();
+  // 主要詞條升級跳 jm 次、次要詞條 js 次時，升級跳有效詞條數 (× UNIT 的整數) 的分布
+  function upDist(jm, js) {
+    const key = jm + '|' + js;
+    if (upCache.has(key)) return upCache.get(key);
+    let d = new Map([[0, 1]]);
+    const add = w => { const nx = new Map(); d.forEach((q, v) => RATIO.forEach(r => { const k = v + w * r; nx.set(k, (nx.get(k) || 0) + q / 4); })); d = nx; };
+    for (let i = 0; i < jm; i++) add(2);
+    for (let i = 0; i < js; i++) add(1);
+    upCache.set(key, d);
+    return d;
+  }
+  function reshapeValue(parsed, weight, guarantee, mode) {
+    if (!parsed || !parsed.ok || parsed.subs.length !== 4) return { ok: false };
+    const w = parsed.subs.map(s => weight[s.stat] || 0);
+    if (!w.some(x => x > 0)) return { ok: false, reason: 'none' };
+    const byCount = mode === 'count';
+    // 現在升級跳的有效詞條數 (× UNIT)、初始那幾次的有效詞條數、有用詞條的升級跳次數 (主要 2、次要 1)
+    const up = parsed.subs.reduce((a, s, i) => a + w[i] * s.rolls.reduce((b, t) => b + RATIO[t], 0), 0);
+    const init = parsed.subs.reduce((a, s, i) => a + w[i] * RATIO[s.initTier], 0);
+    const now = parsed.subs.reduce((a, s, i) => a + w[i] * s.rolls.length, 0);
+    const lock = [0, 1, 2, 3].sort((a, b) => w[b] - w[a] || a - b).slice(0, 2).sort((a, b) => a - b);
+    let pUp = 0, sum = 0;
+    E_each({ init: parsed.init, guarantee: guarantee == null ? 2 : guarantee, locked: lock }, (c, p) => {
+      let jm = 0, js = 0;
+      c.forEach((n, i) => { if (w[i] === 2) jm += n - 1; else if (w[i] === 1) js += n - 1; });
+      if (byCount && 2 * jm + js <= now) return;
+      upDist(jm, js).forEach((q, v) => { if (v > up) { pUp += p * q; sum += p * q * (v - up); } });
+    });
+    pUp = Math.min(1, pUp);
+    const can = pUp > 1e-12;
+    return { ok: true, total: (init + up) / UNIT, pUp: can ? pUp : 0, gain: can ? sum / pUp / UNIT : 0, exp: can ? sum / UNIT : 0, tries: can ? 1 / pUp : Infinity, lock };
+  }
+
+  /* 重塑進度保底 (批量模擬用)：每用 1 個啟聖之塵累積 1 點，這次重塑讓進度滿 6 點時變成高階重塑 (保底 3 次)，
+   * 第 3 次觸發改成諭告重塑 (保底 4 次)，所以是第 6、12 個塵高階，第 18 個諭告，之後重新循環。
+   * st = { pts, highs } 會被更新，cost 是這次用幾個塵 (花、羽 1，沙、杯、冠 2)，回傳這次的保底次數 */
+  function pityStep(st, cost) {
+    st.pts += cost;
+    if (st.pts < 6) return 2;
+    st.pts -= 6;
+    if (++st.highs >= 3) { st.highs = 0; return 4; }
+    return 3;
+  }
+
+  // 列舉每一組最終次數 (含初始 1 次) 和它的機率
+  function E_each(o, fn) {
+    const n = upgrades(o.init), lk = o.locked, X = Math.min(o.guarantee || 0, n);
+    const c = [1, 1, 1, 1];
+    (function rec(step, hits, p) {
+      if (step === n) { fn(c, p); return; }
+      if (isForced(X, hits, n - step)) { for (const j of lk) { c[j]++; rec(step + 1, hits + 1, p / 2); c[j]--; } }
+      else for (let j = 0; j < 4; j++) { c[j]++; rec(step + 1, hits + (X > 0 && lk.includes(j) ? 1 : 0), p / 4); c[j]--; }
+    })(0, 0, 1);
+  }
+
+  /* 從「符合目標」的結果裡依機率抽一顆 (精確的條件抽樣，不用一直重試，機率再低也抽得到)
+   * o：exact 的 opts (init, guarantee, locked)；cntOk(c)：次數條件 (最多跳幾次、合計) 符不符合
+   * vals：四個 { stat, init (初始那一檔 0..3，null 隨機), target (數值目標，畫面單位，null 沒有) }
+   * 1. 每組最終次數的權重 = 發生機率 × 每個數值目標達成的機率，依權重抽一組次數
+   * 2. 每個詞條在這個次數下，從「達成數值目標」的檔位組合裡平均抽一組 (每組檔位組合的機率本來就一樣)
+   * 回傳 { counts, vals (乘 100 的整數) }，不可能達成時回傳 null */
+  function sampleSuccess(o, cntOk, vals, rand) {
+    rand = rand || Math.random;
+    const lk = o.locked && o.locked.length === 2 ? o.locked : [];
+    const paths = []; let tot = 0;
+    E_each({ init: o.init, guarantee: lk.length ? o.guarantee : 0, locked: lk }, (c, p) => {
+      if (!cntOk(c)) return;
+      let w = p;
+      for (let i = 0; i < 4 && w > 0; i++) { const v = vals[i]; if (v.target != null) w *= probAtLeast(v.stat, c[i] - 1, v.init, v.target); }
+      if (w > 0) { paths.push([c.slice(), w]); tot += w; }
+    });
+    if (!(tot > 0)) return null;
+    let r = rand() * tot, pick = paths[paths.length - 1][0];
+    for (const [c, w] of paths) { if ((r -= w) <= 0) { pick = c; break; } }
+    const out = pick.map((cnt, i) => {
+      const v = vals[i], t = byId[v.stat].tiers;
+      const free = v.init == null ? cnt : cnt - 1, base = v.init == null ? 0 : t[v.init];
+      if (v.target == null) { let h = base; for (let k = 0; k < free; k++) h += t[Math.floor(rand() * 4)]; return h; }
+      // 列舉這個詞條所有檔位組合 (最多 4^6 = 4096 種)，只留達成目標的
+      const ok = [];
+      for (let m = 0; m < Math.pow(4, free); m++) {
+        let h = base, x = m;
+        for (let k = 0; k < free; k++) { h += t[x % 4]; x = Math.floor(x / 4); }
+        if (toDisp(v.stat, h) >= v.target) ok.push(h);
+      }
+      return ok[Math.floor(rand() * ok.length)];
+    });
+    return { counts: pick, vals: out };
+  }
+
+  const api = { sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, avgRoll, rollCount };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ArtifactEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+
+// 分段按鈕的滑動底色：選中的格子換了，深色底塊會滑過去，不是瞬間跳過去
+// 兩個頁面共用 (build.py 把這個檔案帶入 page.html 與 artifact-page.html 的 /*SEG-SLIDE*/)
+// 適用 .seg、.segs、.mini-segs、.num-seg 裡面的按鈕，選中狀態用 aria-pressed="true" 或 .on 都可以
+// 聖遺物頁有些分段按鈕會整個重畫 (innerHTML)，所以記住每組上次的位置，新畫出來時從舊位置滑過去
+(function () {
+  const SEL = '.seg, .segs, .mini-segs, .num-seg';
+  const last = new Map(); // 每組按鈕上次底塊的位置
+  const keyOf = (box) => box.id || box.dataset.for || box.getAttribute('aria-label') || '';
+  const pressed = (box) => box.querySelector(':scope > button[aria-pressed="true"], :scope > button.on');
+
+  function place(box) {
+    let t = box.querySelector(':scope > .seg-thumb');
+    const fresh = !t;
+    if (fresh) {
+      t = document.createElement('span');
+      t.className = 'seg-thumb no-anim';
+      t.setAttribute('aria-hidden', 'true');
+      box.prepend(t);
+      box.classList.add('has-thumb');
+    }
+    lines(box, t);
+    const on = pressed(box);
+    // 還看不到 (例如在收起的區塊或別的分頁裡)：先藏起來，等看得到時 (ResizeObserver) 再當成第一次放好
+    if (!on || !on.offsetWidth) { t.style.opacity = '0'; t.classList.add('no-anim'); t.dataset.wait = '1'; return; }
+    if (t.dataset.wait) { delete t.dataset.wait; set0(t, on); return; }
+    const pos = { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight };
+    const key = keyOf(box), prev = key && last.get(key);
+    const set = (p) => { t.style.transform = `translate(${p.x}px, ${p.y}px)`; t.style.width = p.w + 'px'; t.style.height = p.h + 'px'; };
+    if (fresh) {
+      // 新的一組：有上次的位置就從那裡滑過去，沒有就直接放好
+      set(prev && prev.w ? prev : pos);
+      t.style.opacity = '1';
+      void t.offsetWidth;
+      t.classList.remove('no-anim');
+      if (prev && prev.w) set(pos);
+    } else {
+      t.style.opacity = '1';
+      set(pos);
+    }
+    if (key) last.set(key, pos);
+  }
+
+  // 按鈕之間的分隔線改成畫在底塊下面 (按鈕本身的 border-left 變透明)，底塊滑過去時會蓋住分隔線
+  function lines(box, t) {
+    const btns = [...box.querySelectorAll(':scope > button')];
+    let ls = [...box.querySelectorAll(':scope > .seg-line')];
+    while (ls.length < btns.length - 1) { const l = document.createElement('span'); l.className = 'seg-line'; l.setAttribute('aria-hidden', 'true'); box.insertBefore(l, t); ls.push(l); }
+    while (ls.length > Math.max(0, btns.length - 1)) ls.pop().remove();
+    ls.forEach((l, k) => { const b = btns[k + 1]; l.style.transform = `translateX(${b.offsetLeft}px)`; l.style.top = b.offsetTop + 'px'; l.style.height = b.offsetHeight + 'px'; });
+  }
+
+  // 直接放到選中的位置 (不播動畫)，下一次切換才開始有動畫
+  function set0(t, on) {
+    t.classList.add('no-anim');
+    t.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`; t.style.width = on.offsetWidth + 'px'; t.style.height = on.offsetHeight + 'px';
+    t.style.opacity = '1';
+    void t.offsetWidth;
+    t.classList.remove('no-anim');
+    const key = keyOf(t.parentNode);
+    if (key) last.set(key, { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight });
+  }
+
+  const queue = new Set();
+  let raf = 0;
+  const schedule = (box) => {
+    if (!box) return;
+    queue.add(box);
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; const list = [...queue]; queue.clear(); list.forEach((b) => b.isConnected && place(b)); });
+  };
+
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => schedule(e.target))) : null;
+  const watch = (box) => { if (box.dataset.segWatch) return; box.dataset.segWatch = '1'; if (ro) ro.observe(box); schedule(box); };
+  const scan = (root) => {
+    if (root.nodeType !== 1) return;
+    if (root.matches(SEL)) watch(root);
+    root.querySelectorAll(SEL).forEach(watch);
+  };
+
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (m.type === 'childList') m.addedNodes.forEach(scan);
+      const box = m.target.nodeType === 1 && m.target.closest(SEL);
+      if (box) schedule(box);
+    }
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'class', 'hidden'] });
+  scan(document.body);
+  window.addEventListener('resize', () => document.querySelectorAll(SEL).forEach(schedule));
+})();
+
+</script>
+<script>
+/* Enka.Network 資料 (由 scripts/build_enka_data.py 產生，不要手改) */
+(function (root) {
+  const data = {"chars":{"10000002":{"n":"카미사토 아야카","e":"Ice","q":5,"i":"Ayaka","s":[10024,10018,10019],"k":["Skill_A_01","Skill_S_Ayaka_01","Skill_E_Ayaka"],"p":[231,232,239],"c":{"200201":"AyakaCostumeFruhling"}},"10000003":{"n":"진","e":"Wind","q":5,"i":"Qin","s":[10031,10033,10034],"k":["Skill_A_01","Skill_S_Qin_02","Skill_E_Qin_01"],"p":[331,332,339],"c":{"200301":"QinCostumeSea","200302":"QinCostumeWic"}},"10000005":{"n":"여행자","e":"None","q":5,"i":"PlayerBoy","s":[100540,10067,10068],"k":["Skill_A_01","None","None"],"p":[731,732,739],"c":{}},"10000005-501":{"n":"여행자","e":"None","q":5,"i":"PlayerBoy","s":[100540,10067,10068],"k":["Skill_A_01","None","None"],"p":[731,732,739],"c":{}},"10000005-502":{"n":"여행자","e":"Fire","q":5,"i":"PlayerBoy","s":[100541,10097,10098],"k":["Skill_A_01","Skill_S_PlayerFire_01","Skill_E_PlayerFire_01"],"p":[530,532,539],"c":{"200501":"PlayerBoyCostumeCWXR"}},"10000005-503":{"n":"여행자","e":"Water","q":5,"i":"PlayerBoy","s":[100542,10087,10088],"k":["Skill_A_01","Skill_S_PlayerWater_01","Skill_E_PlayerWater_01"],"p":[630,632,639],"c":{"200501":"PlayerBoyCostumeCWXR"}},"10000005-504":{"n":"여행자","e":"Wind","q":5,"i":"PlayerBoy","s":[100543,10067,10068],"k":["Skill_A_01","Skill_S_PlayerWind_01","Skill_E_PlayerWind_01"],"p":[730,732,739],"c":{"200501":"PlayerBoyCostumeCWXR"}},"10000005-505":{"n":"여행자","e":"Ice","q":5,"i":"PlayerBoy","s":[100544,10127,10128],"k":["Skill_A_01","Skill_E_PlayerIce_01","Skill_S_PlayerIce_01"],"p":[830,832,839],"c":{"200501":"PlayerBoyCostumeCWXR"}},"10000005-506":{"n":"여행자","e":"Rock","q":5,"i":"PlayerBoy","s":[100545,10077,10078],"k":["Skill_A_01","Skill_S_PlayerRock_01","Skill_E_PlayerRock_01"],"p":[730,932,939],"c":{"200501":"PlayerBoyCostumeCWXR"}},"10000005-507":{"n":"여행자","e":"Electric","q":5,"i":"PlayerBoy","s":[100546,10602,10605],"k":["Skill_A_01","Skill_S_PlayerElectric_01","Skill_E_PlayerElectric_01"],"p":[1030,1032,1039],"c":{"200501":"PlayerBoyCostumeCWXR"}},"10000005-508":{"n":"여행자","e":"Grass","q":5,"i":"PlayerBoy","s":[100547,10117,10118],"k":["Skill_A_01","Skill_E_PlayerGrass_01","Skill_S_PlayerGrass_01"],"p":[1130,1132,1139],"c":{"200501":"PlayerBoyCostumeCWXR"}},"10000006":{"n":"리사","e":"Electric","q":4,"i":"Lisa","s":[10060,10061,10062],"k":["Skill_A_Catalyst_MD","Skill_S_Lisa_01","Skill_E_Lisa_01"],"p":[431,432,439],"c":{"200601":"LisaCostumeStudentin"}},"10000007":{"n":"여행자","e":"None","q":5,"i":"PlayerGirl","s":[100550,10067,10068],"k":["Skill_A_01","None","None"],"p":[731,732,739],"c":{}},"10000007-701":{"n":"여행자","e":"None","q":5,"i":"PlayerGirl","s":[100550,10067,10068],"k":["Skill_A_01","None","None"],"p":[731,732,739],"c":{}},"10000007-702":{"n":"여행자","e":"Fire","q":5,"i":"PlayerGirl","s":[100551,10097,10098],"k":["Skill_A_01","Skill_S_PlayerFire_01","Skill_E_PlayerFire_01"],"p":[531,532,539],"c":{"200701":"PlayerGirlCostumeCWXR"}},"10000007-703":{"n":"여행자","e":"Water","q":5,"i":"PlayerGirl","s":[100552,10087,10088],"k":["Skill_A_01","Skill_S_PlayerWater_01","Skill_E_PlayerWater_01"],"p":[631,632,639],"c":{"200701":"PlayerGirlCostumeCWXR"}},"10000007-704":{"n":"여행자","e":"Wind","q":5,"i":"PlayerGirl","s":[100553,10067,10068],"k":["Skill_A_01","Skill_S_PlayerWind_01","Skill_E_PlayerWind_01"],"p":[731,732,739],"c":{"200701":"PlayerGirlCostumeCWXR"}},"10000007-705":{"n":"여행자","e":"Ice","q":5,"i":"PlayerGirl","s":[100554,10127,10128],"k":["Skill_A_01","Skill_E_PlayerIce_01","Skill_S_PlayerIce_01"],"p":[831,832,839],"c":{"200701":"PlayerGirlCostumeCWXR"}},"10000007-706":{"n":"여행자","e":"Rock","q":5,"i":"PlayerGirl","s":[100555,10077,10078],"k":["Skill_A_01","Skill_S_PlayerRock_01","Skill_E_PlayerRock_01"],"p":[731,932,939],"c":{"200701":"PlayerGirlCostumeCWXR"}},"10000007-707":{"n":"여행자","e":"Electric","q":5,"i":"PlayerGirl","s":[100556,10602,10605],"k":["Skill_A_01","Skill_S_PlayerElectric_01","Skill_E_PlayerElectric_01"],"p":[1031,1032,1039],"c":{"200701":"PlayerGirlCostumeCWXR"}},"10000007-708":{"n":"여행자","e":"Grass","q":5,"i":"PlayerGirl","s":[100557,10117,10118],"k":["Skill_A_01","Skill_E_PlayerGrass_01","Skill_S_PlayerGrass_01"],"p":[1131,1132,1139],"c":{"200701":"PlayerGirlCostumeCWXR"}},"10000014":{"n":"바바라","e":"Water","q":4,"i":"Barbara","s":[10070,10071,10072],"k":["Skill_A_Catalyst_MD","Skill_S_Barbara_01","Skill_E_Barbara_01"],"p":[1431,1432,1439],"c":{"201401":"BarbaraCostumeSummertime"}},"10000015":{"n":"케이아","e":"Ice","q":4,"i":"Kaeya","s":[10073,10074,10075],"k":["Skill_A_01","Skill_S_Kaeya_01","Skill_E_Kaeya_01"],"p":[1531,1532,1539],"c":{"201501":"KaeyaCostumeDancer"}},"10000016":{"n":"다이루크","e":"Fire","q":5,"i":"Diluc","s":[10160,10161,10165],"k":["Skill_A_04","Skill_S_Diluc_01_01","Skill_E_Diluc_01"],"p":[1631,1632,1639],"c":{"201601":"DilucCostumeFlamme"}},"10000020":{"n":"레이저","e":"Electric","q":4,"i":"Razor","s":[10201,10202,10203],"k":["Skill_A_04","Skill_S_Razor_01","Skill_E_Razor_01"],"p":[2031,2032,2039],"c":{}},"10000021":{"n":"엠버","e":"Fire","q":4,"i":"Ambor","s":[10041,10032,10017],"k":["Skill_A_02","Skill_S_Ambor_01","Skill_E_Ambor"],"p":[2131,2132,2139],"c":{"202101":"AmborCostumeWic"}},"10000022":{"n":"벤티","e":"Wind","q":5,"i":"Venti","s":[10221,10224,10225],"k":["Skill_A_02","Skill_S_Venti_01","Skill_E_Venti_01"],"p":[2231,2232,2239],"c":{}},"10000023":{"n":"향릉","e":"Fire","q":4,"i":"Xiangling","s":[10231,10232,10235],"k":["Skill_A_03","Skill_S_Xiangling_01","Skill_E_Xiangling_01"],"p":[2331,2332,2339],"c":{"202301":"XianglingCostumeWinter"}},"10000024":{"n":"북두","e":"Electric","q":4,"i":"Beidou","s":[10241,10242,10245],"k":["Skill_A_04","Skill_S_Beidou_01","Skill_E_Beidou_01"],"p":[2431,2432,2439],"c":{}},"10000025":{"n":"행추","e":"Water","q":4,"i":"Xingqiu","s":[10381,10382,10385],"k":["Skill_A_01","Skill_S_Xingqiu_01","Skill_E_Xingqiu_01"],"p":[2531,2532,2539],"c":{"202501":"XingqiuCostumeBamboo"}},"10000026":{"n":"소","e":"Wind","q":5,"i":"Xiao","s":[10261,10262,10265],"k":["Skill_A_03","Skill_S_Xiao_01","Skill_E_Xiao_01"],"p":[2631,2632,2639],"c":{}},"10000027":{"n":"응광","e":"Rock","q":4,"i":"Ningguang","s":[10271,10272,10274],"k":["Skill_A_Catalyst_MD","Skill_S_Ningguang_01","Skill_E_Ningguang_01"],"p":[2731,2732,2739],"c":{"202701":"NingguangCostumeFloral"}},"10000029":{"n":"클레","e":"Fire","q":5,"i":"Klee","s":[10291,10292,10295],"k":["Skill_A_Catalyst_MD","Skill_S_Klee_01","Skill_E_Klee_01"],"p":[2931,2932,2939],"c":{"202901":"KleeCostumeWitch"}},"10000030":{"n":"종려","e":"Rock","q":5,"i":"Zhongli","s":[10301,10302,10303],"k":["Skill_A_03","Skill_S_Zhongli_01","Skill_E_Zhongli_01"],"p":[3031,3032,3039],"c":{}},"10000031":{"n":"피슬","e":"Electric","q":4,"i":"Fischl","s":[10311,10312,10313],"k":["Skill_A_02","Skill_S_Fischl_01","Skill_E_Fischl_01"],"p":[3131,3132,3139],"c":{"203101":"FischlCostumeHighness"}},"10000032":{"n":"베넷","e":"Fire","q":4,"i":"Bennett","s":[10321,10322,10323],"k":["Skill_A_01","Skill_S_Bennett_01","Skill_E_Bennett_01"],"p":[3231,3232,3239],"c":{"203201":"BennettCostumeSummer"}},"10000033":{"n":"타르탈리아","e":"Water","q":5,"i":"Tartaglia","s":[10331,10332,10333],"k":["Skill_A_02","Skill_S_Tartaglia_01","Skill_E_Tartaglia_01"],"p":[3331,3332,3339],"c":{}},"10000034":{"n":"노엘","e":"Rock","q":4,"i":"Noel","s":[10341,10342,10343],"k":["Skill_A_04","Skill_S_Noel_01","Skill_E_Noel_01"],"p":[3431,3432,3439],"c":{}},"10000035":{"n":"치치","e":"Ice","q":5,"i":"Qiqi","s":[10351,10352,10353],"k":["Skill_A_01","Skill_S_Qiqi_01","Skill_E_Qiqi_01"],"p":[3531,3532,3539],"c":{}},"10000036":{"n":"중운","e":"Ice","q":4,"i":"Chongyun","s":[10401,10402,10403],"k":["Skill_A_04","Skill_S_Chongyun_01","Skill_E_Chongyun_01"],"p":[3631,3632,3639],"c":{}},"10000037":{"n":"감우","e":"Ice","q":5,"i":"Ganyu","s":[10371,10372,10373],"k":["Skill_A_02","Skill_S_Ganyu_01","Skill_E_Ganyu_01"],"p":[3731,3732,3739],"c":{"203701":"GanyuCostumeYu"}},"10000038":{"n":"알베도","e":"Rock","q":5,"i":"Albedo","s":[10386,10387,10388],"k":["Skill_A_01","Skill_S_Albedo_01","Skill_E_Albedo_01"],"p":[3831,3832,3839],"c":{}},"10000039":{"n":"디오나","e":"Ice","q":4,"i":"Diona","s":[10391,10392,10395],"k":["Skill_A_02","Skill_S_Diona_01","Skill_E_Diona_01"],"p":[3931,3932,3939],"c":{}},"10000041":{"n":"모나","e":"Water","q":5,"i":"Mona","s":[10411,10412,10415],"k":["Skill_A_Catalyst_MD","Skill_S_Mona_01","Skill_E_Mona_01"],"p":[4131,4132,4139],"c":{"204101":"MonaCostumeWic"}},"10000042":{"n":"각청","e":"Electric","q":5,"i":"Keqing","s":[10421,10422,10425],"k":["Skill_A_01","Skill_S_Keqing_01","Skill_E_Keqing_01"],"p":[4231,4232,4239],"c":{"204201":"KeqingCostumeFeather"}},"10000043":{"n":"설탕","e":"Wind","q":4,"i":"Sucrose","s":[10431,10432,10435],"k":["Skill_A_Catalyst_MD","Skill_S_Sucrose_01","Skill_E_Sucrose_01"],"p":[4331,4332,4339],"c":{}},"10000044":{"n":"신염","e":"Fire","q":4,"i":"Xinyan","s":[10441,10442,10443],"k":["Skill_A_04","Skill_S_Xinyan_01","Skill_E_Xinyan_01"],"p":[4431,4432,4439],"c":{}},"10000045":{"n":"로자리아","e":"Ice","q":4,"i":"Rosaria","s":[10451,10452,10453],"k":["Skill_A_03","Skill_S_Rosaria_01","Skill_E_Rosaria_01"],"p":[4531,4532,4539],"c":{"204501":"RosariaCostumeWic"}},"10000046":{"n":"호두","e":"Fire","q":5,"i":"Hutao","s":[10461,10462,10463],"k":["Skill_A_03","Skill_S_Hutao_01","Skill_E_Hutao_01"],"p":[4631,4632,4639],"c":{"204601":"HutaoCostumeWinter"}},"10000047":{"n":"카에데하라 카즈하","e":"Wind","q":5,"i":"Kazuha","s":[10471,10472,10475],"k":["Skill_A_01","Skill_S_Kazuha_01","Skill_E_Kazuha_01"],"p":[4731,4732,4739],"c":{}},"10000048":{"n":"연비","e":"Fire","q":4,"i":"Feiyan","s":[10481,10482,10485],"k":["Skill_A_Catalyst_MD","Skill_S_Feiyan_01","Skill_E_Feiyan_01"],"p":[4831,4832,4839],"c":{}},"10000049":{"n":"요이미야","e":"Fire","q":5,"i":"Yoimiya","s":[10491,10492,10495],"k":["Skill_A_02","Skill_S_Yoimiya_01","Skill_E_Yoimiya_01"],"p":[4931,4932,4939],"c":{}},"10000050":{"n":"토마","e":"Fire","q":4,"i":"Tohma","s":[10501,10502,10505],"k":["Skill_A_03","Skill_S_Tohma_01","Skill_E_Tohma_01"],"p":[5031,5032,5039],"c":{}},"10000051":{"n":"유라","e":"Ice","q":5,"i":"Eula","s":[10511,10512,10515],"k":["Skill_A_04","Skill_S_Eula_01","Skill_E_Eula_01"],"p":[5131,5132,5139],"c":{}},"10000052":{"n":"라이덴 쇼군","e":"Electric","q":5,"i":"Shougun","s":[10521,10522,10525],"k":["Skill_A_03","Skill_S_Shougun_01","Skill_E_Shougun_01"],"p":[5231,5232,5239],"c":{}},"10000053":{"n":"사유","e":"Wind","q":4,"i":"Sayu","s":[10531,10532,10535],"k":["Skill_A_04","Skill_S_Sayu_01","Skill_E_Sayu_01"],"p":[5331,5332,5339],"c":{}},"10000054":{"n":"산고노미야 코코미","e":"Water","q":5,"i":"Kokomi","s":[10541,10542,10545],"k":["Skill_A_Catalyst_MD","Skill_S_Kokomi_01","Skill_E_Kokomi_01"],"p":[5431,5432,5439],"c":{}},"10000055":{"n":"고로","e":"Rock","q":4,"i":"Gorou","s":[10551,10552,10555],"k":["Skill_A_02","Skill_S_Gorou_01","Skill_E_Gorou_01"],"p":[5531,5532,5539],"c":{}},"10000056":{"n":"쿠죠 사라","e":"Electric","q":4,"i":"Sara","s":[10561,10562,10565],"k":["Skill_A_02","Skill_S_Sara_01","Skill_E_Sara_01"],"p":[5631,5632,5639],"c":{}},"10000057":{"n":"아라타키 이토","e":"Rock","q":5,"i":"Itto","s":[10571,10572,10575],"k":["Skill_A_04","Skill_S_Itto_01","Skill_E_Itto_01"],"p":[5731,5732,5739],"c":{}},"10000058":{"n":"야에 미코","e":"Electric","q":5,"i":"Yae","s":[10581,10582,10585],"k":["Skill_A_Catalyst_MD","Skill_S_Yae_01","Skill_E_Yae_01"],"p":[5831,5832,5839],"c":{}},"10000059":{"n":"시카노인 헤이조","e":"Wind","q":4,"i":"Heizo","s":[10591,10592,10595],"k":["Skill_A_Catalyst_MD","Skill_S_Heizo_01","Skill_E_Heizo_01"],"p":[5931,5932,5939],"c":{}},"10000060":{"n":"야란","e":"Water","q":5,"i":"Yelan","s":[10606,10607,10610],"k":["Skill_A_02","Skill_S_Yelan_01","Skill_E_Yelan_01"],"p":[6031,6032,6039],"c":{"206001":"YelanCostumeSummer"}},"10000061":{"n":"키라라","e":"Grass","q":4,"i":"Momoka","s":[10611,10612,10615],"k":["Skill_A_01","Skill_S_Momoka_01","Skill_E_Momoka_01"],"p":[6131,6132,6139],"c":{"206101":"MomokaCostumeErrantry"}},"10000062":{"n":"에일로이","e":"Ice","q":5,"i":"Aloy","s":[10621,10622,10625],"k":["Skill_A_02","Skill_S_Aloy_01","Skill_E_Aloy_01"],"p":[6231,6232,6239],"c":{}},"10000063":{"n":"신학","e":"Ice","q":5,"i":"Shenhe","s":[10631,10632,10635],"k":["Skill_A_03","Skill_S_Shenhe_01","Skill_E_Shenhe_01"],"p":[6331,6332,6339],"c":{"206301":"ShenheCostumeDai"}},"10000064":{"n":"운근","e":"Rock","q":4,"i":"Yunjin","s":[10641,10642,10643],"k":["Skill_A_03","Skill_S_Yunjin_01","Skill_E_Yunjin_01"],"p":[6431,6432,6439],"c":{}},"10000065":{"n":"쿠키 시노부","e":"Electric","q":4,"i":"Shinobu","s":[10651,10652,10655],"k":["Skill_A_01","Skill_S_Shinobu_01","Skill_E_Shinobu_01"],"p":[6531,6532,6539],"c":{}},"10000066":{"n":"카미사토 아야토","e":"Water","q":5,"i":"Ayato","s":[10661,10662,10665],"k":["Skill_A_01","Skill_S_Ayato_01","Skill_E_Ayato_01"],"p":[6631,6632,6639],"c":{}},"10000067":{"n":"콜레이","e":"Grass","q":4,"i":"Collei","s":[10671,10672,10675],"k":["Skill_A_02","Skill_S_Collei_01","Skill_E_Collei_01"],"p":[6731,6732,6739],"c":{}},"10000068":{"n":"도리","e":"Electric","q":4,"i":"Dori","s":[10681,10682,10685],"k":["Skill_A_04","Skill_S_Dori_01","Skill_E_Dori_01"],"p":[6831,6832,6839],"c":{}},"10000069":{"n":"타이나리","e":"Grass","q":5,"i":"Tighnari","s":[10691,10692,10695],"k":["Skill_A_02","Skill_S_Tighnari_01","Skill_E_Tighnari_01"],"p":[6931,6932,6939],"c":{}},"10000070":{"n":"닐루","e":"Water","q":5,"i":"Nilou","s":[10701,10702,10705],"k":["Skill_A_01","Skill_S_Nilou_01","Skill_E_Nilou_01"],"p":[7031,7032,7039],"c":{"207001":"NilouCostumeFairy"}},"10000071":{"n":"사이노","e":"Electric","q":5,"i":"Cyno","s":[10711,10712,10715],"k":["Skill_A_03","Skill_S_Cyno_01","Skill_E_Cyno_01"],"p":[7131,7132,7139],"c":{}},"10000072":{"n":"캔디스","e":"Water","q":4,"i":"Candace","s":[10721,10722,10725],"k":["Skill_A_03","Skill_S_Candace_01","Skill_E_Candace_01"],"p":[7231,7232,7239],"c":{}},"10000073":{"n":"나히다","e":"Grass","q":5,"i":"Nahida","s":[10731,10732,10735],"k":["Skill_A_Catalyst_MD","Skill_S_Nahida_01","Skill_E_Nahida_01"],"p":[7331,7332,7339],"c":{}},"10000074":{"n":"레일라","e":"Ice","q":4,"i":"Layla","s":[10741,10742,10745],"k":["Skill_A_01","Skill_S_Layla_01","Skill_E_Layla_01"],"p":[7431,7432,7439],"c":{}},"10000075":{"n":"방랑자","e":"Wind","q":5,"i":"Wanderer","s":[10751,10752,10755],"k":["Skill_A_Catalyst_MD","Skill_S_Wanderer_01","Skill_E_Wanderer_01"],"p":[7531,7532,7539],"c":{}},"10000076":{"n":"파루잔","e":"Wind","q":4,"i":"Faruzan","s":[10761,10762,10765],"k":["Skill_A_02","Skill_S_Faruzan_01","Skill_E_Faruzan_01"],"p":[7631,7632,7639],"c":{}},"10000077":{"n":"요요","e":"Grass","q":4,"i":"Yaoyao","s":[10771,10772,10775],"k":["Skill_A_03","Skill_S_Yaoyao_01","Skill_E_Yaoyao_01"],"p":[7731,7732,7739],"c":{"207701":"YaoyaoCostumeWinter"}},"10000078":{"n":"알하이탐","e":"Grass","q":5,"i":"Alhatham","s":[10781,10782,10785],"k":["Skill_A_01","Skill_S_Alhatham_01","Skill_E_Alhatham_01"],"p":[7831,7832,7839],"c":{}},"10000079":{"n":"데히야","e":"Fire","q":5,"i":"Dehya","s":[10791,10792,10795],"k":["Skill_A_04","Skill_S_Dehya_01","Skill_E_Dehya_01"],"p":[7931,7932,7939],"c":{}},"10000080":{"n":"미카","e":"Ice","q":4,"i":"Mika","s":[10801,10802,10805],"k":["Skill_A_03","Skill_S_Mika_01","Skill_E_Mika_01"],"p":[8031,8032,8039],"c":{}},"10000081":{"n":"카베","e":"Grass","q":4,"i":"Kaveh","s":[10811,10812,10815],"k":["Skill_A_04","Skill_S_Kaveh_01","Skill_E_Kaveh_01"],"p":[8131,8132,8139],"c":{}},"10000082":{"n":"백출","e":"Grass","q":5,"i":"Baizhuer","s":[10821,10822,10825],"k":["Skill_A_Catalyst_MD","Skill_S_Baizhuer_01","Skill_E_Baizhuer_01"],"p":[8231,8232,8239],"c":{}},"10000083":{"n":"리넷","e":"Wind","q":4,"i":"Linette","s":[10831,10832,10835],"k":["Skill_A_01","Skill_S_Linette_01","Skill_E_Linette_01"],"p":[8331,8332,8339],"c":{}},"10000084":{"n":"리니","e":"Fire","q":5,"i":"Liney","s":[10841,10842,10845],"k":["Skill_A_02","Skill_S_Liney_01","Skill_E_Liney_01"],"p":[8431,8432,8439],"c":{}},"10000085":{"n":"프레미네","e":"Ice","q":4,"i":"Freminet","s":[10851,10852,10855],"k":["Skill_A_04","Skill_S_Freminet_01","Skill_E_Freminet_01"],"p":[8531,8532,8539],"c":{}},"10000086":{"n":"라이오슬리","e":"Ice","q":5,"i":"Wriothesley","s":[10861,10862,10865],"k":["Skill_A_Catalyst_MD","Skill_S_Wriothesley_01","Skill_E_Wriothesley_01"],"p":[8631,8632,8639],"c":{}},"10000087":{"n":"느비예트","e":"Water","q":5,"i":"Neuvillette","s":[10871,10872,10875],"k":["Skill_A_Catalyst_MD","Skill_S_Neuvillette_01","Skill_E_Neuvillette_01"],"p":[8731,8732,8739],"c":{"208701":"NeuvilletteCostumeWinter"}},"10000088":{"n":"샤를로트","e":"Ice","q":4,"i":"Charlotte","s":[10881,10882,10885],"k":["Skill_A_Catalyst_MD","Skill_S_Charlotte_01","Skill_E_Charlotte_01"],"p":[8831,8832,8839],"c":{"208801":"CharlotteCostumeDong"}},"10000089":{"n":"푸리나","e":"Water","q":5,"i":"Furina","s":[10891,10892,10895],"k":["Skill_A_01","Skill_S_Furina_01","Skill_E_Furina_01"],"p":[8931,8932,8939],"c":{}},"10000090":{"n":"슈브르즈","e":"Fire","q":4,"i":"Chevreuse","s":[10901,10902,10905],"k":["Skill_A_03","Skill_S_Chevreuse_01","Skill_E_Chevreuse_01"],"p":[9031,9032,9039],"c":{}},"10000091":{"n":"나비아","e":"Rock","q":5,"i":"Navia","s":[10911,10912,10915],"k":["Skill_A_04","Skill_S_Navia_01","Skill_E_Navia_01"],"p":[9131,9132,9139],"c":{}},"10000092":{"n":"가명","e":"Fire","q":4,"i":"Gaming","s":[10921,10922,10925],"k":["Skill_A_04","Skill_S_Gaming_01","Skill_E_Gaming_01"],"p":[9231,9232,9239],"c":{}},"10000093":{"n":"한운","e":"Wind","q":5,"i":"Liuyun","s":[10931,10932,10935],"k":["Skill_A_Catalyst_MD","Skill_S_Liuyun_01","Skill_E_Liuyun_01"],"p":[9331,9332,9339],"c":{}},"10000094":{"n":"치오리","e":"Rock","q":5,"i":"Chiori","s":[10941,10942,10945],"k":["Skill_A_01","Skill_S_Chiori_01","Skill_E_Chiori_01"],"p":[9431,9432,9439],"c":{}},"10000095":{"n":"시그윈","e":"Water","q":5,"i":"Sigewinne","s":[10951,10952,10955],"k":["Skill_A_02","Skill_S_Sigewinne_01","Skill_E_Sigewinne_01"],"p":[9531,9532,9539],"c":{}},"10000096":{"n":"아를레키노","e":"Fire","q":5,"i":"Arlecchino","s":[10961,10962,10965],"k":["Skill_A_03","Skill_S_Arlecchino_01","Skill_E_Arlecchino_01"],"p":[9631,9632,9639],"c":{}},"10000097":{"n":"세토스","e":"Electric","q":4,"i":"Sethos","s":[10971,10972,10975],"k":["Skill_A_02","Skill_S_Sethos_01","Skill_E_Sethos_01"],"p":[9731,9732,9739],"c":{}},"10000098":{"n":"클로린드","e":"Electric","q":5,"i":"Clorinde","s":[10981,10982,10985],"k":["Skill_A_01","Skill_S_Clorinde_01","Skill_E_Clorinde_01"],"p":[9831,9832,9839],"c":{}},"10000099":{"n":"에밀리","e":"Grass","q":5,"i":"Emilie","s":[10991,10992,10995],"k":["Skill_A_03","Skill_S_Emilie_01","Skill_E_Emilie_01"],"p":[9931,9932,9939],"c":{}},"10000100":{"n":"카치나","e":"Rock","q":4,"i":"Kachina","s":[11001,11002,11005],"k":["Skill_A_03","Skill_S_Kachina_01","Skill_E_Kachina_01"],"p":[10031,10032,10039],"c":{}},"10000101":{"n":"키니치","e":"Grass","q":5,"i":"Kinich","s":[11011,11012,11015],"k":["Skill_A_04","Skill_S_Kinich_01","Skill_E_Kinich_01"],"p":[10131,10132,10139],"c":{}},"10000102":{"n":"말라니","e":"Water","q":5,"i":"Mualani","s":[30000,30002,30007],"k":["Skill_A_Catalyst_MD","Skill_S_Mualani_01","Skill_E_Mualani_01"],"p":[10231,10232,10239],"c":{}},"10000103":{"n":"실로닌","e":"Rock","q":5,"i":"Xilonen","s":[11031,11032,11035],"k":["Skill_A_01","Skill_S_Xilonen_01","Skill_E_Xilonen_01"],"p":[10331,10332,10339],"c":{}},"10000104":{"n":"차스카","e":"Wind","q":5,"i":"Chasca","s":[11041,11042,11045],"k":["Skill_A_02","Skill_S_Chasca_01","Skill_E_Chasca_01"],"p":[10431,10432,10439],"c":{}},"10000105":{"n":"올로룬","e":"Electric","q":4,"i":"Olorun","s":[30501,30502,30505],"k":["Skill_A_02","Skill_S_Olorun_01","Skill_E_Olorun_01"],"p":[10531,10532,10539],"c":{}},"10000106":{"n":"마비카","e":"Fire","q":5,"i":"Mavuika","s":[11061,11062,11065],"k":["Skill_A_04","Skill_S_Mavuika_01","Skill_E_Mavuika_01"],"p":[10631,10632,10639],"c":{}},"10000107":{"n":"시틀라리","e":"Ice","q":5,"i":"Citlali","s":[11071,11072,11075],"k":["Skill_A_Catalyst_MD","Skill_S_Citlali_01","Skill_E_Citlali_01"],"p":[10731,10732,10739],"c":{"210701":"CitlaliCostumeXia"}},"10000108":{"n":"남연","e":"Wind","q":4,"i":"Lanyan","s":[11081,11082,11085],"k":["Skill_A_Catalyst_MD","Skill_S_Lanyan_01","Skill_E_Lanyan_01"],"p":[10831,10832,10839],"c":{}},"10000109":{"n":"유메미즈키 미즈키","e":"Wind","q":5,"i":"Mizuki","s":[11091,11092,11095],"k":["Skill_A_Catalyst_MD","Skill_S_Mizuki_01","Skill_E_Mizuki_01"],"p":[10931,10932,10939],"c":{}},"10000110":{"n":"얀사","e":"Electric","q":4,"i":"Iansan","s":[11101,11102,11105],"k":["Skill_A_03","Skill_S_Iansan_01","Skill_E_Iansan_01"],"p":[11031,11032,11039],"c":{}},"10000111":{"n":"바레사","e":"Electric","q":5,"i":"Varesa","s":[11111,11112,11115],"k":["Skill_A_Catalyst_MD","Skill_S_Varesa_01","Skill_E_Varesa_01"],"p":[11131,11132,11139],"c":{}},"10000112":{"n":"에스코피에","e":"Ice","q":5,"i":"Escoffier","s":[11121,11122,11125],"k":["Skill_A_03","Skill_S_Escoffier_01","Skill_E_Escoffier_01"],"p":[11231,11232,11239],"c":{}},"10000113":{"n":"이파","e":"Wind","q":4,"i":"Ifa","s":[11131,11132,11135],"k":["Skill_A_Catalyst_MD","Skill_S_Ifa_01","Skill_E_Ifa_01"],"p":[11331,11332,11339],"c":{}},"10000114":{"n":"스커크","e":"Ice","q":5,"i":"SkirkNew","s":[11141,11142,11145],"k":["Skill_A_01","Skill_S_SkirkNew_01","Skill_E_SkirkNew_01"],"p":[11431,11432,11439],"c":{}},"10000115":{"n":"달리아","e":"Water","q":4,"i":"Dahlia","s":[11151,11152,11155],"k":["Skill_A_01","Skill_S_Dahlia_01","Skill_E_Dahlia_01"],"p":[11531,11532,11539],"c":{}},"10000116":{"n":"이네파","e":"Electric","q":5,"i":"Ineffa","s":[11161,11162,11165],"k":["Skill_A_03","Skill_S_Ineffa_01","Skill_E_Ineffa_01"],"p":[11631,11632,11639],"c":{}},"10000117-11701":{"n":"별인형·남성","e":"None","q":5,"i":"MannequinBoy","s":[11171,11172,111751],"k":["Skill_A_01","None","None"],"p":[11731,11732,11739],"c":{}},"10000117-11702":{"n":"별인형·남성","e":"Fire","q":5,"i":"MannequinBoy","s":[11171,11172,111751],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000117-11703":{"n":"별인형·남성","e":"Water","q":5,"i":"MannequinBoy","s":[11171,11172,111752],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000117-11704":{"n":"별인형·남성","e":"Electric","q":5,"i":"MannequinBoy","s":[11171,11172,111753],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000117-11705":{"n":"별인형·남성","e":"Ice","q":5,"i":"MannequinBoy","s":[11171,11172,111754],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000117-11706":{"n":"별인형·남성","e":"Wind","q":5,"i":"MannequinBoy","s":[11171,11172,111755],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000117-11707":{"n":"별인형·남성","e":"Rock","q":5,"i":"MannequinBoy","s":[11171,11172,111756],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000117-11708":{"n":"별인형·남성","e":"Grass","q":5,"i":"MannequinBoy","s":[11171,11172,111757],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000118-11801":{"n":"별인형·여성","e":"None","q":5,"i":"MannequinGirl","s":[11171,11172,111751],"k":["Skill_A_01","None","None"],"p":[11731,11732,11739],"c":{}},"10000118-11802":{"n":"별인형·여성","e":"Fire","q":5,"i":"MannequinGirl","s":[11171,11172,111751],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000118-11803":{"n":"별인형·여성","e":"Water","q":5,"i":"MannequinGirl","s":[11171,11172,111752],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000118-11804":{"n":"별인형·여성","e":"Electric","q":5,"i":"MannequinGirl","s":[11171,11172,111753],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000118-11805":{"n":"별인형·여성","e":"Ice","q":5,"i":"MannequinGirl","s":[11171,11172,111754],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000118-11806":{"n":"별인형·여성","e":"Wind","q":5,"i":"MannequinGirl","s":[11171,11172,111755],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000118-11807":{"n":"별인형·여성","e":"Rock","q":5,"i":"MannequinGirl","s":[11171,11172,111756],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000118-11808":{"n":"별인형·여성","e":"Grass","q":5,"i":"MannequinGirl","s":[11171,11172,111757],"k":["Skill_A_01","Skill_S_LittleIdol_01","Skill_E_LittleIdol_01"],"p":[11731,11732,11739],"c":{}},"10000119":{"n":"라우마","e":"Grass","q":5,"i":"Lauma","s":[11191,11192,11195],"k":["Skill_A_Catalyst_MD","Skill_S_Lauma_01","Skill_E_Lauma_01"],"p":[11931,11932,11939],"c":{}},"10000120":{"n":"플린스","e":"Electric","q":5,"i":"Flins","s":[11201,11202,11205],"k":["Skill_A_03","Skill_S_Flins_01","Skill_E_Flins_01"],"p":[12031,12032,12039],"c":{}},"10000121":{"n":"아이노","e":"Water","q":4,"i":"Aino","s":[11211,11212,11215],"k":["Skill_A_04","Skill_S_Aino_01","Skill_E_Aino_01"],"p":[12131,12132,12139],"c":{}},"10000122":{"n":"네페르","e":"Grass","q":5,"i":"Nefer","s":[11221,11222,11225],"k":["Skill_A_Catalyst_MD","Skill_S_Nefer_01","Skill_E_Nefer_01"],"p":[12231,12232,12239],"c":{}},"10000123":{"n":"두린","e":"Fire","q":5,"i":"Durin","s":[11231,11232,11235],"k":["Skill_A_01","Skill_S_Durin_01","Skill_E_Durin_01"],"p":[12331,12332,12339],"c":{"212301":"DurinCostumeWic"}},"10000124":{"n":"야호다","e":"Wind","q":4,"i":"Jahoda","s":[11241,11242,11245],"k":["Skill_A_02","Skill_S_Jahoda_01","Skill_E_Jahoda_01"],"p":[12431,12432,12439],"c":{}},"10000125":{"n":"콜롬비나","e":"Water","q":5,"i":"Columbina","s":[11251,11252,11255],"k":["Skill_A_Catalyst_MD","Skill_S_Columbina_01","Skill_E_Columbina_01"],"p":[12531,12532,12539],"c":{}},"10000126":{"n":"자백","e":"Rock","q":5,"i":"Zibai","s":[11261,11262,11265],"k":["Skill_A_01","Skill_S_Zibai_01","Skill_E_Zibai_01"],"p":[12631,12632,12639],"c":{}},"10000127":{"n":"일루가","e":"Rock","q":4,"i":"Illuga","s":[11271,11272,11275],"k":["Skill_A_03","Skill_S_Illuga_01","Skill_E_Illuga_01"],"p":[12731,12732,12739],"c":{}},"10000128":{"n":"바르카","e":"Wind","q":5,"i":"Varka","s":[11281,11282,11285],"k":["Skill_A_04","Skill_S_Varka_01","Skill_E_Varka_01"],"p":[12831,12832,12839],"c":{}},"10000129":{"n":"로엔","e":"Ice","q":5,"i":"Lohen","s":[11291,11292,11295],"k":["Skill_A_03","Skill_S_Lohen_01","Skill_E_Lohen_01"],"p":[12931,12932,12939],"c":{}},"10000130":{"n":"린네아","e":"Rock","q":5,"i":"Linnea","s":[11301,11302,11305],"k":["Skill_A_02","Skill_S_Linnea_01","Skill_E_Linnea_01"],"p":[13031,13032,13039],"c":{}},"10000131":{"n":"니콜","e":"Fire","q":5,"i":"Nicole","s":[11311,11312,11315],"k":["Skill_A_Catalyst_MD","Skill_S_Nicole_01","Skill_E_Nicole_01"],"p":[13131,13132,13139],"c":{}},"10000132":{"n":"프루네","e":"Wind","q":4,"i":"Prune","s":[11321,11322,11325],"k":["Skill_A_Catalyst_MD","Skill_S_Prune_01","Skill_E_Prune_01"],"p":[13231,13232,13239],"c":{}},"10000133":{"n":"산드로네","e":"Ice","q":5,"i":"MarionetteNew","s":[11331,11332,11335],"k":["Skill_A_04","Skill_S_MarionetteNew_01","Skill_E_MarionetteNew_01"],"p":[13331,13332,13339],"c":{}},"10000136":{"n":"미탸","e":"Electric","q":5,"i":"Mitya","s":[11361,11362,11364],"k":["Skill_A_Catalyst_MD","Skill_S_Mitya_01","Skill_E_Mitya_01"],"p":[13631,13632,13639],"c":{}},"10000137":{"n":"발레리","e":"Electric","q":4,"i":"Valeriy","s":[30601,30602,30605],"k":["Skill_A_01","Skill_S_Valeriy_01","Skill_E_Valeriy_01"],"p":[13731,13732,13739],"c":{}},"10000140":{"n":"보댜니차","e":"Water","q":5,"i":"Vodyanitsa","s":[11401,11402,11405],"k":["Skill_A_Catalyst_MD","Skill_S_Vodyanitsa_01","Skill_E_Vodyanitsa_01"],"p":[14031,14032,14039],"c":{}},"10000143":{"n":"베스나","e":"Wind","q":5,"i":"Vesna","s":[11431,11432,11435],"k":["Skill_A_01","Skill_S_Vesna_01","Skill_E_Vesna_01"],"p":[14331,14332,14339],"c":{}},"10000148":{"n":"알료샤","e":"Electric","q":4,"i":"Alyosha","s":[11481,11482,11485],"k":["Skill_A_03","Skill_S_Alyosha_01","Skill_E_Alyosha_01"],"p":[14831,14832,14839],"c":{}},"10000150":{"n":"오데트","e":"Ice","q":5,"i":"Odette","s":[11501,11502,11505],"k":["Skill_A_01","Skill_S_Odette_01","Skill_E_Odette_01"],"p":[15031,15032,15039],"c":{}}},"loc":{"abyss":"나선 비경","stygian":"지맥 제압전","theater":"현실 속 환상극","achievements":"업적 총합","level":"Lv.","1773424643":"강림의 검","486512643":"쉼터의 이야기꾼","2677592067":"파도의 찬송가","3693117451":"휴대용 체인톱","4129404939":"행운아","1225226258":"리넷","2607187986":"미탸","357888027":"달을 엮는 자의 새벽빛","2722902043":"끝없는 쪽빛의 노래","3730903067":"서리의 서약","1776873506":"라우마","1921306659":"잿빛의 강 뱃사공","3034568739":"초월의 열쇠","3092975658":"캔디스","1445287979":"돌아오는 파도","608159787":"추억의 시메나와","1012170803":"카고츠루베 잇신","3225522227":"만능 열쇠","1089949747":"천공의 긍지","3884163131":"서리 숨결","3497154619":"서릿빛 새벽","4257423419":"대지를 유랑하는 악단","388272194":"도리","2822240322":"가명","2265792579":"늑대 송곳니","4007372867":"벽락의 옥","1779329091":"모험가","3933622347":"천공의 날개","994089035":"메아리숲의 야화","3555115090":"토마","3850149970":"닐루","944332883":"참봉의 칼날","481755219":"흑암창","3584825427":"학도의 노트","2324146259":"하쿠신의 고리","2956779603":"긴 밤의 맹세","3717666906":"유라","2388785242":"사유","800766043":"해연의 피날레","4049410139":"결투의 창","1414807643":"불 위를 걷는 현인","3432339555":"바위산을 맴도는 노래","2666950755":"훈련용 대검","21074019":"금빛 류트","3450579043":"도금된 꿈","4119662698":"케이아","3949670506":"말라니","2332663914":"달리아","2963220587":"비취 오브","3024506994":"라이덴 쇼군","37146739":"일월의 정수","3881404531":"왕들의 대국","650049651":"바람 꽃의 노래","1130995834":"향릉","3376210043":"재앙","3380504699":"그물을 뚫는 화살","1928302715":"불타오르는 화염의 마녀","3689107586":"에일로이","479076483":"차가운 칼날","1441327235":"막간의 야상곡","2250670211":"서리 맺힌 금빛 가지","454086795":"성현의 열쇠","1087496331":"잿더미성 용사의 두루마리","1473398931":"고요히 샘솟는 빛","933441683":"「슈퍼 울트라 패왕 마검」","2136397971":"황금빛 선율","3755004051":"페보니우스 장창","4158505107":"천공의 마루","3426916507":"고요한 휘파람","1997709467":"화박연","2360533154":"데히야","4055003299":"천공의 검","3273998499":"흑암 홍옥","1890162851":"불멸의 달빛","3567247531":"전투광","1407869099":"미완의 몽상","1468367026":"디오나","2713452722":"야에 미코","2474354867":"페보니우스 검","4113623219":"백조의 호수","1896898739":"별빛검","4019353779":"꽃장식 깃","4172712122":"키니치","3717849275":"예초의 번개","422144187":"푸른 문양 뿔잔","2834063555":"갈대 바다의 등대","1198975171":"밤을 엮는 거울","2400012483":"제례활","3135412419":"사랑받는 소녀","3857111235":"숲의 기억","2466140362":"벤티","1944606922":"치오리","4090429643":"드래곤 블러드 소드","4267718859":"곡궁","2060048587":"불을 모시는 자","3539134667":"황금 극단","2745368786":"클로린드","2515292370":"실로닌","3121311955":"늑대의 무용담","2988480723":"최초의 대마술","646031578":"시카노인 헤이조","3887687898":"아이노","20848859":"흑암참도","3070169307":"철촉창","316078299":"꿰뚫는 따오기 부리","2749853923":"부식의 검","3439749347":"청록의 사냥활","930486499":"절연의 기치","2944936171":"붉은 달의 형상","3594490091":"충성의 메아리","3063191787":"메마른 연못","3431172331":"수호자의 마음","540313842":"슈브르즈","167198962":"아를레키노","4176922867":"영원히 샘솟는 법전","1519053043":"유배자","3898556667":"떠돌이 의사","1750139131":"옛 왕실의 의식","1966438658":"엠버","4035850498":"에스코피에","1705785610":"에밀리","1573691659":"신월의 달빛","2481463563":"대지를 울리는 자","3443142923":"용의 척추","2846112011":"침묵의 사격","1345343763":"반암결록","3073454355":"물빛 마카이라","2195665171":"제례의 악장","2521338131":"황금 호박 프로토타입","623534363":"페보니우스 비전","1990820123":"아메노마 카게우치가타나","1790066971":"뱃도랑 장검","113398050":"마비카","2559426851":"빛나는 마음","3221565738":"진","1438964010":"야호다","4186179883":"파마궁","1363661099":"붉은 깃 별독수리","168956210":"치치","2876340530":"중운","1390797107":"백술창","1994080563":"현려천균","1095391539":"핏빛 증표","3398664506":"이파","2614169915":"비천대어검","4201963842":"프레미네","1406746947":"이세계 여행기","781488450":"시그윈","2787504450":"프루네","1990641987":"제례검","1075646787":"송뢰가 울릴 무렵","1183453507":"산왕의 엄니","3092853059":"약스체의 고리","334242122":"신학","123650378":"스커크","1182966091":"용병 중검","2153081171":"은강검","3583902035":"님프의 꿈","426363227":"방랑하는 저녁별","1154009435":"별의 낫 프로토타입","2417717595":"뒷골목 사냥꾼","3914045794":"산고노미야 코코미","882305379":"탐사용 드릴","197755235":"관홍의 창","1871665507":"일곱빛 계시","2889777514":"레일라","4002156906":"알하이탐","1496871274":"별인형·남성","2949448043":"오래된 자유의 서약","3869745515":"피로 물든 성","3600623979":"사냥활","1600274803":"하란 월백의 후츠","539533683":"기적","763535731":"학사","2125205883":"실버 소드","730759547":"그림자 사냥꾼","3421966723":"흘호 생선회칼","3016493443":"수선화 십자검","4206156163":"별빛 계시","540938627":"포식자","3587621259":"피리검","1876377995":"타오르는 천 개의 태양","2664628619":"용학살창","4260733330":"로자리아","1965515155":"산을 고정하는 못","3447736723":"흑암 배틀 보우","2725855635":"흑요석 비전","735056283":"페보니우스 대검","4193089947":"카츠라기를 벤 나가마사","3995709851":"늑대의 말로","411685275":"강철궁","1888371106":"콜롬비나","4211407267":"피에 물든 기사도","3400133034":"고로","1198350762":"올로룬","4108620210":"알베도","1732417970":"요요","231911858":"미카","578574771":"유월창","2935286203":"왕실의 장창","2705029563":"포켓 주술서","968892866":"베넷","495182275":"견고한 골검","1009471939":"사면","656120259":"신궁의 서약","680509899":"백영검","2504399314":"요이미야","655825362":"운근","3784387026":"유메미즈키 미즈키","3660626387":"학의 여음","2984815066":"백출","102656474":"일루가","1991707099":"참암 프로토타입","1675686363":"제례 대검","449192411":"협만의 노래","3235324379":"호마의 지팡이","1456642530":"키라라","4103766499":"흑술창","2847771107":"위대한 사막 현자의 대답","828711395":"아모스의 활","3992521194":"베스나","1479961067":"강철의 그림자","3259124203":"구원의 대검","2998374891":"얼어붙은 심장","688237043":"수확의 갈고리","1961019898":"린네아","4125864442":"별인형·여성","2375993851":"왕실의 장검","2556914171":"절현","2918525435":"비뢰의 고동","3724297467":"달을 엮는 밤노래","2506955778":"타이나리","1197974530":"시틀라리","2410593283":"무인검","2792766467":"무공의 검","1948935171":"등방울꽃의 애가","359484419":"툴레이툴라의 기억","2786354179":"샛별과 달의 여명","3914951691":"쇄석의 붉은 뿔","688991243":"식재","4186446859":"바다에 물든 거대 조개","3271318547":"수호의 노래","2704460819":"창백의 화염","3237665819":"청록색 그림자","2753539107":"설장의 성은","1330908195":"유구한 반암","1048849443":"용광로가 빚은 심장","1588620330":"카미사토 아야토","2472444970":"리니","658627627":"검은 골수의 등불","3176598571":"왕의 측근","565052459":"사슬 파괴자","3639055403":"몰락한 마음","1321135155":"용의 포효","275622963":"잎을 가르는 빛","3685215283":"무인","1543521331":"노름꾼","1605751859":"하늘 경계가 드러난 밤","930640955":"시간의 검","346510395":"진주를 문 해황","4238339131":"적색 사막의 지팡이","3794490427":"용사의 마음","1049891906":"사이노","3673791555":"여행자의 검","1388004419":"비천어검","565328963":"곤오추룡","4230231107":"약수","4127888458":"응광","3949653067":"유야의 왈츠","1818340435":"우라쿠의 미스기리","2340969555":"노련의 사냥활","1901972563":"극지의 별","797656147":"풍요로운 꿈의 껍데기","3029494867":"조화로운 공상의 단편","287571027":"하늘의 은총","1921418330":"노엘","1931332699":"진사 왕생록","3775298658":"바바라","3608179810":"다이루크","4197635170":"행추","2877588578":"나비아","3648220258":"한운","4038675555":"축운","2848373866":"야란","4086029419":"나비의 우화","1240067179":"페보니우스 활","3169209451":"녹슨 활","2958179435":"뜨거운 태양의 후손","697277554":"연비","3097441403":"훌륭한 대화수단","1200948347":"꽃 장식 대검","3827788923":"왕실의 비전록","2267978875":"충만의 열매","3344622722":"리사","1437658243":"이무기 검","902184067":"숲의 리게일리어","2003141763":"깊은 회랑의 피날레","370150538":"라이오슬리","3796905099":"칠흑검","342097035":"진사의 방추","924032139":"이단을 가르는 불꽃","877751435":"왕실의 대검","35587211":"행자의 마음","2639070347":"그림자 속 산산조각 난 꿈","518077587":"맛의 지휘자","1888132250":"남연","143051931":"크시포스의 달빛","3090373787":"뒷골목의 술과 시","3625393307":"담월 프로토타입","4273845410":"신염","937532578":"자백","160492707":"암철검","3722933411":"고화 프로토타입","1113306282":"모나","1072884907":"만국 항해용해도","3975746731":"까마귀깃 활","1312582827":"검투사의 피날레","1483922610":"쿠죠 사라","2359798963":"아쿠오마루","1053433018":"설탕","1940919482":"호두","1504902330":"느비예트","2417850":"오데트","2759230658":"이네파","1608953027":"여명신검","2077869251":"파도 그림자 대검","3456986307":"도도코 이야기집","1359826123":"새순","1201790155":"떠오르는 천일 밤의 꿈","3746229466":"차스카","902264035":"매의 검","2432865507":"순수한 달빛 물결","1431321834":"세토스","1470442731":"날카로운 바람의 서신","2466897131":"별지기의 시선","3763051755":"산들바람 활","1533656306":"여행자","3434743027":"에스피찰의 피리","3112678643":"종말 탄식의 노래","287454451":"바람을 모시는 자","1804674298":"플린스","3993177338":"발레리","210291963":"불꽃의 인도자","3684723963":"빗물 베기","2225698043":"채굴의 삽","1163263227":"음유시인의 악장","2587614459":"인동의 열매","3228308731":"지난날의 노래","2679780610":"감우","807607555":"천공의 두루마리","1213967619":"번개 같은 분노","3459616011":"대화봉","618786059":"미늘창","2539207947":"맹세의 눈동자","2425414923":"노을","3999792395":"물을 모시는 자","784952587":"바람이 시작되는 날","3831162130":"샤를로트","980370707":"신성한 제사의 지팡이","724880659":"현금 흐름 감독","3068316954":"아라타키 이토","283438362":"바레사","2448629019":"꽃잎비","977648923":"고래 비녀","1148024091":"「어획」","4122508571":"파도 베는 지느러미","693353755":"속세의 자물쇠","3669095707":"날아오르는 유성","1864015138":"각청","2801077538":"두린","4158971171":"공의의 보상","4160146730":"레이저","1021947178":"소","1021898027":"탄궁","2519840043":"감로빛 꽃바다","452357427":"달을 꿰뚫는 화살","415520051":"무지개의 행적","2320082227":"무지개뱀의 현","466355514":"카베","963351866":"바르카","2878068027":"파멸의 빛고리","1566338363":"진실의 함","2600875323":"고요한 노래","108893506":"산드로네","2491796803":"키타인 십자창","3573591363":"불로 벼린 지혜","4139294019":"전령","440290627":"잃어버린 낙원의 꽃","3230559562":"방랑자","590019915":"에슈의 재앙","3812523339":"판정","310246731":"카구라의 진의","1257395531":"심금을 울리는 하얀 비","3862787418":"종려","712500570":"나히다","2745785690":"네페르","313300315":"원목 검","4124851547":"안개를 가르는 회광","1479740763":"창백한 섬광","3500934491":"드래곤 슬레이어 영웅담","3847142754":"타르탈리아","4103021923":"강철 벌침","262428003":"얼음을 모시는 자","1692132714":"보댜니차","2829471083":"제사의 여운","2947140987":"뒷골목의 섬광","2180900234":"푸리나","1860795787":"모운의 달","3783773579":"옥빛 장궁","1959650699":"얼음바람 속에서 길잃은 용사","2006422931":"천암고검","1348687251":"사냥꾼의 길","1235520915":"여명이 트는 역사","88505754":"카에데하라 카즈하","2872823194":"로엔","2727450010":"알료샤","1455107483":"사풍 원서","1055194523":"거리 측정기","2275710371":"제사의 옥","212557219":"뇌명을 모시는 자","1711582634":"니콜","2279290283":"마도 서론","3719372203":"1급 보옥","3378007475":"흑암 장검","4099034547":"검은 침식","2662294963":"교관","915692979":"뇌명을 평정한 존자","1313248691":"빙하와 눈의 모래","2531816890":"카치나","1673987515":"서핑 타임","2948361666":"콜레이","2796697027":"초보자의 장창","3156385219":"소심","3790622155":"나른한 새해","3816664530":"여행자","716252627":"천암장창","4007101907":"견고한 천암","1940821474":"쿠키 시노부","3120492002":"얀사","3277782506":"피슬","1006042610":"카미사토 아야카","2646367730":"북두","3339083250":"클레","2387711482":"파루잔","850802171":"백철 대검","2832647675":"왕실의 장궁","1473084923":"모래 위 누각의 역사","FIGHT_PROP_ADD_HURT":"피해 증가","FIGHT_PROP_ANTI_CRITICAL":"치명타 내성","FIGHT_PROP_ATTACK":"공격력","FIGHT_PROP_ATTACK_PERCENT":"공격력","FIGHT_PROP_ATTACK_PERCENT_A":"공격력 백분율","FIGHT_PROP_BASE_ATTACK":"기초 공격력","FIGHT_PROP_BASE_DEFENSE":"기초 방어력","FIGHT_PROP_BASE_HP":"기초 HP","FIGHT_PROP_BASE_SPEED":"이동 속도","FIGHT_PROP_CHARGE_EFFICIENCY":"원소 충전 효율","FIGHT_PROP_CRITICAL":"치명타 확률","FIGHT_PROP_CRITICAL_HURT":"치명타 피해","FIGHT_PROP_CUR_ATTACK":"공격력","FIGHT_PROP_CUR_DEFENSE":"방어력","FIGHT_PROP_CUR_HP":"HP","FIGHT_PROP_CUR_SPEED":"이동 속도","FIGHT_PROP_DEFENSE":"방어력","FIGHT_PROP_DEFENSE_PERCENT":"방어력","FIGHT_PROP_DEFENSE_PERCENT_A":"방어력 백분율","FIGHT_PROP_DIZZY_SHORTEN":"기절 시간 감소","FIGHT_PROP_EFFECT_HIT":"효과 명중","FIGHT_PROP_EFFECT_RESIST":"효과 내성","FIGHT_PROP_ELEC_ADD_HURT":"번개 원소 피해 보너스","FIGHT_PROP_ELEC_SUB_HURT":"번개 원소 내성","FIGHT_PROP_ELEMENT_ADD_HURT":"가하는 원소 피해 증가","FIGHT_PROP_ELEMENT_MASTERY":"원소 마스터리","FIGHT_PROP_FIRE_ADD_HURT":"불 원소 피해 보너스","FIGHT_PROP_FIRE_SUB_HURT":"불 원소 내성","FIGHT_PROP_FREEZE_SHORTEN":"빙결 시간 감소","FIGHT_PROP_GRASS_ADD_HURT":"풀 원소 피해 보너스","FIGHT_PROP_GRASS_SUB_HURT":"풀 원소 내성","FIGHT_PROP_HEALED_ADD":"받는 치유 보너스","FIGHT_PROP_HEAL_ADD":"치유 보너스","FIGHT_PROP_HP":"HP","FIGHT_PROP_HP_PERCENT":"HP","FIGHT_PROP_HP_PERCENT_A":"HP 백분율","FIGHT_PROP_ICE_ADD_HURT":"얼음 원소 피해 보너스","FIGHT_PROP_ICE_SUB_HURT":"얼음 원소 내성","FIGHT_PROP_MAX_HP":"HP 최대치","FIGHT_PROP_PHYSICAL_ADD_HURT":"물리 피해 보너스","FIGHT_PROP_PHYSICAL_SUB_HURT":"물리 내성","FIGHT_PROP_ROCK_ADD_HURT":"바위 원소 피해 보너스","FIGHT_PROP_ROCK_SUB_HURT":"바위 원소 내성","FIGHT_PROP_SHIELD_COST_MINUS_RATIO":"보호막 강화","FIGHT_PROP_SKILL_CD_MINUS_RATIO":"재사용 대기시간 감소","FIGHT_PROP_SPEED_PERCENT":"이동 속도","FIGHT_PROP_SUB_HURT":"받는 피해 감면","FIGHT_PROP_TORPOR_SHORTEN":"마비 시간 감소","FIGHT_PROP_WATER_ADD_HURT":"물 원소 피해 보너스","FIGHT_PROP_WATER_SUB_HURT":"물 원소 내성","FIGHT_PROP_WIND_ADD_HURT":"바람 원소 피해 보너스","FIGHT_PROP_WIND_SUB_HURT":"바람 원소 내성"},"affix5":{"501021":[2,1,209.13],"501022":[2,2,239.0],"501023":[2,3,268.88],"501024":[2,4,298.75],"501031":[3,1,0.0408],"501032":[3,2,0.0466],"501033":[3,3,0.0525],"501034":[3,4,0.0583],"501051":[5,1,13.62],"501052":[5,2,15.56],"501053":[5,3,17.51],"501054":[5,4,19.45],"501061":[6,1,0.0408],"501062":[6,2,0.0466],"501063":[6,3,0.0525],"501064":[6,4,0.0583],"501081":[8,1,16.2],"501082":[8,2,18.52],"501083":[8,3,20.83],"501084":[8,4,23.15],"501091":[9,1,0.051],"501092":[9,2,0.0583],"501093":[9,3,0.0656],"501094":[9,4,0.0729],"501201":[20,1,0.0272],"501202":[20,2,0.0311],"501203":[20,3,0.035],"501204":[20,4,0.0389],"501221":[22,1,0.0544],"501222":[22,2,0.0622],"501223":[22,3,0.0699],"501224":[22,4,0.0777],"501231":[23,1,0.0453],"501232":[23,2,0.0518],"501233":[23,3,0.0583],"501234":[23,4,0.0648],"501241":[28,1,16.32],"501242":[28,2,18.65],"501243":[28,3,20.98],"501244":[28,4,23.31]},"sets":{"10001":"행자의 마음","10002":"용사의 마음","10003":"수호자의 마음","10004":"기적","10005":"전투광","10006":"무인","10007":"교관","10008":"노름꾼","10009":"유배자","10010":"모험가","10011":"행운아","10012":"학사","10013":"떠돌이 의사","14001":"얼음바람 속에서 길잃은 용사","14002":"뇌명을 평정한 존자","14003":"불 위를 걷는 현인","14004":"사랑받는 소녀","15001":"검투사의 피날레","15002":"청록색 그림자","15003":"대지를 유랑하는 악단","15004":"빙하와 눈의 모래","15005":"번개 같은 분노","15006":"불타오르는 화염의 마녀","15007":"옛 왕실의 의식","15008":"피에 물든 기사도","15009":"불을 모시는 자","15010":"물을 모시는 자","15011":"뇌명을 모시는 자","15012":"바람을 모시는 자","15013":"얼음을 모시는 자","15014":"유구한 반암","15015":"날아오르는 유성","15016":"몰락한 마음","15017":"견고한 천암","15018":"창백의 화염","15019":"추억의 시메나와","15020":"절연의 기치","15021":"풍요로운 꿈의 껍데기","15022":"바다에 물든 거대 조개","15023":"진사 왕생록","15024":"제사의 여운","15025":"숲의 기억","15026":"도금된 꿈","15027":"모래 위 누각의 역사","15028":"잃어버린 낙원의 꽃","15029":"님프의 꿈","15030":"감로빛 꽃바다","15031":"그림자 사냥꾼","15032":"황금 극단","15033":"지난날의 노래","15034":"메아리숲의 야화","15035":"조화로운 공상의 단편","15036":"미완의 몽상","15037":"잿더미성 용사의 두루마리","15038":"흑요석 비전","15039":"긴 밤의 맹세","15040":"깊은 회랑의 피날레","15041":"하늘 경계가 드러난 밤","15042":"달을 엮는 밤노래","15043":"샛별과 달의 여명","15044":"바람이 시작되는 날","15045":"하늘의 은총","15046":"그림자 속 산산조각 난 꿈","15047":"핏빛 증표","15048":"용광로가 빚은 심장"}};
+  if (typeof module !== 'undefined' && module.exports) module.exports = data;
+  else root.EnkaData = data;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+(() => {
+  const E = window.ArtifactEngine;
+  const byId = E.byId;
+  const KEY = 'artcalc-v3';
+  // 副詞條選單的順序
+  const ORDER = ['cr', 'cd', 'em', 'er', 'atkp', 'hpp', 'defp', 'atk', 'hp', 'def'];
+  const $ = id => document.getElementById(id);
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="c" cx="12" cy="12" r="10.25"/><path class="s" d="M12 3.6Q13.2 10.8 20.4 12Q13.2 13.2 12 20.4Q10.8 13.2 3.6 12Q10.8 10.8 12 3.6Z"/></svg>';
+
+  // 每列：stat 副詞條、lock 是否選定、mode 目標種類 (cnt 升級跳次數 / val 數值)、
+  // max 最多升級跳幾次 (大於等於 N 代表沒有限制)、init 初始那一檔 (-1 隨機，0..3 第七到第十檔)、target 數值目標 (畫面單位，見 E.toDisp)
+  const row = (stat, lock) => ({ stat, lock, mode: 'cnt', max: 5, init: -1, target: null });
+  let S = { init: 4, g: 2, rows: [row('cr', true), row('cd', true), row('atkp', false), row('er', false)], comboOn: false, cJumps: 3, cost: 2 };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rows && s.rows.length === 4) S = Object.assign(S, s); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  const N = () => E.upgrades(S.init);
+  const locked = () => S.rows.map((r, i) => (r.lock ? i : -1)).filter(i => i >= 0);
+  const effG = () => (locked().length === 2 ? Math.min(S.g, N()) : 0);
+  const name = i => byId[S.rows[i].stat].name;
+  const isPct = i => byId[S.rows[i].stat].pct;
+  // 預設數值目標：平均每檔 × 3 次 (初始 + 升級跳 2 次)
+  // 數值目標的最大值：初始那一檔 (隨機時用最高檔) + 升級跳全部最高檔
+  const maxDisp = r => { const t = byId[r.stat].tiers; return E.toDisp(r.stat, (r.init >= 0 ? t[r.init] : t[3]) + N() * t[3]); };
+  const toUnit = (i, d) => (isPct(i) ? (d / 10).toFixed(1) : String(d));
+
+  function clamp() {
+    S.rows.forEach(r => {
+      r.max = Math.max(0, Math.min(r.max == null ? 5 : r.max | 0, 5));
+      if (r.mode !== 'val') r.mode = 'cnt';
+      if (!(r.init >= -1 && r.init <= 3)) r.init = -1;
+      if (r.target != null && !isFinite(r.target)) r.target = null;
+    });
+    // 目標種類 S.cond：cnt 全部次數、val 全部數值、each 逐條 (每列自己選)。舊的設定沒有這個欄位時，四列一樣就用那一種
+    if (!['cnt', 'val', 'each'].includes(S.cond)) S.cond = S.rows.every(r => r.mode === S.rows[0].mode) ? S.rows[0].mode : 'each';
+    if (S.cond !== 'each') S.rows.forEach(r => { r.mode = S.cond; });
+    S.cJumps = Math.max(0, Math.min(S.cJumps | 0, N()));
+    S.cost = S.cost === 1 ? 1 : 2;
+    if (locked().length > 2) S.rows.forEach((r, i) => { if (i > 1) r.lock = false; });
+  }
+
+  const cap = r => Math.min(r.max, N());
+  // 第 i 列在總次數 c (含初始) 下符合目標的機率
+  function rowProb(i, c) {
+    const r = S.rows[i];
+    if (r.mode === 'cnt') return c - 1 <= cap(r) ? 1 : 0;
+    if (r.target == null) return 1; // 沒填代表沒有要求
+    return E.probAtLeast(r.stat, c - 1, r.init < 0 ? null : r.init, r.target);
+  }
+  function weight(c) {
+    const lk = locked();
+    if (S.comboOn && lk.length === 2 && c[lk[0]] + c[lk[1]] - 2 < S.cJumps) return 0;
+    let w = 1;
+    for (let i = 0; i < 4 && w > 0; i++) w *= rowProb(i, c[i]);
+    return w;
+  }
+  const calcOpts = () => ({ init: S.init, guarantee: effG(), locked: locked(), weight });
+
+  function fmtP(p) {
+    if (p >= 0.99995) return '100%';
+    if (p <= 0) return '0%';
+    if (p < 0.0001) return '<0.01%';
+    return (p * 100).toFixed(p < 0.1 ? 2 : 1) + '%';
+  }
+  const numSeg = (k, i, sel) => { let h = ''; for (let v = 0; v <= N(); v++) h += `<button type="button" data-k="${k}" data-i="${i}" data-v="${v}" class="${v === sel ? 'on' : ''}" aria-pressed="${v === sel}">${v}</button>`; return h; };
+
+  /* ---------- 設定 ---------- */
+  function renderSetup() {
+    clamp();
+    document.querySelectorAll('#initSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.init));
+
+    const used = S.rows.map(r => r.stat), lk = locked();
+    $('rows').innerHTML = S.rows.map((r, i) => {
+      const so = ORDER.map(id => byId[id]).map(s => `<option value="${s.id}"${s.id === r.stat ? ' selected' : ''}${used.includes(s.id) && s.id !== r.stat ? ' disabled' : ''}>${s.name}</option>`).join('');
+      const dis = !r.lock && lk.length >= 2;
+      const tag = S.init === 3 && i === 3 ? ' <span class="tag">+4 出現</span>' : '';
+      const t = byId[r.stat].tiers;
+      const body = r.mode === 'cnt'
+        ? `<div class="num-seg" role="group" aria-label="${name(i)}最多跳幾次">${numSeg('max', i, cap(r))}</div>`
+        : `<div class="valrow">
+            <label>初始那一檔<select data-i="${i}" data-k="init" aria-label="${name(i)}初始數值">
+              <option value="-1"${r.init < 0 ? ' selected' : ''}>隨機</option>
+              ${t.map((v, k) => `<option value="${k}"${r.init === k ? ' selected' : ''}>${E.fmtValue(r.stat, v)}</option>`).join('')}
+            </select></label>
+            <label>最後至少${isPct(i) ? ' (%)' : ''}<input type="number" inputmode="decimal" data-i="${i}" data-k="target" min="0" step="${isPct(i) ? '0.1' : '1'}" value="${r.target == null ? '' : toUnit(i, r.target)}" placeholder="最大值 ${toUnit(i, maxDisp(r))}" aria-label="${name(i)}數值目標"></label>
+            <p class="vwarn" data-w="${i}"${r.target != null && r.target > maxDisp(r) ? '' : ' hidden'}>超過最大值，最大值是 ${E.dispText(r.stat, maxDisp(r))}</p>
+          </div>`;
+      return `<div class="subrow${r.lock ? ' locked' : ''}">
+        <div class="top"><span class="idx">${i + 1}</span>
+          <select data-i="${i}" data-k="stat" aria-label="第 ${i + 1} 個副詞條">${so}</select>
+          <button type="button" class="lockbtn" data-i="${i}" aria-pressed="${r.lock}" aria-label="選定詞條" title="${r.lock ? '取消選定' : '設為重塑的選定詞條'}"${dis ? ' disabled' : ''}>${STAR}</button>
+        </div>
+        <div class="cond">
+          <div class="cond-head"><span>${r.mode === 'cnt' ? '最多跳幾次' : '最後的數值'}${tag}</span>
+            <span class="mini-segs" role="group" aria-label="目標種類"${S.cond === 'each' ? '' : ' hidden'}><button type="button" data-i="${i}" data-k="mode" data-v="cnt" class="${r.mode === 'cnt' ? 'on' : ''}">次數</button><button type="button" data-i="${i}" data-k="mode" data-v="val" class="${r.mode === 'val' ? 'on' : ''}">數值</button></span>
+          </div>
+          ${body}
+        </div>
+      </div>`;
+    }).join('');
+
+    document.querySelectorAll('#condSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === S.cond); b.setAttribute('aria-pressed', b.dataset.v === S.cond); });
+    const two = lk.length === 2;
+    document.querySelectorAll('#gSeg button').forEach(b => {
+      const v = +b.dataset.v;
+      b.disabled = v > 0 && !two;
+      b.classList.toggle('on', two ? v === S.g : v === 0);
+    });
+    const kind = { 2: '一般重塑', 3: '高階重塑', 4: '諭告重塑' }[S.g];
+    $('gHint').textContent = !two ? '先在上方選兩個副詞條，才能重塑。'
+      : S.g === 0 ? '一般強化 (不重塑)，每次四個詞條機率相等。'
+      : `${kind}：${name(lk[0])} 與 ${name(lk[1])} 合計至少升級跳 ${effG()} 次。`;
+
+    $('comboOn').checked = S.comboOn;
+    $('comboOn').disabled = !two;
+    const cb = $('comboBox');
+    cb.hidden = !(S.comboOn && two);
+    if (!cb.hidden) cb.innerHTML = `<div class="num-seg" role="group" aria-label="兩個選定詞條合計至少升級跳幾次">${numSeg('combo', -1, S.cJumps)}</div>`;
+    save();
+  }
+
+  $('initSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.init = +b.dataset.v; refresh(true); } });
+  $('gSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { S.g = +b.dataset.v; refresh(true); } });
+  let justDragged = false;
+  $('rows').addEventListener('click', e => {
+    // 點卡片的空白處也算點金色圓圈 (選定或取消)；剛拖動完放開的那一下不算
+    if (justDragged) return;
+    const card = e.target.closest('.subrow');
+    const lb = e.target.closest('.lockbtn') || (card && !e.target.closest('button, select, input, label, .num-seg, .mini-segs') ? card.querySelector('.lockbtn') : null);
+    if (lb) {
+      if (!lb.disabled) {
+        const r = S.rows[+lb.dataset.i]; r.lock = !r.lock;
+        if (r.lock && locked().length === 2 && S.g === 0) S.g = 2; // 選滿兩個時，重塑保底預設勾「重塑」
+        refresh(true);
+      }
+      return;
+    }
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    const r = S.rows[+b.dataset.i];
+    if (b.dataset.k === 'max') { r.max = +b.dataset.v; refresh(false); }
+    if (b.dataset.k === 'mode' && r.mode !== b.dataset.v) { r.mode = b.dataset.v; refresh(false); }
+  });
+  $('rows').addEventListener('change', e => {
+    const t = e.target, i = +t.dataset.i, r = S.rows[i], k = t.dataset.k;
+    if (k === 'stat') { r.stat = t.value; r.init = -1; r.target = null; }
+    if (k === 'init') r.init = +t.value;
+    if (k === 'target') r.target = parseTarget(i, t.value);
+    refresh(k === 'stat' || k === 'init');
+  });
+  /* 長按卡片 (0.25 秒，手指不動) 進入拖動，經過上下卡片的一半就互換，放開後重新計算 */
+  (() => {
+    const box = $('rows');
+    let timer = 0, start = null, drag = null;
+    const cancel = () => { clearTimeout(timer); timer = 0; start = null; };
+    box.addEventListener('pointerdown', e => {
+      const card = e.target.closest('.subrow');
+      if (!card || e.button > 0 || e.target.closest('select, input, button')) return;
+      start = { x: e.clientX, y: e.clientY, card, id: e.pointerId };
+      timer = setTimeout(() => {
+        const cards = [...box.children];
+        drag = { card, idx: cards.indexOf(card), y0: start.y, id: start.id };
+        card.classList.add('dragging'); box.classList.add('sorting');
+        try { card.setPointerCapture(drag.id); } catch (err) {}
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 250);
+    });
+    box.addEventListener('pointermove', e => {
+      if (start && !drag && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) cancel();
+      if (!drag || e.pointerId !== drag.id) return;
+      const cards = [...box.children];
+      let dy = e.clientY - drag.y0;
+      const nb = dy < 0 ? cards[drag.idx - 1] : cards[drag.idx + 1];
+      if (nb && Math.abs(dy) > nb.offsetHeight / 2 + 4) {
+        const j = drag.idx + (dy < 0 ? -1 : 1);
+        [S.rows[drag.idx], S.rows[j]] = [S.rows[j], S.rows[drag.idx]];
+        const top = drag.card.getBoundingClientRect().top;
+        if (dy < 0) box.insertBefore(drag.card, nb); else box.insertBefore(nb, drag.card);
+        drag.y0 += drag.card.getBoundingClientRect().top - top; // 卡片換位後重新以新位置為基準
+        drag.idx = j;
+        dy = e.clientY - drag.y0;
+      }
+      drag.card.style.transform = `translateY(${dy}px)`;
+    });
+    const end = () => {
+      cancel();
+      if (!drag) return;
+      drag.card.style.transform = ''; drag.card.classList.remove('dragging'); box.classList.remove('sorting');
+      drag = null;
+      justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+      refresh(true);
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    // 拖動時不要捲動頁面 (手機)
+    box.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+    box.addEventListener('contextmenu', e => { if (drag || timer) e.preventDefault(); });
+  })();
+
+  const parseTarget = (i, v) => { const x = parseFloat(v); return isFinite(x) ? Math.max(0, Math.round(isPct(i) ? x * 10 : x)) : null; };
+  // 一邊輸入一邊檢查有沒有超過最大值 (還沒離開輸入框，不重算)
+  $('rows').addEventListener('input', e => {
+    const t = e.target; if (t.dataset.k !== 'target') return;
+    const i = +t.dataset.i, v = parseTarget(i, t.value), w = $('rows').querySelector(`.vwarn[data-w="${i}"]`);
+    if (w) w.hidden = !(v != null && v > maxDisp(S.rows[i]));
+  });
+  $('condSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== S.cond) { S.cond = b.dataset.v; refresh(false); } });
+  $('comboOn').addEventListener('change', e => { S.comboOn = e.target.checked; refresh(false); });
+  $('comboBox').addEventListener('click', e => { const b = e.target.closest('button[data-k="combo"]'); if (b) { S.cJumps = +b.dataset.v; refresh(false); } });
+
+  /* ---------- 計算結果 ---------- */
+  // 八成機率那格的小字：重塑時換算成啟聖之塵 (每次 S.cost 個)
+  const ACT = { reshape: '重塑', enhance: '強化' }; // 顯示用的動作名稱，程式判斷用 reshape/enhance
+  const need80Sub = (k80, act) => (!isFinite(k80) ? '不可能達成'
+    : act === 'reshape' ? `約 ${(k80 * S.cost).toLocaleString()} 個啟聖之塵 (每次 ${S.cost} 個)` : '一般強化，不用啟聖之塵');
+  /* 第三格：八成機率要用的啟聖之塵，照每版本 4 個、一版本 42 天換算 */
+  const PER_VER = 4, VER_DAYS = 42;
+  function versionTime(k80, act) {
+    if (act !== 'reshape') return { v: '-', s: '一般強化，不用啟聖之塵', t: '-' };
+    if (!isFinite(k80)) return { v: '-', s: '不可能達成', t: '-' };
+    const ver = k80 * S.cost / PER_VER, txt = ver < 10 ? String(+ver.toFixed(1)) : Math.round(ver).toLocaleString();
+    return { v: `<small class="pre">大約</small>${txt}<small>個版本</small>`, t: `大約 ${txt} 個版本`, pre: '大約', main: txt, unit: '個版本', s: `≈${Math.round(ver * VER_DAYS).toLocaleString()} 天` };
+  }
+  // 大約每幾顆成功 1 顆：100 以下留一位小數，再大就取整數加千分位
+  const perOne = p => (1 / p < 100 ? (1 / p).toFixed(1) : Math.round(1 / p).toLocaleString());
+  let lastP = 0, lastCalc = null;
+  function renderCalc() {
+    const { success, marginal } = E.exact(calcOpts()), n = N();
+    lastP = success;
+    const k80_ = E.trialsFor(success, 0.8);
+    lastCalc = { success, marginal, n, k80: k80_, act: S.g > 0 && locked().length === 2 ? 'reshape' : 'enhance' };
+    const act = S.g > 0 && locked().length === 2 ? 'reshape' : 'enhance';
+    $('pct').textContent = fmtP(success);
+    $('pctDesc').textContent = success > 0 && success < 1 ? `大約每${ACT[act]} ${perOne(success)} 顆成功 1 顆` : (success >= 1 ? '一定成功' : '不可能達成');
+    const k80 = E.trialsFor(success, 0.8);
+    $('need80K').textContent = `八成機率成功，需要${ACT[act]}`;
+    $('need80').innerHTML = isFinite(k80) ? `${k80.toLocaleString()}<small>顆</small>` : '-';
+    $('need80Desc').textContent = need80Sub(k80, act);
+    const vt = versionTime(k80, act);
+    $('nUp').innerHTML = vt.v; $('nUpDesc').textContent = vt.s;
+
+    let h = '<tr><th style="text-align:left">詞條</th>';
+    for (let k = 0; k <= n; k++) h += `<th>跳 ${k} 次</th>`;
+    h += '<th>符合目標</th></tr>';
+    S.rows.forEach((r, i) => {
+      let inP = 0;
+      const goal = r.mode === 'cnt' ? (cap(r) < n ? `最多跳 ${cap(r)} 次` : '沒有限制') : (r.target == null ? '沒有要求' : `至少 ${E.dispText(r.stat, r.target)}`);
+      h += `<tr><td class="name">${name(i)}${r.lock ? ' <span class="tag" style="background:var(--gold-soft);color:var(--gold)">選定</span>' : ''}<br><span style="font-size:.74rem;color:var(--muted)">${goal}</span></td>`;
+      for (let k = 0; k <= n; k++) {
+        const p = marginal[i][k + 1], w = rowProb(i, k + 1);
+        inP += p * w;
+        const cls = w >= 1 ? ' in' : w > 0 ? ' part' : '';
+        h += `<td class="num${cls}${p === 0 ? ' zero' : ''}"${w > 0 && w < 1 ? ` title="跳 ${k} 次時有 ${fmtP(w)} 機率到目標"` : ''}>${p === 0 ? '0' : fmtP(p)}</td>`;
+      }
+      h += `<td class="num">${fmtP(inP)}</td></tr>`;
+    });
+    $('tbl').innerHTML = h;
+
+    const w = [];
+    const maxSum = S.rows.reduce((a, r) => a + (r.mode === 'cnt' ? cap(r) : n), 0);
+    if (maxSum < n) w.push(`四個詞條最多跳的次數加起來只有 ${maxSum} 次，但一定會跳滿 ${n} 次，不可能達成。`);
+    const lk2 = locked();
+    if (S.comboOn && lk2.length === 2 && lk2.reduce((a, i) => a + (S.rows[i].mode === 'cnt' ? cap(S.rows[i]) : n), 0) < S.cJumps) w.push(`兩個選定詞條最多跳的次數加起來不到合計要求的 ${S.cJumps} 次，不可能達成。`);
+    $('warn').innerHTML = w.map(x => `<div class="warn">${x}</div>`).join('');
+  }
+
+  /* ---------- 重塑模擬 ---------- */
+  let sim, tally = { n: 0, ok: 0 }, batchHtml = '';
+  // 是不是從角色聖遺物帶入的那一件 (詞條和初始詞條數都沒改過)：是的話初始那一檔固定
+  const fromRelic = () => !!(S.src && S.src.key === S.init + ':' + S.rows.map(r => r.stat).join(','));
+  function newSim() {
+    sim = {
+      level: 0, counts: [1, 1, 1, 1],
+      vals: S.rows.map(r => ((r.mode === 'val' || fromRelic()) && r.init >= 0 ? byId[r.stat].tiers[r.init] : E.rollValue(r.stat))),
+      shown: S.init === 4 ? 4 : 3, rolls: 0, hits: 0, log: [], flash: -1,
+    };
+  }
+  function upgrade() {
+    if (sim.level >= 20) return;
+    sim.level += 4;
+    const n = N(), X = effG(), lk = locked();
+    if (sim.shown === 3) {
+      sim.shown = 4; sim.flash = 3;
+      sim.log.push(`<span class="lvl">+${sim.level}</span>新增詞條「${name(3)}」 ${E.fmtValue(S.rows[3].stat, sim.vals[3])}`);
+      return;
+    }
+    const { j, forced } = E.pickRoll(X, sim.hits, n - sim.rolls, lk, Math.random);
+    const add = E.rollValue(S.rows[j].stat);
+    sim.vals[j] += add; sim.counts[j]++; sim.rolls++;
+    if (X > 0 && lk.includes(j)) sim.hits++;
+    sim.flash = j;
+    sim.log.push(`<span class="${forced ? 'f' : ''}"><span class="lvl">+${sim.level}</span>${name(j)} +${E.fmtValue(S.rows[j].stat, add)}${forced ? ' (保底觸發)' : ''}</span>`);
+  }
+  // 模擬結果是否符合目標 (用實際骰出來的數值判斷)
+  function simOk() {
+    const lk = locked();
+    if (S.comboOn && lk.length === 2 && sim.counts[lk[0]] + sim.counts[lk[1]] - 2 < S.cJumps) return false;
+    return S.rows.every((r, i) => (r.mode === 'cnt' ? sim.counts[i] - 1 <= cap(r) : r.target == null || E.toDisp(r.stat, sim.vals[i]) >= r.target));
+  }
+  function finish() {
+    while (sim.level < 20) upgrade();
+    tally.n++; if (simOk()) tally.ok++;
+  }
+  function renderSim() {
+    const reshape = S.g > 0 && locked().length === 2;
+    $('lv').textContent = '+' + sim.level;
+    $('artBody').innerHTML = S.rows.map((r, i) => {
+      const pending = i >= sim.shown, j = sim.counts[i] - 1;
+      return `<div class="asub${pending ? ' pending' : ''}${sim.flash === i ? ' flash' : ''}">
+        <span class="mk">${j > 0 && !pending ? `<b aria-label="升級跳 ${j} 次">${j}</b>` : ''}</span>
+        <span>${name(i)}</span>
+        <span class="val">${pending ? '+4 出現' : E.fmtValue(r.stat, sim.vals[i])}</span>
+        <span class="lk">${r.lock ? STAR : ''}</span></div>`;
+    }).join('');
+    sim.flash = -1;
+    const X = effG();
+    let v = X > 0 ? `選定詞條已中 ${sim.hits} 次 (保底 ${X} 次)` : '';
+    if (sim.level >= 20) v += `${v ? '，' : ''}結果：${simOk() ? '<span class="ok">符合你的目標 ✓</span>' : '<span class="ng">不符合目標 ✗</span>'}`;
+    $('verdict').innerHTML = v;
+    const done = sim.level >= 20;
+    $('bMain').innerHTML = done ? `<span class="ic">↻</span>${reshape ? '重塑' : '換一顆再強化'}` : '<span class="ic">▲</span>強化到 +20';
+    // 重塑紀錄和批量模擬結果共用同一個區塊，按批量模擬時蓋掉紀錄，再按重塑就換回紀錄
+    const lg = $('log');
+    if (batchHtml) lg.innerHTML = batchHtml;
+    else {
+      const head = tally.n ? `<div class="tally">已${reshape ? '重塑' : '強化'} ${tally.n} 顆，成功 ${tally.ok} 顆 (${(tally.ok / tally.n * 100).toFixed(1)}%，精確值 ${fmtP(lastP)})</div>` : '';
+      lg.innerHTML = head + (sim.log.length ? sim.log.map(x => `<div>${x}</div>`).join('') : '<div style="color:var(--muted)">按「強化到 +20」看一次結果，之後同一個按鈕會變成「重塑」，每按一次就重塑一顆。</div>');
+    }
+    lg.scrollTop = lg.scrollHeight;
+  }
+  $('bMain').onclick = () => { batchHtml = ''; if (sim.level >= 20) newSim(); finish(); renderSim(); };
+  // 一顆結果的數值：初始那一檔 (數值目標有填、或從角色聖遺物帶入時固定) + 每次升級跳隨機一檔
+  function rollVals(c) {
+    return S.rows.map((r, i) => {
+      let h = (r.mode === 'val' || fromRelic()) && r.init >= 0 ? byId[r.stat].tiers[r.init] : E.rollValue(r.stat);
+      for (let k = 1; k < c[i]; k++) h += E.rollValue(r.stat);
+      return h;
+    });
+  }
+  // 一顆結果 (最終次數 c、數值 vals) 符不符合目標
+  function outcomeOk(c, vals) {
+    const lk = locked();
+    if (S.comboOn && lk.length === 2 && c[lk[0]] + c[lk[1]] - 2 < S.cJumps) return false;
+    return S.rows.every((r, i) => (r.mode === 'cnt' ? c[i] - 1 <= cap(r) : r.target == null || E.toDisp(r.stat, vals[i]) >= r.target));
+  }
+  // 批量模擬：照順序連續重塑十萬次。一般重塑時套用重塑進度保底 (E.pityStep)：每用 6 個啟聖之塵觸發高階重塑 (保底 3 次)，第 18 個改成諭告重塑 (保底 4 次)
+  $('bBatch').onclick = () => {
+    const T = 100000, o = calcOpts();
+    const pity = effG() === 2, st = { pts: 0, highs: 0 }, kinds = { 2: 0, 3: 0, 4: 0 };
+    let ok = 0;
+    for (let t = 0; t < T; t++) {
+      const g = pity ? E.pityStep(st, S.cost) : o.guarantee;
+      kinds[g] = (kinds[g] || 0) + 1;
+      const c = E.simulateCounts(Object.assign({}, o, { guarantee: g }));
+      if (outcomeOk(c, rollVals(c))) ok++;
+    }
+    const dust = T * S.cost;
+    const per = ok ? (dust / ok).toFixed(1) : '-';
+    const note = pity
+      ? '連續重塑十萬次，每用 6 個羽毛觸發保底 3 次；18 個觸發保底 4 次。'
+      : `每次都照「${{ 0: '不重塑', 3: '高階重塑', 4: '諭告重塑' }[effG()] || '一般重塑'}」模擬，不套進度保底 (只有一般重塑會累積進度)。`;
+    batchHtml = `<div class="bt">批量模擬十萬顆，成功 ${ok.toLocaleString()} 顆，成功率 <b>${(ok / T * 100).toFixed(2)}%</b>${pity ? `，平均 ${per} 個啟聖之塵成功一次` : ''}。</div><div style="color:var(--muted)">${note}</div>`;
+    renderSim();
+  };
+
+
+  // ---- 分頁：計算 / 角色聖遺物 / 重塑規則 ----
+  // 網址：#rules 開規則，#showcase 開角色聖遺物，#uid-123456789 開角色聖遺物並直接查這個 UID
+  const TABS = [['calc', 'tabBtnCalc', 'tabCalc'], ['show', 'tabBtnShow', 'tabShow'], ['rules', 'tabBtnRules', 'tabRules']];
+  let curTab = 'calc';
+  function showTab(name) {
+    curTab = name;
+    try { sessionStorage.setItem('artcalc-tab', name); } catch (e) {}
+    TABS.forEach(([n, b, p]) => { $(p).hidden = n !== name; $(b).setAttribute('aria-selected', n === name ? 'true' : 'false'); });
+    $('resultImgBtn').hidden = name === 'show';
+    const hash = name === 'rules' ? '#rules' : name === 'show' ? (SC.uid ? '#uid-' + SC.uid : '#showcase') : '';
+    try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) {}
+    armAutoLock();
+    if (name === 'show') autoLoadUid();
+  }
+  // 切到角色聖遺物時，這台裝置存過 UID 又還沒查過，就直接幫忙查 (ttl 內用快取，不會再向 Enka 查)；每次載入頁面只自動查一次，失敗不會一直重試
+  function autoLoadUid() {
+    if (SC.data || SC.busy || SC.autoTried) return;
+    let u = $('uidInput').value.trim();
+    try { u = u || localStorage.getItem(UIDKEY) || ''; } catch (e) {}
+    if (!/^\d{9,10}$/.test(u)) return;
+    SC.autoTried = true;
+    loadUid(u);
+  }
+  TABS.forEach(([n, b]) => $(b).addEventListener('click', () => showTab(n)));
+  document.querySelector('.tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const k = TABS.findIndex(t => t[0] === curTab), next = TABS[(k + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    showTab(next[0]); $(next[1]).focus();
+  });
+
+  function refresh(resetSim) {
+    renderSetup(); renderCalc();
+    if (resetSim || !sim) { tally = { n: 0, ok: 0 }; batchHtml = ''; newSim(); }
+    renderSim();
+    armAutoLock();
+  }
+
+  // 選定詞條不到兩個時，停在計算分頁超過 2 秒沒有再操作，就依優先順序自動補滿兩個 (第一次來的人不會卡住)
+  // 每次操作都重新計時，所以使用者還是可以先點掉一個再自己選別的
+  const AUTO_LOCK = ['cd', 'cr', 'er', 'em', 'atkp', 'hpp', 'defp', 'atk', 'hp', 'def'];
+  let autoLockTimer = 0;
+  function armAutoLock() {
+    clearTimeout(autoLockTimer);
+    if (locked().length >= 2 || curTab !== 'calc') return;
+    autoLockTimer = setTimeout(() => {
+      if (locked().length >= 2 || curTab !== 'calc') return;
+      const free = S.rows.map((r, i) => i).filter(i => !S.rows[i].lock)
+        .sort((a, b) => AUTO_LOCK.indexOf(S.rows[a].stat) - AUTO_LOCK.indexOf(S.rows[b].stat));
+      free.slice(0, 2 - locked().length).forEach(i => { S.rows[i].lock = true; });
+      if (S.g === 0) S.g = 2; // 跟手動選滿兩個一樣，重塑保底預設勾「重塑」
+      refresh(true);
+    }, 2000);
+  }
+
+  /* ---------- 分享結果：跟抽卡頁一樣，用 canvas 畫一張羊皮紙視窗的圖，可切換橫式/直式 ---------- */
+  const SITE = 'https://twl-benchen.github.io/genshin-wish/ko/artifact.html';
+  // 聖遺物頁網址的 QR code (版本 4、容錯 M，用 segno 產生；網址改了要重新產生)
+  const SITE_QR = ['111111100101001011100010001111111','100000101100011011101110101000001','101110101101110010011111101011101','101110101000100111001110101011101','101110100110110101011101001011101','100000100001011000101010001000001','111111101010101010101010101111111','000000001010101000000011100000000','100000101010011101000011111001110','110101000110001100010111000011110','101100110110100110000010010010110','000110010100101000111010011111101','110001101010111010101000101000000','110010010010001000111101001100111','011100111000011100000010011001010','101001001010001000110011010101101','000001101000100001000011110110001','011111000101010111110001111001101','100001100100101110011111110101101','101110010011100110111010010011110','110101100110011001010011110111010','110011001100100101110001110010000','101101111000111110101000110110110','100101000010101010100010100111111','110010101101000010001000111111010','000000001100100101011000100010101','111111100111111100101001101010110','100000100010101110100011100011110','101110100001001101000010111111010','101110100010111110011111010110011','101110100111011111011110100110111','100000100001111010001000000111100','111111101100111101000011111100010'];
+  const K = {
+    sky1: '#8fb6dd', sky2: '#dbe7f2', surface: '#f4efe6', sunken: '#ebe3d4', head: '#e4d4b2', frame: '#d3bc8e', frameSoft: '#e3d4b4',
+    ink: '#4a5366', muted: '#847b6c', line: '#ddd0b8', gold: '#bd6932', goldSoft: '#f3e2cb', heroA: '#8a4b20', heroB: '#b77630', heroInk: '#fff6e6',
+    star: '#e0a93a', good: '#3f7f52', bad: '#b5483b', card: '#ece5d8', cardInk: '#495366',
+  };
+  const FD = '"Noto Serif KR", "AppleMyungjo", "Batang", serif';
+  const FB = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+  const FN = '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
+  const SM = 36, SPD = 52;
+  let CX = 0, CW = 0;
+  const setCol = (x, w) => { CX = x; CW = w; };
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function text(ctx, s, x, y, font, color, align) {
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    return ctx.measureText(s).width;
+  }
+  function fitFont(ctx, s, weight, size, family, maxW) {
+    let f = size;
+    do { ctx.font = `${weight} ${f}px ${family}`; if (ctx.measureText(s).width <= maxW) break; f -= 1; } while (f > 10);
+    return ctx.font;
+  }
+  function sectionTitle(ctx, s, y, right) {
+    text(ctx, '✦', CX, y, `600 26px ${FD}`, K.star);
+    text(ctx, s, CX + 34, y, `600 28px ${FD}`, K.ink);
+    if (right) text(ctx, right, CX + CW, y, `400 18px ${FB}`, K.muted, 'right');
+  }
+  function drawQR(ctx, x, y, module, dark, light) {
+    const n = SITE_QR.length, quiet = 4, size = (n + quiet * 2) * module;
+    ctx.fillStyle = light; ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = dark;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (SITE_QR[r][c] === '1') ctx.fillRect(x + (c + quiet) * module, y + (r + quiet) * module, module, module);
+    return size;
+  }
+  // 選定詞條的圓圈十字星 (跟網頁同色)
+  function drawStar(ctx, cx, cy, r) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#eecc7b'; ctx.fill();
+    const k = r / 10.25, P = (x, y) => [cx + (x - 12) * k, cy + (y - 12) * k];
+    ctx.beginPath();
+    ctx.moveTo(...P(12, 3.6));
+    ctx.quadraticCurveTo(...P(13.2, 10.8), ...P(20.4, 12)); ctx.quadraticCurveTo(...P(13.2, 13.2), ...P(12, 20.4));
+    ctx.quadraticCurveTo(...P(10.8, 13.2), ...P(3.6, 12)); ctx.quadraticCurveTo(...P(10.8, 10.8), ...P(12, 3.6));
+    ctx.fillStyle = '#cc842c'; ctx.fill();
+  }
+  // 升級跳次數的圓圈
+  function drawJump(ctx, cx, cy, r, j) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#e6cc8d'; ctx.fill();
+    text(ctx, String(j), cx, cy + r * 0.42, `900 ${Math.round(r * 1.25)}px ${FB}`, '#83570a', 'center');
+  }
+
+  const goalText = (r, n) => (r.mode === 'cnt' ? (cap(r) < n ? `最多跳 ${cap(r)} 次` : '沒有限制') : (r.target == null ? '沒有要求' : `至少 ${E.dispText(r.stat, r.target)}`));
+  function shareChips() {
+    const lk = locked(), two = lk.length === 2;
+    const kind = { 2: '重塑 (保底 2 次)', 3: '高階重塑 (保底 3 次)', 4: '諭告重塑 (保底 4 次)' }[effG()] || '不重塑';
+    const c = [['s', `初始 ${S.init} 詞條`], ['g', kind]];
+    if (fromRelic()) c.unshift(['s', S.src.label]);
+    if (two) c.push(['g', `選定 ${name(lk[0])} + ${name(lk[1])}`]);
+    if (S.comboOn && two) c.push(['g', `選定詞條合計至少跳 ${S.cJumps} 次`]);
+    return c;
+  }
+  function layoutChips(ctx, chips) {
+    ctx.font = `500 20px ${FB}`;
+    let x = 0, row = 0;
+    return {
+      items: chips.map(([k, s]) => {
+        const w = ctx.measureText(s).width + 26;
+        if (x > 0 && x + w > CW) { x = 0; row++; }
+        const it = { k, s, x, row, w }; x += w + 10; return it;
+      }),
+      rows: chips.length ? row + 1 : 0,
+    };
+  }
+
+  const SH = { stats: 150, tableHead: 48 + 54, row: 64, cardsTitle: 48, cardTop: 64, cardRow: 54, foot: 30 + 214, gap: 34 };
+  const tableH = () => SH.tableHead + 4 * SH.row;
+  const cardH = () => SH.cardTop + 4 * SH.cardRow + 16;
+  const cardsH = () => SH.cardsTitle + cardH();
+
+  // 三個重點數字排成一行：成功機率 (寬) + 八成機率 + 升級跳次數
+  function shareStats(ctx, y) {
+    const d = lastCalc, H = SH.stats, gap = 14;
+    const hw = Math.round(CW * 0.42), bw = (CW - hw - 2 * gap) / 2;
+    const vt = versionTime(d.k80, d.act);
+    const desc = d.success > 0 && d.success < 1 ? `大約每${ACT[d.act]} ${perOne(d.success)} 顆成功 1 顆` : (d.success >= 1 ? '一定成功' : '不可能達成');
+    // 三格：[x, 寬, 標題, 數字前的小字, 數字, 小字, 是否第一格, 數字後的單位 (小字)]
+    const fin = isFinite(d.k80);
+    const cells = [
+      [CX, hw, '全部條件同時符合', '', fmtP(d.success), desc, true, ''],
+      [CX + hw + gap, bw, `八成機率成功，需要${ACT[d.act]}`, '', fin ? d.k80.toLocaleString() : '-', need80Sub(d.k80, d.act), false, fin ? '顆' : ''],
+      [CX + hw + gap + bw + gap, bw, `每版本 ${PER_VER} 個羽毛`, vt.pre || '', vt.main || vt.t, vt.s, false, vt.unit || ''],
+    ];
+    // 小字 (大約、單位) 是數字的一半大，跟數字之間空 0.25 個小字寬
+    const smallF = f => Math.round(f * 0.5);
+    const valW = (pre, v, f, unit) => {
+      ctx.font = `500 ${smallF(f)}px ${FB}`;
+      const gapW = smallF(f) * 0.25, a = pre ? ctx.measureText(pre).width + gapW : 0, u = unit ? ctx.measureText(unit).width + gapW : 0;
+      ctx.font = `600 ${f}px ${FN}`; return a + ctx.measureText(v).width + u;
+    };
+    let V = 46; while (V > 20 && cells.some(c => valW(c[3], c[4], V, c[7]) > c[1] - 40)) V--;
+    ctx.font = `400 17px ${FB}`;
+    const kF = Math.min(...cells.map(c => { let f = 17; ctx.font = `400 ${f}px ${FB}`; while (f > 12 && ctx.measureText(c[2]).width > c[1] - 40) { f--; ctx.font = `400 ${f}px ${FB}`; } return f; }));
+    const sF = Math.min(...cells.map(c => { let f = 15; ctx.font = `400 ${f}px ${FB}`; while (f > 11 && ctx.measureText(c[5]).width > c[1] - 40) { f--; ctx.font = `400 ${f}px ${FB}`; } return f; }));
+    cells.forEach(([x, w, k, pre, v, sub, hero, unit]) => {
+      if (hero) {
+        const g = ctx.createLinearGradient(x, y, x + w, y + H);
+        g.addColorStop(0, K.heroA); g.addColorStop(1, K.heroB);
+        roundRect(ctx, x, y, w, H, 6); ctx.fillStyle = g; ctx.fill();
+      } else { roundRect(ctx, x, y, w, H, 6); ctx.fillStyle = K.sunken; ctx.fill(); ctx.strokeStyle = K.frameSoft; ctx.lineWidth = 1; ctx.stroke(); }
+      const ink = hero ? K.heroInk : K.ink, soft = hero ? K.heroInk : K.muted;
+      text(ctx, k, x + 20, y + 36, `${hero ? 500 : 400} ${kF}px ${FB}`, soft);
+      let vx = x + 20;
+      const sf = smallF(V), gapW = sf * 0.25;
+      if (pre) vx += text(ctx, pre, vx, y + 94, `500 ${sf}px ${FB}`, ink) + gapW;
+      vx += text(ctx, v, vx, y + 94, `600 ${V}px ${FN}`, ink);
+      if (unit) text(ctx, unit, vx + gapW, y + 94, `500 ${sf}px ${FB}`, ink);
+      text(ctx, sub, x + 20, y + 130, `400 ${sF}px ${FB}`, soft);
+    });
+    return y + H;
+  }
+
+  // 每個詞條升級跳幾次的機率表
+  function shareTable(ctx, y) {
+    const d = lastCalc, n = d.n;
+    sectionTitle(ctx, '每個詞條升級跳幾次的機率', y + 26, '精確值');
+    y += 48;
+    const w0 = Math.round(CW * 0.27), w1 = Math.round(CW * 0.17), rest = CW - w0 - w1, cw = rest / (n + 2);
+    const xs = [0, w0, w0 + w1]; for (let k = 1; k <= n + 2; k++) xs.push(w0 + w1 + k * cw);
+    const top = y, hh = 54;
+    ctx.fillStyle = K.head; ctx.fillRect(CX, y, CW, hh);
+    const heads = ['詞條', '目標'].concat(Array.from({ length: n + 1 }, (_, k) => `跳 ${k} 次`), ['符合目標']);
+    heads.forEach((h, i) => { ctx.font = fitFont(ctx, h, 700, 18, FB, xs[i + 1] - xs[i] - 8); ctx.fillStyle = K.ink; ctx.textAlign = 'center'; ctx.fillText(h, CX + (xs[i] + xs[i + 1]) / 2, y + 34); });
+    y += hh;
+    S.rows.forEach((r, i) => {
+      const mid = y + SH.row / 2;
+      let inP = 0;
+      for (let k = 0; k <= n; k++) {
+        const p = d.marginal[i][k + 1], wgt = rowProb(i, k + 1);
+        inP += p * wgt;
+        const x = CX + xs[k + 2];
+        if (wgt >= 1) { ctx.fillStyle = K.goldSoft; ctx.fillRect(x, y, cw, SH.row); }
+        else if (wgt > 0) { ctx.fillStyle = 'rgba(243,226,203,.55)'; ctx.fillRect(x, y, cw, SH.row); }
+        ctx.font = fitFont(ctx, p === 0 ? '0' : fmtP(p), wgt > 0 ? 600 : 400, 18, FN, cw - 8);
+        ctx.fillStyle = p === 0 ? 'rgba(132,123,108,.5)' : wgt > 0 ? K.gold : K.ink; ctx.textAlign = 'center';
+        ctx.fillText(p === 0 ? '0' : fmtP(p), x + cw / 2, mid + 7);
+      }
+      const tx = CX + 14 + 32;
+      if (r.lock) drawStar(ctx, CX + 14 + 12, mid, 12);
+      ctx.font = fitFont(ctx, name(i), 500, 21, FB, w0 - (tx - CX) - 8); ctx.fillStyle = K.ink; ctx.textAlign = 'left'; ctx.fillText(name(i), tx, mid + 7);
+      const g = goalText(r, n);
+      ctx.font = fitFont(ctx, g, 400, 17, FB, w1 - 12); ctx.fillStyle = K.muted; ctx.textAlign = 'center'; ctx.fillText(g, CX + w0 + w1 / 2, mid + 6);
+      text(ctx, fmtP(inP), CX + xs[n + 3] + cw / 2, mid + 7, `600 19px ${FN}`, K.ink, 'center');
+      y += SH.row;
+    });
+    ctx.strokeStyle = K.line; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) { const ly = top + hh + i * SH.row; ctx.beginPath(); ctx.moveTo(CX, ly); ctx.lineTo(CX + CW, ly); ctx.stroke(); }
+    xs.slice(1, -1).forEach(x => { ctx.beginPath(); ctx.moveTo(CX + x, top); ctx.lineTo(CX + x, y); ctx.stroke(); });
+    ctx.strokeStyle = K.frameSoft; ctx.strokeRect(CX, top, CW, y - top);
+    return y;
+  }
+
+  // 隨機抽一顆符合目標的結果 (照計算頁的設定重塑，最多試 40 萬次)
+  function sampleOk() {
+    if (!(lastCalc.success > 0)) return null;
+    // 精確的條件抽樣 (E.sampleSuccess)：直接從符合目標的結果裡依機率抽，機率再低也抽得到，不用一直重試
+    const lk = locked();
+    const cntOk = c => !(S.comboOn && lk.length === 2 && c[lk[0]] + c[lk[1]] - 2 < S.cJumps) && S.rows.every((r, i) => r.mode !== 'cnt' || c[i] - 1 <= cap(r));
+    const vals = S.rows.map(r => ({ stat: r.stat, init: (r.mode === 'val' || fromRelic()) && r.init >= 0 ? r.init : null, target: r.mode === 'val' ? r.target : null }));
+    return E.sampleSuccess(calcOpts(), cntOk, vals);
+  }
+  // 聖遺物圖示：canvas 要能匯出，圖片必須允許跨網域，先試 Enka，不行再走自己的 Worker (/ui/)，都不行就不放圖
+  function loadImg(url) {
+    return new Promise(res => {
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      const t = setTimeout(() => res(null), 4000);
+      im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); };
+      im.src = url;
+    });
+  }
+  async function relicIcon() {
+    if (!fromRelic() || !S.src.icon) return null;
+    const ic = iconName(S.src.icon);
+    return (await loadImg(`https://enka.network/ui/${ic}.png`)) || (await loadImg(`${PROXY}/ui/${ic}.png`));
+  }
+
+  // 一顆聖遺物卡 (分享圖用)
+  function shareRelic(ctx, x, y, w, out, title, img) {
+    const h = cardH();
+    ctx.save(); ctx.shadowColor = 'rgba(30,40,70,.18)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+    roundRect(ctx, x, y, w, h, 8); ctx.fillStyle = K.card; ctx.fill(); ctx.restore();
+    ctx.save(); roundRect(ctx, x, y, w, h, 8); ctx.clip();
+    const g = ctx.createLinearGradient(x, y, x + w, y + SH.cardTop); g.addColorStop(0, '#8a4b20'); g.addColorStop(1, '#c27a35');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, SH.cardTop); ctx.restore();
+    let tx = x + 18;
+    if (img) { ctx.drawImage(img, x + 10, y + 4, 56, 56); tx = x + 74; }
+    ctx.font = fitFont(ctx, title, 500, 21, FB, w - (tx - x) - 92); ctx.fillStyle = '#fff6e6'; ctx.textAlign = 'left'; ctx.fillText(title, tx, y + 30);
+    text(ctx, '★★★★★', tx, y + 52, `400 15px ${FB}`, '#ffd86b');
+    roundRect(ctx, x + w - 78, y + 16, 62, 32, 4); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+    text(ctx, '+20', x + w - 47, y + 40, `600 19px ${FN}`, '#fff6e6', 'center');
+    let ry = y + SH.cardTop + 8;
+    S.rows.forEach((r, i) => {
+      const mid = ry + SH.cardRow / 2, j = out.counts[i] - 1;
+      if (j > 0) drawJump(ctx, x + 28, mid, 12, j);
+      ctx.font = fitFont(ctx, name(i), 400, 20, FB, w - 200); ctx.fillStyle = K.cardInk; ctx.textAlign = 'left'; ctx.fillText(name(i), x + 50, mid + 7);
+      text(ctx, E.fmtValue(r.stat, out.vals[i]), x + w - (r.lock ? 50 : 20), mid + 7, `600 20px ${FN}`, K.cardInk, 'right');
+      if (r.lock) drawStar(ctx, x + w - 28, mid, 12);
+      if (i < 3) { ctx.strokeStyle = '#cfc6b4'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x + 16, ry + SH.cardRow); ctx.lineTo(x + w - 16, ry + SH.cardRow); ctx.stroke(); ctx.setLineDash([]); }
+      ry += SH.cardRow;
+    });
+  }
+  // 兩顆隨機符合目標的聖遺物 (一左一右)
+  function shareCards(ctx, y, outs, img) {
+    sectionTitle(ctx, '符合目標的樣子', y + 26, '隨機 2 顆');
+    y += SH.cardsTitle;
+    if (!outs.length) {
+      text(ctx, '這個條件不可能達成，沒有可以顯示的聖遺物。', CX, y + 40, `400 20px ${FB}`, K.muted);
+      return y + cardH();
+    }
+    const gap = 24, w = (CW - gap) / 2;
+    const title = fromRelic() ? S.src.label : '聖遺物';
+    outs.forEach((o, k) => shareRelic(ctx, CX + k * (w + gap), y, w, o, title, img));
+    return y + cardH();
+  }
+
+  function shareFooter(ctx, y) {
+    const dg = ctx.createLinearGradient(CX, 0, CX + CW, 0);
+    dg.addColorStop(0, 'rgba(211,188,142,0)'); dg.addColorStop(0.5, K.frame); dg.addColorStop(1, 'rgba(211,188,142,0)');
+    ctx.fillStyle = dg; ctx.fillRect(CX, y, CW, 1.5);
+    y += 30;
+    roundRect(ctx, CX - 4, y - 4, 213, 213, 8); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.strokeStyle = K.frame; ctx.lineWidth = 1.5; ctx.stroke();
+    drawQR(ctx, CX, y, 5, '#2f3441', '#fffaf0');
+    const fx = CX + 240, fw = CW - 240;
+    text(ctx, '一起來算算重塑機率', fx, y + 62, `600 34px ${FD}`, K.ink);
+    const url = SITE.replace('https://', '');
+    ctx.font = fitFont(ctx, url, 600, 22, FN, fw); ctx.fillStyle = K.gold; ctx.textAlign = 'left'; ctx.fillText(url, fx, y + 106);
+    const l1 = '掃描 QR code 或前往網址，設定你的副詞條和重塑保底';
+    const l2 = '機率依照社群整理的重塑規則精確計算，結果僅供參考，與米哈遊官方無關。';
+    ctx.font = fitFont(ctx, l1, 400, 18, FB, fw); ctx.fillStyle = K.muted; ctx.fillText(l1, fx, y + 144);
+    ctx.font = fitFont(ctx, l2, 400, 16, FB, fw); ctx.fillText(l2, fx, y + 176);
+    return y + 214;
+  }
+
+  // 直式 (寬 1080)：標題、重點數字、機率表、兩顆符合目標的聖遺物、QR code
+  async function renderShare() {
+    let cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    const sample = '0123456789+−%';
+    const [, img] = await Promise.all([
+      Promise.race([
+        Promise.all([`800 50px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `900 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map(f => document.fonts.load(f, sample))),
+        new Promise(r => setTimeout(r, 3000)),
+      ]).catch(() => {}),
+      relicIcon(),
+    ]);
+    const outs = [sampleOk(), sampleOk()].filter(Boolean);
+    const SW = 1080, FX = SM + SPD, FW = SW - 2 * (SM + SPD);
+    setCol(FX, FW);
+    const chips = layoutChips(ctx, shareChips());
+    const G = SH.gap;
+    const headH = 64 + 56 + 20 + chips.rows * 46 + G;
+    const bodyH = SH.stats + G + tableH() + G + cardsH() + G + SH.foot;
+    const winH = headH + bodyH + 52, H = winH + 2 * SM, scale = 2;
+    cv.width = SW * scale; cv.height = H * scale;
+    ctx = cv.getContext('2d'); ctx.scale(scale, scale);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, K.sky1); sky.addColorStop(Math.min(0.6, 700 / H), K.sky2); sky.addColorStop(1, '#e4ecf4');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, SW, H);
+    [[0.15, 90, 260], [0.83, 60, 220], [0.57, 140, 180]].forEach(([fx, y, r]) => {
+      const x = fx * SW, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    });
+    const wx = SM, wy = SM, ww = SW - 2 * SM, wh = winH;
+    ctx.save(); ctx.shadowColor = 'rgba(30,40,70,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8;
+    roundRect(ctx, wx, wy, ww, wh, 6); ctx.fillStyle = K.surface; ctx.fill(); ctx.restore();
+    roundRect(ctx, wx, wy, ww, wh, 6); ctx.strokeStyle = K.frame; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = K.frameSoft; ctx.lineWidth = 1.5; ctx.strokeRect(wx + 12, wy + 12, ww - 24, wh - 24);
+    ctx.fillStyle = K.frame;
+    [[wx + 8, wy + 8, 1, 1], [wx + ww - 8, wy + 8, -1, 1], [wx + 8, wy + wh - 8, 1, -1], [wx + ww - 8, wy + wh - 8, -1, -1]].forEach(([x, y, sx, sy]) => {
+      ctx.fillRect(sx > 0 ? x : x - 24, sy > 0 ? y : y - 3, 24, 3);
+      ctx.fillRect(sx > 0 ? x : x - 3, sy > 0 ? y : y - 24, 3, 24);
+    });
+
+    let y = wy + 64;
+    text(ctx, '✦', CX, y + 20, `800 44px ${FD}`, K.star);
+    text(ctx, '原神聖遺物重塑計算', CX + 56, y + 22, `800 50px ${FD}`, K.ink);
+    const now = new Date();
+    text(ctx, now.getFullYear() + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + String(now.getDate()).padStart(2, '0'), CX + CW, y + 18, `400 20px ${FN}`, K.muted, 'right');
+    y += 76;
+    chips.items.forEach(c => {
+      const cy = y + c.row * 46;
+      roundRect(ctx, CX + c.x, cy, c.w, 36, 18); ctx.fillStyle = c.k === 'g' ? K.goldSoft : K.sunken; ctx.fill();
+      if (c.k === 's') { ctx.strokeStyle = K.frameSoft; ctx.lineWidth = 1; ctx.stroke(); }
+      text(ctx, c.s, CX + c.x + 13, cy + 25, `${c.k === 's' ? 400 : 700} 20px ${FB}`, c.k === 'g' ? K.gold : K.ink);
+    });
+    y = wy + headH;
+    y = shareStats(ctx, y) + G;
+    y = shareTable(ctx, y) + G;
+    y = shareCards(ctx, y, outs, img) + G;
+    shareFooter(ctx, y);
+    return cv;
+  }
+
+  let shareBlob = null, shareUrl = '';
+  const UIKEY = 'artcalc-ui';
+  let ui = {}; try { ui = JSON.parse(localStorage.getItem(UIKEY)) || {}; } catch (e) {}
+  const shareName = () => { const n = new Date(); return '原神聖遺物重塑-' + n.getFullYear() + String(n.getMonth() + 1).padStart(2, '0') + String(n.getDate()).padStart(2, '0') + '.png'; };
+  function paintQrSmall() {
+    const cv = $('qrSmall'), n = SITE_QR.length + 8, mod = 3, dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    cv.width = n * mod * dpr; cv.height = n * mod * dpr;
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    drawQR(ctx, 0, 0, mod, '#2f3441', '#fffaf0');
+  }
+  async function openShare() {
+    const dlg = $('resultImgDlg');
+    $('resultImgPic').hidden = true; $('resultImgWait').hidden = false; $('resultImgWait').textContent = '圖片產生中…';
+    $('resultImgSave').disabled = true; $('resultImgSend').hidden = true; $('copyMsg').textContent = '';
+    paintQrSmall();
+    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    const ticket = (openShare.ticket = (openShare.ticket || 0) + 1);
+    try {
+      const cv = await renderShare();
+      if (ticket !== openShare.ticket) return;
+      $('resultImgPic').alt = '這次計算結果的分享圖';
+      shareBlob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      if (shareUrl) URL.revokeObjectURL(shareUrl);
+      shareUrl = URL.createObjectURL(shareBlob);
+      $('resultImgPic').src = shareUrl;
+      $('resultImgPic').hidden = false; $('resultImgWait').hidden = true;
+      $('resultImgSave').disabled = false;
+      try {
+        const file = new File([shareBlob], shareName(), { type: 'image/png' });
+        $('resultImgSend').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+      } catch (e) {}
+    } catch (e) {
+      $('resultImgWait').textContent = '圖片產生失敗，請重新整理後再試一次。';
+    }
+  }
+  $('resultImgBtn').addEventListener('click', openShare);
+  $('resultImgClose').addEventListener('click', () => $('resultImgDlg').close());
+  $('resultImgDlg').addEventListener('click', e => { if (e.target === $('resultImgDlg')) $('resultImgDlg').close(); });
+  $('resultImgSave').addEventListener('click', () => {
+    if (!shareUrl) return;
+    const a = document.createElement('a'); a.href = shareUrl; a.download = shareName();
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('resultImgSend').addEventListener('click', async () => {
+    try { await navigator.share({ files: [new File([shareBlob], shareName(), { type: 'image/png' })], title: '原神聖遺物重塑計算', text: SITE }); } catch (e) {}
+  });
+  const selectUrl = () => { try { const r = document.createRange(); r.selectNodeContents($('siteUrl')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} };
+  $('copyUrl').addEventListener('click', () => {
+    const done = ok => { $('copyMsg').textContent = ok ? '已複製' : '請手動選取網址複製'; };
+    try { navigator.clipboard.writeText(SITE).then(() => done(true), () => { selectUrl(); done(false); }); } catch (e) { selectUrl(); done(false); }
+  });
+
+  refresh(true);
+
+  /* ---------- 角色展示：用 UID 讀取遊戲內角色展示 (Enka.Network，經過自己的 Cloudflare Worker 中繼) ---------- */
+  const PROXY = 'https://enka-proxy.twl-benchen.workers.dev';
+  // 圖示名稱來自 Enka 回應或 localStorage，只留英數字和底線，避免被塞進 HTML 屬性或網址
+  const iconName = n => String(n == null ? '' : n).replace(/[^A-Za-z0-9_]/g, '');
+  const UI = n => `https://enka.network/ui/${iconName(n)}.png`;
+  const D = window.EnkaData;
+  const UIDKEY = 'artcalc-uid';
+  const SC = { uid: '', data: null, list: [], sel: 0, relic: -1, cache: new Map(), busy: false };
+  // 查詢結果照 Enka 回傳的 ttl 存進 localStorage，ttl 內重新整理頁面不會再查一次 (Enka 的要求)，只留最近 3 個 UID
+  const CACHEKEY = 'artcalc-uidcache';
+  function cacheGet(uid) {
+    const m = SC.cache.get(uid);
+    if (m && m.until > Date.now()) return m.data;
+    try {
+      const all = JSON.parse(localStorage.getItem(CACHEKEY) || '{}'), hit = all[uid];
+      if (hit && hit.until > Date.now()) { SC.cache.set(uid, hit); return hit.data; }
+    } catch (e) {}
+    return null;
+  }
+  function cachePut(uid, data) {
+    const item = { data, until: Date.now() + Math.max(30, data.ttl || 60) * 1000 };
+    SC.cache.set(uid, item);
+    try {
+      const all = JSON.parse(localStorage.getItem(CACHEKEY) || '{}'), now = Date.now();
+      delete all[uid];
+      const keep = Object.entries(all).filter(([, v]) => v && v.until > now).sort((a, b) => b[1].until - a[1].until).slice(0, 2);
+      localStorage.setItem(CACHEKEY, JSON.stringify(Object.fromEntries([[uid, item], ...keep])));
+    } catch (e) { try { localStorage.removeItem(CACHEKEY); } catch (e2) {} }
+  }
+  /* 角色累積在這台裝置：每次查詢把展示櫃的角色存進 localStorage artcalc-roster ({ UID: { t, chars: { avatarId-skillDepotId: { av, t } } } })，
+   * 展示櫃換掉的角色之後還看得到 (排在目前展示櫃後面，標示資料日期，可以移除)。
+   * 跟 artcalc-uidcache (照 Enka 的 ttl 快取，只留 3 個 UID) 分開存。只留畫面用到的欄位，一個角色約 3 KB。
+   * localStorage 跟同網域 (twl-benchen.github.io) 的其他網站共用約 5 MB，存不下時先刪最久沒查的 UID 再試 */
+  const ROSTERKEY = 'artcalc-roster';
+  const FP_KEEP = [1, 4, 7, 20, 22, 23, 26, 28, 30, 40, 41, 42, 43, 44, 45, 46, 2000, 2001, 2002];
+  const slimAv = av => ({
+    avatarId: av.avatarId, skillDepotId: av.skillDepotId, costumeId: av.costumeId, talentIdList: av.talentIdList,
+    propMap: av.propMap && av.propMap['4001'] ? { 4001: av.propMap['4001'] } : undefined,
+    fightPropMap: Object.fromEntries(FP_KEEP.filter(k => (av.fightPropMap || {})[k] != null).map(k => [k, av.fightPropMap[k]])),
+    equipList: av.equipList,
+  });
+  function rosterRead() { try { const v = JSON.parse(localStorage.getItem(ROSTERKEY)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function rosterWrite(all, uid) {
+    for (;;) {
+      try { localStorage.setItem(ROSTERKEY, JSON.stringify(all)); return; } catch (e) {
+        const old = Object.keys(all).filter(k => k !== uid).sort((a, b) => (all[a].t || 0) - (all[b].t || 0))[0];
+        if (!old) return;
+        delete all[old];
+      }
+    }
+  }
+  // 合併後的角色列表：目前展示櫃照原本順序，後面接存在這台裝置的其他角色 (資料新的在前，帶 _old 日期)
+  function rosterMerge(uid, list, fresh) {
+    const all = rosterRead(), now = Date.now(), r = all[uid] || { chars: {} };
+    list.forEach(av => { const k = avKey(av); if (fresh || !r.chars[k]) r.chars[k] = { av: slimAv(av), t: now }; });
+    r.t = now; all[uid] = r;
+    rosterWrite(all, uid);
+    const cur = new Set(list.map(avKey));
+    return list.concat(Object.entries(r.chars).filter(([k]) => !cur.has(k)).sort((a, b) => b[1].t - a[1].t)
+      .map(([, v]) => Object.assign({}, v.av, { _old: v.t })));
+  }
+  function rosterRemove(uid, key) {
+    const all = rosterRead();
+    if (all[uid] && all[uid].chars) { delete all[uid].chars[key]; rosterWrite(all, uid); }
+  }
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const loc = h => (h == null ? '' : D.loc[String(h)] || '');
+  // 元素配色：深、中、亮
+  const EL = {
+    Wind: ['#0f3b38', '#1f6e66', '#86e6d2'], Fire: ['#4a1c13', '#983a23', '#ffb88f'], Water: ['#132a4f', '#2c5b9c', '#a2ccff'],
+    Electric: ['#2b1b4c', '#5d3b98', '#d8b8ff'], Grass: ['#1c3916', '#3e7a2b', '#c2e88d'], Ice: ['#163a4e', '#3a7e9e', '#c3ecff'],
+    Rock: ['#3c2b10', '#8a6425', '#ffd98c'], None: ['#2b3142', '#4a5366', '#d3bc8e'],
+  };
+  const EL_PROP = { Fire: 40, Electric: 41, Water: 42, Grass: 43, Wind: 44, Rock: 45, Ice: 46 };
+  const EL_KEY = { 30: 'PHYSICAL', 40: 'FIRE', 41: 'ELEC', 42: 'WATER', 43: 'GRASS', 44: 'WIND', 45: 'ROCK', 46: 'ICE' };
+  const SLOT = { EQUIP_BRACER: ['生之花', 0], EQUIP_NECKLACE: ['死之羽', 1], EQUIP_SHOES: ['時之沙', 2], EQUIP_RING: ['空之杯', 3], EQUIP_DRESS: ['理之冠', 4] };
+  const isPctProp = id => /PERCENT|CRITICAL|CHARGE|ADD_HURT|HEAL_ADD/.test(id);
+  const propName = id => (loc(id) || id) + (/_PERCENT$/.test(id) ? '%' : '');
+  // 聖遺物卡片空間小，用短名稱
+  const SHORT_SUB = { cr: '暴擊', cd: '暴傷', er: '充能', em: '精通', atkp: '攻擊%', hpp: '生命%', defp: '防禦%', atk: '攻擊', hp: '生命', def: '防禦' };
+  const SHORT_MAIN = { FIGHT_PROP_HP: '生命', FIGHT_PROP_ATTACK: '攻擊', FIGHT_PROP_HP_PERCENT: '生命%', FIGHT_PROP_ATTACK_PERCENT: '攻擊%', FIGHT_PROP_DEFENSE_PERCENT: '防禦%',
+    FIGHT_PROP_ELEMENT_MASTERY: '精通', FIGHT_PROP_CHARGE_EFFICIENCY: '充能', FIGHT_PROP_CRITICAL: '暴擊', FIGHT_PROP_CRITICAL_HURT: '暴傷', FIGHT_PROP_HEAL_ADD: '治療',
+    FIGHT_PROP_PHYSICAL_ADD_HURT: '物傷', FIGHT_PROP_FIRE_ADD_HURT: '火傷', FIGHT_PROP_ELEC_ADD_HURT: '雷傷', FIGHT_PROP_WATER_ADD_HURT: '水傷', FIGHT_PROP_GRASS_ADD_HURT: '草傷',
+    FIGHT_PROP_WIND_ADD_HURT: '風傷', FIGHT_PROP_ROCK_ADD_HURT: '岩傷', FIGHT_PROP_ICE_ADD_HURT: '冰傷' };
+  const fmtProp = (id, v) => (isPctProp(id) ? (+v).toFixed(1) + '%' : Math.round(+v).toLocaleString('en-US'));
+
+  function charInfo(av) {
+    const c = D.chars[`${av.avatarId}-${av.skillDepotId}`] || D.chars[String(av.avatarId)];
+    return c || { n: '未知角色', e: 'None', q: 4, i: '', s: [], k: [], p: [], c: {} };
+  }
+  const iconOf = (c, av) => { const cos = av && av.costumeId && c.c[av.costumeId]; return cos || c.i; };
+
+  function setUid(v) { $('uidInput').value = v; $('uidInput2').value = v; }
+  async function loadUid(raw) {
+    const uid = String(raw || '').trim();
+    setUid(uid);
+    showTab('show');
+    if (!/^\d{9,10}$/.test(uid)) { scMsg('UID 是 9 或 10 位數字，請再確認一次。', true); return; }
+    if (SC.busy) return;
+    SC.autoTried = true;
+    SC.uid = uid; SC.sel = 0; SC.relic = 0; SC.pickBest = true;
+    try { localStorage.setItem(UIDKEY, uid); sessionStorage.setItem('artcalc-showuid', uid); } catch (e) {}
+    try { history.replaceState(null, '', '#uid-' + uid); } catch (e) {}
+    const hit = cacheGet(uid);
+    if (hit) { SC.data = hit; SC.list = rosterMerge(uid, hit.avatarInfoList || [], false); renderShow(); return; }
+    SC.busy = true; SC.data = null; SC.list = []; renderShow(); scMsg(''); renderSkeleton();
+    try {
+      const res = await fetch(`${PROXY}/uid/${uid}`);
+      if (!res.ok) {
+        const why = { 400: 'UID 格式不對。', 404: '找不到這個 UID 的玩家。', 424: '遊戲正在維護或剛改版，Enka 暫時讀不到資料，晚點再試。', 429: '查詢太頻繁了，等一分鐘再試。' }[res.status];
+        throw new Error(why || `讀取失敗 (錯誤碼 ${res.status})，晚點再試一次。`);
+      }
+      const data = await res.json();
+      SC.data = data;
+      SC.list = rosterMerge(uid, data.avatarInfoList || [], true);
+      cachePut(uid, data);
+    } catch (e) {
+      SC.data = null; SC.list = [];
+      scMsg(e && e.message && !/fetch/i.test(e.message) ? e.message : '連不上資料來源，請檢查網路後再試一次。', true);
+    } finally { SC.busy = false; }
+    renderShow();
+  }
+  // 讀取中：先畫出頭像列和角色卡的底色區塊，帶有深淺變化的動畫
+  function renderSkeleton() {
+    $('scPlayer').innerHTML = '<span class="sk sk-line" style="width:120px"></span><span class="sk sk-line" style="width:200px"></span>';
+    $('scAvatars').innerHTML = Array.from({ length: 8 }, () => '<span class="sk sk-av"></span>').join('');
+    $('scOld').hidden = true;
+    $('scCard').innerHTML = `<div class="sk sk-card" aria-label="讀取中"><div class="sk-col"></div><div class="sk-col">${'<span class="sk-bar"></span>'.repeat(8)}</div><div class="sk-col">${'<span class="sk-box"></span>'.repeat(5)}</div></div>`;
+    $('scBottom').hidden = true;
+  }
+  function scMsg(t, bad) { const m = $('scMsg'); m.hidden = !t; m.textContent = t || ''; m.classList.toggle('bad', !!bad); }
+
+  function renderShow() {
+    const d = SC.data;
+    if (!d) { $('scPlayer').innerHTML = ''; $('scAvatars').innerHTML = ''; $('scOld').hidden = true; $('scCard').innerHTML = ''; $('scBottom').hidden = true; return; }
+    const p = d.playerInfo || {};
+    $('scPlayer').innerHTML = `<b>${esc(p.nickname || '旅行者')}</b>
+      <span>冒險等級 ${p.level || '-'}</span><span>世界等級 ${p.worldLevel != null ? p.worldLevel : '-'}</span>
+      ${p.signature ? `<span class="sig">${esc(p.signature)}</span>` : ''}
+      <a class="enka-link" href="https://enka.network/u/${SC.uid}/" target="_blank" rel="noopener">在 Enka 開啟 ↗</a>`;
+    const list = SC.list;
+    const closed = '這個帳號的角色展示沒有公開角色詳情。遊戲裡打開「角色展示」並開啟「顯示角色詳情」，大約幾分鐘後再查一次。';
+    if (!list.length) {
+      scMsg(closed, true);
+      $('scAvatars').innerHTML = ''; $('scOld').hidden = true; $('scCard').innerHTML = ''; $('scBottom').hidden = true; return;
+    }
+    // 展示櫃沒公開但這台裝置存過角色：照樣顯示存過的
+    if (!(d.avatarInfoList || []).length) scMsg(closed + '下面是之前存在這台裝置的資料。', true); else scMsg('');
+    SC.sel = Math.min(SC.sel, list.length - 1);
+    $('scAvatars').innerHTML = list.map((av, i) => {
+      const c = charInfo(av), lv = av.propMap && av.propMap['4001'] ? av.propMap['4001'].val : '';
+      return `<button type="button" role="tab" class="sc-av q${c.q}${av._old ? ' old' : ''}" data-i="${i}" aria-selected="${i === SC.sel}" title="${esc(c.n)}${av._old ? ' (不在目前展示櫃)' : ''}">
+        <img src="${UI('UI_AvatarIcon_' + iconOf(c, av))}" alt="${esc(c.n)}" loading="lazy" onerror="this.style.visibility='hidden'"><span class="lv">${lv}</span></button>`;
+    }).join('');
+    renderCard();
+  }
+
+  function relicsOf(av) {
+    return (av.equipList || []).filter(e => e.reliquary).map(e => {
+      const f = e.flat || {}, slot = SLOT[f.equipType] || ['聖遺物', 9];
+      return { e, f, slot: slot[0], order: slot[1], parsed: f.rankLevel === 5 ? E.parseRelic(e.reliquary.appendPropIdList, e.reliquary.level) : { ok: false } };
+    }).sort((a, b) => a.order - b.order);
+  }
+
+  function renderCard() {
+    const av = SC.list[SC.sel];
+    if (!av) return;
+    // 換角色或剛查詢時：載入重塑方案，詞條明細預設選重塑方案裡最划算的那件 (沒有就選生之花)
+    if (SC.pickBest) {
+      loadPlan(av);
+      SC.userPicked = false;
+      SC.relic = bestRelic(av);
+      SC.pickBest = false;
+    }
+    const c = charInfo(av), pal = EL[c.e] || EL.None, fp = av.fightPropMap || {};
+    const lv = av.propMap && av.propMap['4001'] ? av.propMap['4001'].val : '-';
+    const cons = (av.talentIdList || []).length;
+    const cos = av.costumeId && c.c[av.costumeId];
+    const art = cos ? UI('UI_Costume_' + cos) : UI('UI_Gacha_AvatarImg_' + c.i);
+
+    const w = (av.equipList || []).find(e => e.weapon);
+    let weaponHtml = '';
+    if (w) {
+      const f = w.flat || {}, st = f.weaponStats || [];
+      const ref = w.weapon.affixMap ? Object.values(w.weapon.affixMap)[0] + 1 : 1;
+      const val = s => fmtProp(s.appendPropId, s.statValue != null ? s.statValue : s.propValue);
+      weaponHtml = `<div class="sc-weapon __W__">
+        <div class="wimg"><img src="${UI(f.icon || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="wstars">${'★'.repeat(f.rankLevel || 0)}</span></div>
+        <div><div class="wn">${esc(loc(f.nameTextMapHash) || loc(f.nameTextHashMap) || '武器')}</div>
+          <div class="wst">${st.map(s => `<span title="${esc(propName(s.appendPropId))}">${esc(s.appendPropId === 'FIGHT_PROP_BASE_ATTACK' ? '攻擊' : propName(s.appendPropId))} ${val(s)}</span>`).join('')}</div>
+          <div class="wst"><span class="r">R${ref}</span><span>Lv. ${w.weapon.level || '-'}</span><span class="stars">${'★'.repeat(f.rankLevel || 0)}</span></div></div>
+      </div>`;
+    }
+
+    const num = k => +(fp[k] || 0);
+    const pct = k => (num(k) * 100).toFixed(1) + '%';
+    const int = k => Math.round(num(k)).toLocaleString('en-US');
+    const rows = [
+      ['生命值上限', int(2000), `${int(1)} <em>+${Math.round(num(2000) - num(1)).toLocaleString('en-US')}</em>`],
+      ['攻擊力', int(2001), `${int(4)} <em>+${Math.round(num(2001) - num(4)).toLocaleString('en-US')}</em>`],
+      ['防禦力', int(2002), `${int(7)} <em>+${Math.round(num(2002) - num(7)).toLocaleString('en-US')}</em>`],
+      ['元素精通', int(28)], ['暴擊率', pct(20)], ['暴擊傷害', pct(22)], ['元素充能效率', pct(23)],
+    ];
+    if (num(26) > 0) rows.push(['治療加成', pct(26)]);
+    // 元素傷害加成：角色本身的元素，加上其他比它高的
+    const own = EL_PROP[c.e];
+    const dmg = Object.keys(EL_KEY).map(Number).filter(k => num(k) > 0 && (k === own || num(k) > num(own || 0)));
+    dmg.sort((a, b) => (b === own) - (a === own) || num(b) - num(a)).forEach(k => rows.push([loc(`FIGHT_PROP_${EL_KEY[k]}_ADD_HURT`) || '傷害加成', pct(k)]));
+
+    const relics = relicsOf(av);
+    const sets = {};
+    // 套裝名稱：圖示名 UI_RelicIcon_{套裝ID}_{部位} 裡的套裝 ID 查 enka-data.js，查不到再用名稱 hash
+    relics.forEach(r => {
+      const id = ((r.f.icon || '').match(/UI_RelicIcon_(\d+)_/) || [])[1];
+      const n = (id && D.sets[id]) || loc(r.f.setNameTextMapHash) || loc(r.f.setNameTextHashMap);
+      if (n) sets[n] = (sets[n] || 0) + 1;
+    });
+    const setHtml = Object.entries(sets).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<div class="sc-set"><span>${esc(n)}</span><b>${k}</b></div>`).join('');
+
+    $('scCard').innerHTML = `<div class="sc-card" style="--el1:${pal[0]};--el2:${pal[1]};--el3:${pal[2]}">
+      <div class="sc-art">
+        <div class="splash-box"><img class="splash" src="${art}" alt="" onerror="this.style.display='none'"></div>
+        <div class="sc-name"><b>${esc(c.n)}</b></div>
+        <div class="sc-lv">Lv. ${lv}<span class="cons" title="命之座">命座 ${cons}</span></div>
+        ${weaponHtml.replace('__W__', 'w-art')}
+      </div>
+      <div class="sc-mid">
+        <div class="sc-head">${weaponHtml.replace('__W__', 'w-mid')}<div class="sc-rolls" id="scRolls">${rollsHtml(av)}</div></div>
+        <div class="sc-stats">${rows.map(r => `<div class="st"><span>${r[0]}</span><b>${r[1]}</b>${r[2] ? `<small>${r[2]}</small>` : ''}</div>`).join('')}</div>
+        ${setHtml}
+      </div>
+      <div class="sc-relics">${relics.map((r, i) => relicHtml(r, i)).join('') || '<p class="muted">沒有裝備聖遺物</p>'}</div>
+    </div>`;
+    const ob = $('scOld');
+    ob.hidden = !av._old;
+    if (av._old) {
+      const t = new Date(av._old);
+      ob.innerHTML = `<span>${esc(c.n)}目前不在展示櫃，下面是 ${t.getFullYear()}/${t.getMonth() + 1}/${t.getDate()} 存在這台裝置的資料。</span><button type="button" class="linkbtn" id="scOldDel">從這台裝置移除</button>`;
+    }
+    renderDetail(relics);
+    if (!$('scBottom').hidden) renderPlan();
+  }
+
+  /* 有效詞條數：重塑方案選的主要、次要詞條都算，只算副詞條。固定值用白字換成等效百分比，併進攻擊、生命、防禦 (E.rollCount)。
+   * 暴擊和暴傷都選時合併成雙暴。四捨五入到小數點後一位 */
+  const SUB_PROP = { FIGHT_PROP_HP: 'hp', FIGHT_PROP_ATTACK: 'atk', FIGHT_PROP_DEFENSE: 'def', FIGHT_PROP_HP_PERCENT: 'hpp', FIGHT_PROP_ATTACK_PERCENT: 'atkp',
+    FIGHT_PROP_DEFENSE_PERCENT: 'defp', FIGHT_PROP_ELEMENT_MASTERY: 'em', FIGHT_PROP_CHARGE_EFFICIENCY: 'er', FIGHT_PROP_CRITICAL: 'cr', FIGHT_PROP_CRITICAL_HURT: 'cd' };
+  const ROLL_NAME = { cr: '暴擊', cd: '暴傷', em: '精通', er: '充能', atkp: '攻擊', hpp: '生命', defp: '防禦' };
+  function rollsHtml(av) {
+    const fp = av.fightPropMap || {}, subs = [];
+    relicsOf(av).forEach(r => {
+      if (r.parsed.ok) r.parsed.subs.forEach(x => subs.push({ stat: x.stat, h: x.total }));
+      else (r.f.reliquarySubstats || []).forEach(st => { const id = SUB_PROP[st.appendPropId]; if (id) subs.push({ stat: id, h: +(st.statValue != null ? st.statValue : st.propValue) * 100 }); });
+    });
+    const n = E.rollCount(subs, { hp: +fp[1] || 0, atk: +fp[4] || 0, def: +fp[7] || 0 });
+    const sel = PLAN_STATS.filter(id => SC.plan.main.includes(id) || SC.plan.sec.includes(id));
+    if (!sel.length) return '<p class="rc-none">在下方重塑方案選主要詞條，這裡會算出有效詞條數。</p>';
+    // 個位數前面補一個空格 (數字字型等寬，空格跟數字一樣寬)，標籤寬度才會一致
+    const f = x => { const t = (Math.round((x || 0) * 10) / 10).toFixed(1); return t.length < 4 ? '&nbsp;' + t : t; };
+    const chip = (name, x) => `<span>${name}：<b>${f(x)}</b>詞條</span>`;
+    const items = [];
+    const crit = sel.includes('cr') && sel.includes('cd');
+    if (crit) items.push(chip('雙暴', (n.cr || 0) + (n.cd || 0)));
+    sel.filter(id => !(crit && (id === 'cr' || id === 'cd'))).forEach(id => items.push(chip(ROLL_NAME[id], n[id])));
+    const total = sel.reduce((a, id) => a + (n[id] || 0), 0);
+    return `<div class="rc-chips"><div class="rc-total"><span><span class="rc-long">聖遺物</span>總共：<b>${f(total)}</b>詞條</span></div>${items.join('')}</div>`;
+  }
+  function updateRolls() {
+    const el = $('scRolls'), av = SC.list[SC.sel];
+    if (el && av) el.innerHTML = rollsHtml(av);
+  }
+
+  function relicHtml(r, i) {
+    const f = r.f, m = f.reliquaryMainstat || {};
+    const mv = m.statValue != null ? m.statValue : m.propValue;
+    const subs = r.parsed.ok ? r.parsed.subs.map(s => ({ name: SHORT_SUB[s.stat], full: byId[s.stat].name, val: E.fmtValue(s.stat, s.total), dots: [s.initTier].concat(s.rolls), init: true }))
+      : (f.reliquarySubstats || []).map(s => ({ name: propName(s.appendPropId), val: fmtProp(s.appendPropId, s.statValue != null ? s.statValue : s.propValue), dots: [] }));
+    return `<button type="button" class="sc-relic${SC.relic === i ? ' on' : ''}" data-r="${i}" aria-pressed="${SC.relic === i}" >
+      <div class="rl-main">
+        <img src="${UI(f.icon || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <span class="mn" title="${esc(propName(m.mainPropId || ''))}">${esc(SHORT_MAIN[m.mainPropId] || propName(m.mainPropId || ''))}</span>
+        <b>${mv != null ? fmtProp(m.mainPropId || '', mv) : ''}</b>
+        <span class="rl-foot"><span class="stars">${'★'.repeat(f.rankLevel || 0)}</span><span class="plus">+${Math.max(0, (r.e.reliquary.level || 1) - 1)}</span></span>
+      </div>
+      <div class="rl-subs">${subs.map(s => `<div class="rs"><span class="nm" title="${esc(s.full || s.name)}">${esc(s.name)}</span><b>+${esc(s.val)}</b>
+        <span class="dots">${s.dots.map((t, k) => `<i class="t${t}${k === 0 ? ' first' : ''}"></i>`).join('')}</span></div>`).join('')}</div>
+    </button>`;
+  }
+
+  // 重塑方案裡最划算的那件 (沒有就是生之花)
+  function bestRelic(av) {
+    const best = planRows(relicsOf(av))[0];
+    return best && best.score > 0 ? best.i : 0;
+  }
+  // 使用者沒有自己點聖遺物時，詞條明細一直跟著重塑方案裡最划算的那件 (改主要詞條、模式時也跟著變)
+  function followBest() {
+    const av = SC.list[SC.sel];
+    if (!av || SC.userPicked) return;
+    const i = bestRelic(av);
+    if (i !== SC.relic) selectRelic(i);
+  }
+
+  // 點聖遺物：下方顯示每個詞條的初始數值與每次升級跳的數值，可以帶入計算
+  function selectRelic(i) {
+    SC.relic = i;
+    document.querySelectorAll('.sc-relic').forEach(b => { const on = +b.dataset.r === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const av = SC.list[SC.sel];
+    if (av) renderDetail(relicsOf(av));
+    renderPlanResult();
+  }
+
+  function renderDetail(relics) {
+    const box = $('scDetail');
+    if (!relics.length) { $('scBottom').hidden = true; return; }
+    $('scBottom').hidden = false;
+    if (!relics[SC.relic]) SC.relic = 0;
+    const r = relics[SC.relic];
+    const c = charInfo(SC.list[SC.sel]), p = r.parsed;
+    const title = `<h2>${r.slot}的詞條明細</h2>`;
+    if (!p.ok) { box.innerHTML = title + '<p class="hint">只有五星聖遺物可以拆出初始數值和每次升級跳的數值。</p>'; return; }
+    const pctRank = ['七', '八', '九', '十'];
+    const can = p.subs.length === 4 && p.level >= 20;
+    box.innerHTML = `${title}
+      <p class="hint">數值是遊戲內部的實際值。</p>
+      <div class="tbl-wrap"><table class="gtable sc-tbl">
+        <tr><th>詞條</th><th>升級過程</th><th>次數</th><th>數值</th></tr>
+        ${p.subs.map((s, k) => {
+          const t = byId[s.stat].tiers;
+          const added = p.init === 3 && k === 3;
+          return `<tr><td class="name">${byId[s.stat].name}${added ? ' <span class="tag">+4 出現</span>' : ''}</td>
+            <td class="num proc">${added ? `<span class="add" title="+4 新增，第${pctRank[s.initTier]}檔">${E.fmtValue(s.stat, t[s.initTier])}</span>` : `<b title="初始，第${pctRank[s.initTier]}檔">${E.fmtValue(s.stat, t[s.initTier])}</b>`}${s.rolls.map(x => ` <span title="第${pctRank[x]}檔">+${E.fmtValue(s.stat, t[x])}</span>`).join('')}</td>
+            <td class="num">${s.rolls.length}</td>
+            <td class="num"><b>${(s.total / 100).toFixed(2)}${byId[s.stat].pct ? '%' : ''}</b></td></tr>`;
+        }).join('')}
+      </table></div>
+      <div class="apply-box"><button type="button" class="gbtn apply-btn" id="scApply"${can ? '' : ' disabled'}><span class="ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5 3 8.2h3.2V2.5h3.6v5.7H13Z" fill="currentColor"/></svg></span>帶入重塑計算</button>
+      <span class="hint">${can ? '計算詳細機率：把這件的四個詞條和初始數值帶到計算頁，算出重塑的精確成功機率，以及大約要幾個版本的羽毛。' : '要升到 +20 才能重塑。'}</span></div>`;
+    if (can) $('scApply').onclick = () => applyRelic(p, `${c.n}・${r.slot}`, DUST[r.slot] || 2, r.f.icon);
+  }
+
+
+  /* ---------- 重塑方案：選主要、次要詞條，比較這個角色的聖遺物哪件重塑最划算 ----------
+   * 用「有效詞條」衡量 (E.reshapeValue)：主要詞條每次最高檔算 1，次要算 0.5，其他不算。
+   * 重塑只重新分配升級跳，結果比原本差可以不換，所以只算變好的部分。保底照一般重塑 (2 次)。
+   * 最划算 = 每個啟聖之塵平均能多幾個有效詞條最多的那件 (變好機率 × 變好時平均多幾個 ÷ 每次用幾個)
+   * 啟聖之塵：花、羽每次 1 個，沙、杯、冠每次 2 個 */
+  const DUST = { '生之花': 1, '死之羽': 1, '時之沙': 2, '空之杯': 2, '理之冠': 2 };
+  const PLAN_STATS = ['cr', 'cd', 'em', 'er', 'atkp', 'hpp', 'defp'];
+  /* 主要詞條預設自動選：武器副詞條、沙杯冠的主詞條、五件聖遺物的副詞條加總，
+   * 每個詞條除以平均一跳 (四個檔位的平均，例如暴擊約 3.31%、精通約 19.82) 換成詞條數才能互相比較，取前三高；
+   * 前兩高沒有暴擊率也沒有暴擊傷害 (多半是輔助) 就只取前兩高。次要詞條預設不選。
+   * 使用者改過的照角色記在 localStorage artcalc-plan3 ({ 角色: { main, sec } })，按「恢復自動」清掉 */
+  const PKEY = 'artcalc-plan3';
+  const PROP_STAT = { FIGHT_PROP_CRITICAL: 'cr', FIGHT_PROP_CRITICAL_HURT: 'cd', FIGHT_PROP_ELEMENT_MASTERY: 'em', FIGHT_PROP_CHARGE_EFFICIENCY: 'er',
+    FIGHT_PROP_ATTACK_PERCENT: 'atkp', FIGHT_PROP_HP_PERCENT: 'hpp', FIGHT_PROP_DEFENSE_PERCENT: 'defp' };
+  let planBy = {};
+  try { const v = JSON.parse(localStorage.getItem(PKEY)); if (v && typeof v === 'object') planBy = v; } catch (e) {}
+  const avKey = av => `${av.avatarId}-${av.skillDepotId || 0}`;
+  // 怎樣算變好：count 減少歪 (有用詞條的升級跳變多，而且數值比現在高，預設)、tier 追提升 (數值比現在高就算，純檔位運氣也算)
+  SC.planMode = 'count';
+  try { if (localStorage.getItem('artcalc-planmode') === 'tier') SC.planMode = 'tier'; } catch (e) {}
+  SC.plan = { main: ['cr', 'cd'], sec: [], auto: true };
+  function autoMain(av) {
+    const sum = Object.fromEntries(PLAN_STATS.map(id => [id, 0]));
+    const add = (prop, v) => { const id = PROP_STAT[prop]; if (id && isFinite(v)) sum[id] += v / (E.avgRoll(id) / 100); };
+    const w = (av.equipList || []).find(e => e.weapon);
+    if (w) ((w.flat || {}).weaponStats || []).forEach(st => add(st.appendPropId, +(st.statValue != null ? st.statValue : st.propValue)));
+    relicsOf(av).forEach(r => {
+      const m = r.f.reliquaryMainstat || {};
+      if (r.order >= 2) add(m.mainPropId, +(m.statValue != null ? m.statValue : m.propValue));
+      if (r.parsed.ok) r.parsed.subs.forEach(x => { if (PLAN_STATS.includes(x.stat)) sum[x.stat] += x.total / E.avgRoll(x.stat); });
+      else (r.f.reliquarySubstats || []).forEach(st => add(st.appendPropId, +(st.statValue != null ? st.statValue : st.propValue)));
+    });
+    const rank = PLAN_STATS.filter(id => sum[id] > 0).sort((a, b) => sum[b] - sum[a]);
+    const top2 = rank.slice(0, 2);
+    return top2.includes('cr') || top2.includes('cd') ? rank.slice(0, 3) : top2;
+  }
+  function loadPlan(av) {
+    const saved = planBy[avKey(av)];
+    SC.plan = saved && Array.isArray(saved.main) ? { main: saved.main.filter(x => PLAN_STATS.includes(x)), sec: (saved.sec || []).filter(x => PLAN_STATS.includes(x) && !saved.main.includes(x)), auto: false }
+      : { main: autoMain(av), sec: [], auto: true };
+  }
+  const savePlan = () => {
+    const av = SC.list[SC.sel]; if (!av) return;
+    if (SC.plan.auto) delete planBy[avKey(av)]; else planBy[avKey(av)] = { main: SC.plan.main, sec: SC.plan.sec };
+    try { localStorage.setItem(PKEY, JSON.stringify(planBy)); } catch (e) {}
+  };
+
+  function renderPlan() {
+    const P = SC.plan;
+    const pills = (kind, list) => list.map(id => `<button type="button" class="pill${P[kind].includes(id) ? ' on' : ''}" data-kind="${kind}" data-v="${id}" aria-pressed="${P[kind].includes(id)}" title="${byId[id].name}">${SHORT_SUB[id]}</button>`).join('');
+    const mode = SC.planMode;
+    $('scPlan').innerHTML = `<div class="plan-head"><h2>重塑方案</h2>
+        <div class="seg" id="planMode" role="group" aria-label="怎樣算變好">${[['count', '減少歪'], ['tier', '追提升']].map(([v, t]) => `<button type="button" data-mode="${v}" aria-pressed="${mode === v}">${t}</button>`).join('')}</div></div>
+      <p class="hint plan-auto">${P.auto ? '主要詞條已依這個角色的武器、沙杯冠主詞條和所有副詞條自動選好，可以再改。' : '主要詞條是你改過的設定。'}${P.auto ? '' : ' <button type="button" class="linkbtn" id="planReset">恢復自動</button>'}</p>
+      <div class="pill-row"><span class="pill-lab">主要詞條</span><div class="pills">${pills('main', PLAN_STATS)}</div></div>
+      <div class="pill-row"><span class="pill-lab">次要詞條</span><div class="pills">${pills('sec', PLAN_STATS.filter(id => !P.main.includes(id)))}</div></div>
+      <div id="planOut"></div>`;
+    renderPlanResult();
+    updateRolls();
+  }
+
+  // 重塑方案每一列 (依「每個啟聖之塵平均能多幾個有效詞條」由多到少排序，不可能變好的排最後)
+  function planRows(relics) {
+    const W = {};
+    SC.plan.sec.forEach(id => { W[id] = 1; });
+    SC.plan.main.forEach(id => { W[id] = 2; });
+    if (!SC.plan.main.length) return [];
+    return relics.map((r, i) => {
+      if (!r.parsed.ok || r.parsed.level < 20) return null;
+      const v = E.reshapeValue(r.parsed, W, 2, SC.planMode);
+      if (!v.ok) return null;
+      const cost = DUST[r.slot] || 2;
+      return { i, r, v, score: v.exp / cost };
+    }).filter(Boolean).sort((a, b) => b.score - a.score || b.v.pUp - a.v.pUp);
+  }
+
+  function renderPlanResult() {
+    const out = $('planOut'); if (!out) return;
+    const av = SC.list[SC.sel];
+    if (!SC.plan.main.length) { out.innerHTML = '<p class="hint">先選至少一個主要詞條。</p>'; return; }
+    const rows = planRows(av ? relicsOf(av) : []);
+    if (!rows.length) { out.innerHTML = '<p class="hint">這個角色的 +20 五星聖遺物都沒有選的詞條。</p>'; return; }
+    const best = rows[0].score > 0 ? rows[0] : null;
+    const num = x => (x.toFixed(1).endsWith('.0') ? x.toFixed(0) : x.toFixed(1));
+    const none = `<span class="muted">${SC.planMode === 'count' ? '沒有歪' : '已經最好'}</span>`;
+    const tries = t => (!isFinite(t) ? none : t < 1.05 ? '1 次' : `約 ${t < 10 ? num(t) : Math.round(t).toLocaleString('en-US')} 次`);
+    // 變好時平均多幾個有效詞條 (提升空間)，不到 0.05 個的寫「不到 0.1」
+    const gain = v => (!(v.pUp > 0) ? '<span class="muted">-</span>' : v.gain < 0.05 ? '不到 0.1 詞' : `${v.gain.toFixed(1)} 詞`);
+    out.innerHTML = `<div class="tbl-wrap"><table class="gtable plan-tbl">
+      <tr><th>部位</th><th>有效<wbr>詞條數</th><th>重塑變好<wbr>機率</th><th>變好時<wbr>平均多</th><th class="pt-wide">大約需要幾次</th></tr>
+      ${rows.map(x => `<tr data-r="${x.i}" class="${x === best ? 'best' : ''}${SC.relic === x.i ? ' sel' : ''}" title="點一下看這件的詞條明細">
+        <td class="name">${x.r.slot}${x === best ? ' <span class="tag best-tag">最划算</span>' : ''}</td>
+        <td class="num">${num(x.v.total)}</td>
+        <td class="num">${x.v.pUp > 0 ? fmtP(x.v.pUp) : '<span class="muted">0%</span>'}<small class="pt-narrow">${tries(x.v.tries)}</small></td>
+        <td class="num"><b>${gain(x.v)}</b></td>
+        <td class="num pt-wide">${tries(x.v.tries)}</td></tr>`).join('')}
+    </table></div>
+    <p class="hint">${SC.planMode === 'count'
+      ? '減少歪：升級跳落在主要、次要詞條的次數變多，數值也比現在高才算變好，沒歪過的就是「沒有歪」。'
+      : '追提升：數值比現在高就算變好，沒歪但檔位偏低的也算。'}最划算是每個啟聖之塵平均能多最多詞條的那件。</p>`;
+  }
+
+  $('scPlan').addEventListener('click', e => {
+    const P = SC.plan, b = e.target.closest('.pill');
+    const mb = e.target.closest('#planMode button');
+    if (mb) { SC.planMode = mb.dataset.mode; try { localStorage.setItem('artcalc-planmode', SC.planMode); } catch (err) {} renderPlan(); followBest(); return; }
+    if (e.target.id === 'planReset') { SC.plan.auto = true; savePlan(); loadPlan(SC.list[SC.sel]); renderPlan(); followBest(); return; }
+    if (!b) { const tr = e.target.closest('tr[data-r]'); if (tr) { SC.userPicked = true; selectRelic(+tr.dataset.r); } return; }
+    P.auto = false;
+    const kind = b.dataset.kind, id = b.dataset.v, list = P[kind];
+    if (list.includes(id)) list.splice(list.indexOf(id), 1);
+    else { list.push(id); if (kind === 'main') P.sec = P.sec.filter(x => x !== id); }
+    savePlan(); renderPlan(); followBest();
+  });
+
+  function applyRelic(p, label, cost, icon) {
+    const old = S.rows;
+    if (S.cond === 'val') S.cond = 'cnt'; // 帶入時目標一律是次數
+    S.init = p.init;
+    S.cost = cost === 1 ? 1 : 2;
+    S.rows = p.subs.map(s => {
+      const prev = old.find(r => r.stat === s.stat);
+      const r = prev ? Object.assign({}, prev) : row(s.stat, false);
+      r.init = s.initTier;
+      // 最多跳幾次：重塑方案的主要詞條 5 次 (不限制)、次要詞條 2 次、其他 0 次
+      r.mode = 'cnt';
+      r.max = SC.plan.main.includes(s.stat) ? 5 : SC.plan.sec.includes(s.stat) ? 2 : 0;
+      return r;
+    });
+    // 選定詞條跟重塑方案一樣：權重最高的兩個 (主要 2、次要 1，同權重照順序)，保底預設一般重塑
+    const wt = id => (SC.plan.main.includes(id) ? 2 : SC.plan.sec.includes(id) ? 1 : 0);
+    const pick = [0, 1, 2, 3].sort((a, b) => wt(S.rows[b].stat) - wt(S.rows[a].stat) || a - b).slice(0, 2);
+    S.rows.forEach((r, i) => { r.lock = pick.includes(i); });
+    S.g = 2;
+    S.src = { label, icon: icon || '', key: S.init + ':' + S.rows.map(r => r.stat).join(',') };
+    refresh(true);
+    showTab('calc');
+    const msg = $('applyMsg');
+    msg.textContent = `已帶入 ${label}`; msg.hidden = false;
+    clearTimeout(applyRelic.t); applyRelic.t = setTimeout(() => { msg.hidden = true; }, 4000);
+    $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('uidGo').addEventListener('click', () => loadUid($('uidInput').value));
+  $('uidGo2').addEventListener('click', () => loadUid($('uidInput2').value));
+  ['uidInput', 'uidInput2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadUid(e.target.value); } }));
+  $('scOld').addEventListener('click', e => {
+    if (e.target.id !== 'scOldDel') return;
+    const av = SC.list[SC.sel]; if (!av || !av._old) return;
+    rosterRemove(SC.uid, avKey(av));
+    SC.list = SC.list.filter(x => x !== av);
+    SC.sel = 0; SC.relic = 0; SC.pickBest = true;
+    renderShow();
+  });
+  $('scAvatars').addEventListener('click', e => {
+    const b = e.target.closest('.sc-av'); if (!b) return;
+    SC.sel = +b.dataset.i; SC.relic = 0; SC.pickBest = true;
+    document.querySelectorAll('.sc-av').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+    renderCard();
+  });
+  // 滑鼠停在聖遺物上：顯示每個詞條的升級過程 (初始 +每次升級跳)，只在有滑鼠的裝置
+  const tip = document.createElement('div');
+  tip.className = 'relic-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+  $('scCard').addEventListener('mouseover', e => {
+    if (!canHover) return;
+    const b = e.target.closest('.sc-relic'); if (!b || b === tip.owner) return;
+    const av = SC.list[SC.sel], r = av && relicsOf(av)[+b.dataset.r];
+    if (!r || !r.parsed.ok) { tip.hidden = true; tip.owner = null; return; }
+    const p = r.parsed;
+    tip.innerHTML = `<div class="tip-head"><b>${r.slot}的升級過程</b><span class="tip-pill">初始 ${p.init} 詞條</span></div>` + p.subs.map((x, k) => {
+      const t = byId[x.stat].tiers, added = p.init === 3 && k === 3;
+      return `<div><span class="nm">${byId[x.stat].name}</span><span class="pr">${E.fmtValue(x.stat, t[x.initTier])}${added ? ' (+4 出現)' : ''}${x.rolls.map(v => ` <em>+${E.fmtValue(x.stat, t[v])}</em>`).join('')}</span></div>`;
+    }).join('');
+    tip.owner = b; tip.hidden = false;
+    const rc = b.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight, vw = document.documentElement.clientWidth;
+    let left = rc.left - tw - 10, top = rc.top + rc.height / 2 - th / 2;
+    if (left < 8) { left = Math.min(vw - tw - 8, Math.max(8, rc.left)); top = rc.bottom + 8; }
+    tip.style.left = left + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  });
+  $('scCard').addEventListener('mouseout', e => {
+    const b = e.target.closest('.sc-relic');
+    if (b && !b.contains(e.relatedTarget)) { tip.hidden = true; tip.owner = null; }
+  });
+  window.addEventListener('scroll', () => { tip.hidden = true; tip.owner = null; }, { passive: true });
+  $('scCard').addEventListener('click', e => {
+    const b = e.target.closest('.sc-relic'); if (!b) return;
+    SC.userPicked = true;
+    selectRelic(+b.dataset.r);
+  });
+
+  try { const u = localStorage.getItem(UIDKEY); if (u) setUid(u); } catch (e) {}
+  const hm = location.hash.match(/^#uid-(\d{9,10})$/);
+  // 重新載入時網址的 #uid 可能不見 (例如手機瀏覽器切換成電腦版網站)：同一個分頁剛才在看角色聖遺物，就自動再查一次 (ttl 內直接用快取，不會再向 Enka 查)
+  let lastTab = null, lastUid = null;
+  try { lastTab = sessionStorage.getItem('artcalc-tab'); lastUid = sessionStorage.getItem('artcalc-showuid'); } catch (e) {}
+  if (hm) loadUid(hm[1]);
+  else if ((location.hash === '#showcase' || !location.hash) && lastTab === 'show' && lastUid) loadUid(lastUid);
+  else if (location.hash === '#showcase') showTab('show');
+  else if (location.hash === '#rules') showTab('rules');
+  else if (lastTab === 'show' || lastTab === 'rules') showTab(lastTab);
+})();
+</script>
+</body>
+</html>
