@@ -57,6 +57,34 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .valrow input { width: 100%; font: inherit; font-family: var(--f-num); font-size: .92rem; color: var(--ink); background: var(--sunken); border: 1px solid var(--frame-soft); border-radius: 6px; padding: 0 8px; min-width: 0; box-sizing: border-box; }
 .tag { font-size: .7rem; padding: 0 7px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); white-space: nowrap; }
 .combo { display: grid; gap: 6px; font-size: .85rem; color: var(--muted); }
+/* 重塑進度：仿遊戲的聖言解明進度，三個圓圈各 6 格，前兩圈滿了是高階重塑，第三圈是諭告重塑 */
+.prog { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .88rem; color: var(--muted); }
+.prog-num { font-family: var(--f-num); font-size: .95rem; color: var(--ink); font-weight: 600; white-space: nowrap; }
+.prog-num .up { color: var(--gold); }
+.rings { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: start; justify-items: center; }
+.rings .link { height: 2px; width: 100%; background: var(--frame); margin-top: 31px; }
+.rings .link.on { background: #d9b45f; }
+.ring { display: grid; justify-items: center; gap: 3px; font-size: .72rem; color: var(--muted); }
+.ring.trig { color: var(--gold); font-weight: 700; }
+.ring svg { width: 64px; height: 64px; display: block; overflow: visible; }
+.ring .disk { fill: #4a5366; }
+.ring .ico { fill: #ecd9a8; }
+.ring .ico-l { fill: none; stroke: #ecd9a8; stroke-width: 1.6; }
+.ring .track { fill: none; stroke: #4a5366; stroke-width: 8; }
+.ring .seg { fill: none; stroke-width: 4.5; stroke: #6f7890; transition: stroke .15s; pointer-events: none; }
+.ring .seg.old { stroke: #d39b2f; }
+.ring .seg.new { stroke: #f6e3ac; }
+.ring.full .seg.old, .ring.full .seg { stroke: #ead39b; }
+.ring .hit { fill: none; stroke: transparent; stroke-width: 15; cursor: pointer; pointer-events: stroke; }
+.ring .hit:hover + .seg:not(.old):not(.new) { stroke: #9aa2b6; }
+.ring .hit:focus { outline: none; }
+.ring .hit:focus-visible { stroke: rgba(58, 111, 176, .35); }
+.ring.full .disk, .ring.now .disk { fill: #ead39b; }
+.ring.full .ico, .ring.now .ico { fill: #4a5366; }
+.ring.full .ico-l, .ring.now .ico-l { stroke: #4a5366; }
+.ring.now .glow { fill: none; stroke: #e0a93a; stroke-width: 2; opacity: .9; }
+.prog-foot { display: flex; justify-content: center; }
 
 .results { display: grid; gap: 20px; min-width: 0; }
 .card { padding: 22px; display: grid; gap: 12px; min-width: 0; }
@@ -442,7 +470,19 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         <legend><span class="dot"></span>重塑保底</legend>
         <div class="segs" id="gSeg">
           <button type="button" data-v="0">不重塑</button>
-          <button type="button" data-v="2">重塑</button>
+          <button type="button" data-v="r">重塑</button>
+          <button type="button" data-v="p">指定重塑</button>
+        </div>
+        <div class="prog" id="progBox" hidden>
+          <div class="prog-head"><span>聖言解明進度</span><span class="prog-num" id="progNum"></span></div>
+          <div class="rings" id="rings" role="group" aria-label="重塑進度"></div>
+          <div class="prog-foot">
+            <span class="mini-segs" id="costSeg" role="group" aria-label="這件聖遺物每次用幾個啟聖之塵"><button type="button" data-v="1">花、羽 1 個</button><button type="button" data-v="2">沙、杯、冠 2 個</button></span>
+          </div>
+          <p class="hint">點圓圈外框選「這次重塑後」的進度：深金色是原本的進度，淡金色是這次重塑加上的，這次圈滿就是高階或諭告重塑。</p>
+        </div>
+        <div class="segs" id="pickSeg" hidden>
+          <button type="button" data-v="2">一般重塑</button>
           <button type="button" data-v="3">高階重塑</button>
           <button type="button" data-v="4">諭告重塑</button>
         </div>
@@ -520,7 +560,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         <ul class="rules">
           <li>機率是把所有升級跳的分配方式逐一列舉算出的精確值，不是隨機模擬。重塑後初始那一檔視為保留。</li>
           <li>「幾個詞條」都以平均一跳為單位：平均一跳是四個檔位的平均，大約是最高檔的 0.85 倍。例如暴擊傷害 7.8% 約 1.18 個詞條，最低檔約 0.82 個。</li>
-          <li>批量模擬十萬顆是照順序連續重塑，一般重塑時會套用進度保底：每用 6 個啟聖之塵觸發一次保底 3 次，第 18 個觸發保底 4 次。上面的精確值只算單次一般重塑，所以批量模擬的成功率會高一點。</li>
+          <li>重塑保底選「重塑」時，在聖言解明進度的三個圓圈點這次重塑後的進度 (花、羽每次 1 格，沙、杯、冠每次 2 格)，網頁依這次會不會圈滿，自動判斷是一般重塑、高階重塑或諭告重塑。不想輸入進度可以選「指定重塑」直接選種類。</li>
+          <li>批量模擬十萬顆是照順序連續重塑，會套用進度保底：每用 6 個啟聖之塵觸發一次保底 3 次，第 18 個觸發保底 4 次。選「重塑」時從輸入的進度開始，指定一般重塑時從 0 開始，指定高階或諭告時每次都照那個保底。上面的精確值只算單次重塑，所以批量模擬的成功率會高一點。</li>
           <li>角色聖遺物的主要詞條會自動選：武器副詞條、沙杯冠的主詞條、五件聖遺物的副詞條，各自換成詞條數加總，取前三高；前兩高沒有暴擊率也沒有暴擊傷害 (多半是輔助) 就只取前兩高。</li>
           <li>重塑方案的有效詞條數：主要詞條的詞條數加上次要詞條詞條數的一半，攻擊、生命、防禦固定值不算。都照一般重塑 (保底 2 次) 計算，選定詞條是最重要的兩個，結果比原本差可以不換。</li>
           <li>「減少歪」：升級跳落在主要、次要詞條的次數比現在多，而且數值也比現在高才算變好。次數沒變多、只是檔位運氣比較好的不算，升級跳都沒歪的就是「沒有歪」。</li>
@@ -579,7 +620,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   // 每列：stat 副詞條、lock 是否選定、mode 目標種類 (cnt 升級跳次數 / val 數值)、
   // max 最多升級跳幾次 (大於等於 N 代表沒有限制)、init 初始那一檔 (-1 隨機，0..3 第七到第十檔)、target 數值目標 (畫面單位，見 E.toDisp)
   const row = (stat, lock) => ({ stat, lock, mode: 'cnt', max: 5, init: -1, target: null });
-  let S = { init: 4, g: 2, rows: [row('cr', true), row('cd', true), row('atkp', false), row('er', false)], comboOn: false, cJumps: 3, cost: 2 };
+  // 重塑保底：gm 是模式 ('0' 不重塑、'r' 重塑 (照進度)、'p' 指定重塑)，pick 是指定重塑選的保底 (2/3/4)，
+  // pts 是這次重塑之前的進度 (0..17，每圈 6 點，共三圈)；g 是由這三個推出來的這次保底次數 (clamp 裡更新)
+  let S = { init: 4, g: 2, gm: 'r', pick: 2, pts: 0, rows: [row('cr', true), row('cd', true), row('atkp', false), row('er', false)], comboOn: false, cJumps: 3, cost: 2 };
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rows && s.rows.length === 4) S = Object.assign(S, s); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -605,7 +648,53 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (S.cond !== 'each') S.rows.forEach(r => { r.mode = S.cond; });
     S.cJumps = Math.max(0, Math.min(S.cJumps | 0, N()));
     S.cost = S.cost === 1 ? 1 : 2;
+    // 舊設定只有 g：0 不重塑、2 重塑、3/4 改成指定重塑
+    if (!['0', 'r', 'p'].includes(S.gm)) { S.gm = S.g === 0 ? '0' : S.g >= 3 ? 'p' : 'r'; S.pick = S.g >= 3 ? S.g : 2; }
+    if (![2, 3, 4].includes(S.pick)) S.pick = 2;
+    S.pts = Math.max(0, Math.min(S.pts | 0, 17));
+    S.g = S.gm === '0' ? 0 : S.gm === 'p' ? S.pick : progInfo().g;
     if (locked().length > 2) S.rows.forEach((r, i) => { if (i > 1) r.lock = false; });
+  }
+
+  /* 重塑進度 (跟 E.pityStep 同一套)：這次用 S.cost 個塵，從 before 走到 end。跨過 6、12 點是高階重塑 (3 次)，跨過 18 點是諭告重塑 (4 次) */
+  function progInfo() {
+    const before = S.pts, end = before + S.cost;
+    let g = 2;
+    for (const b of [6, 12, 18]) if (before < b && end >= b) g = b === 18 ? 4 : 3;
+    return { before, end, g };
+  }
+  const RING_ICON = [
+    '<path class="ico-l" d="M32 16.5L45 32L32 47.5L19 32Z"/><path class="ico" d="M32 23.2Q33.1 30.9 40.8 32Q33.1 33.1 32 40.8Q30.9 33.1 23.2 32Q30.9 30.9 32 23.2Z"/>',
+    '<path class="ico" d="M29.5 21Q31 31.5 41.5 33Q31 34.5 29.5 45Q28 34.5 17.5 33Q28 31.5 29.5 21Z"/><path class="ico" d="M41 17Q41.6 21.4 46 22Q41.6 22.6 41 27Q40.4 22.6 36 22Q40.4 21.4 41 17Z"/><path class="ico-l" d="M21 41.5Q30 49 41 42.5"/>'
+  ];
+  // 圓環上第 j 格 (0..5，從 12 點鐘順時針) 的弧線
+  function arc(j) {
+    const R = 26, gap = 7, a0 = (-90 + j * 60 + gap / 2) * Math.PI / 180, a1 = (-90 + (j + 1) * 60 - gap / 2) * Math.PI / 180;
+    const f = v => v.toFixed(2);
+    return `M${f(32 + R * Math.cos(a0))} ${f(32 + R * Math.sin(a0))}A${R} ${R} 0 0 1 ${f(32 + R * Math.cos(a1))} ${f(32 + R * Math.sin(a1))}`;
+  }
+  function renderProg() {
+    const { before, end, g } = progInfo();
+    const names = ['高階重塑', '高階重塑', '諭告重塑'];
+    let h = '';
+    for (let i = 0; i < 3; i++) {
+      const lo = i * 6, hi = lo + 6;
+      const full = before >= hi, now = !full && end >= hi;
+      let segs = '';
+      for (let j = 0; j < 6; j++) {
+        const a = lo + j + 1, cls = a <= before ? 'old' : a <= end ? 'new' : '';
+        segs += `<path class="hit" d="${arc(j)}" data-a="${a}" tabindex="0" role="button" aria-label="第 ${i + 1} 圈第 ${j + 1} 格" aria-pressed="${a === end}"/><path class="seg ${cls}" d="${arc(j)}"/>`;
+      }
+      if (i) h += `<span class="link${before >= lo ? ' on' : ''}"></span>`;
+      h += `<div class="ring${full ? ' full' : ''}${now ? ' now trig' : ''}"><svg viewBox="0 0 64 64" aria-hidden="false">
+        <circle class="disk" cx="32" cy="32" r="30.5"/>${now ? '<circle class="track" cx="32" cy="32" r="26"/><circle class="glow" cx="32" cy="32" r="31.8"/>' : ''}
+        ${RING_ICON[i === 2 ? 1 : 0]}${segs}</svg><span>${now ? '這次觸發' : names[i]}</span></div>`;
+    }
+    $('rings').innerHTML = h;
+    // 跟遊戲一樣顯示目前這一圈：原本幾格 → 重塑後幾格
+    const ci = Math.min(2, Math.floor(before / 6)), bp = before - ci * 6, ap = Math.min(6, end - ci * 6);
+    $('progNum').innerHTML = `${bp}/6 → <span class="up">${ap}/6</span>${g > 2 ? ` <span class="up">${g === 4 ? '諭告' : '高階'}</span>` : ''}`;
+    document.querySelectorAll('#costSeg button').forEach(b => { const on = +b.dataset.v === S.cost; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
 
   const cap = r => Math.min(r.max, N());
@@ -671,14 +760,18 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     document.querySelectorAll('#condSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === S.cond); b.setAttribute('aria-pressed', b.dataset.v === S.cond); });
     const two = lk.length === 2;
     document.querySelectorAll('#gSeg button').forEach(b => {
-      const v = +b.dataset.v;
-      b.disabled = v > 0 && !two;
-      b.classList.toggle('on', two ? v === S.g : v === 0);
+      const v = b.dataset.v, on = two ? v === S.gm : v === '0';
+      b.disabled = v !== '0' && !two;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
     });
+    $('progBox').hidden = !(two && S.gm === 'r');
+    $('pickSeg').hidden = !(two && S.gm === 'p');
+    if (!$('progBox').hidden) renderProg();
+    document.querySelectorAll('#pickSeg button').forEach(b => { const on = +b.dataset.v === S.pick; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     const kind = { 2: '一般重塑', 3: '高階重塑', 4: '諭告重塑' }[S.g];
     $('gHint').textContent = !two ? '先在上方選兩個副詞條，才能重塑。'
       : S.g === 0 ? '一般強化 (不重塑)，每次四個詞條機率相等。'
-      : `${kind}：${name(lk[0])} 與 ${name(lk[1])} 合計至少升級跳 ${effG()} 次。`;
+      : `${S.gm === 'r' ? '這次是' : ''}${kind}：${name(lk[0])} 與 ${name(lk[1])} 合計至少升級跳 ${effG()} 次。`;
 
     $('comboOn').checked = S.comboOn;
     $('comboOn').disabled = !two;
@@ -689,7 +782,18 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   }
 
   $('initSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.init = +b.dataset.v; refresh(true); } });
-  $('gSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { S.g = +b.dataset.v; refresh(true); } });
+  $('gSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && b.dataset.v !== S.gm) { S.gm = b.dataset.v; refresh(true); } });
+  $('pickSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.v !== S.pick) { S.pick = +b.dataset.v; refresh(true); } });
+  $('costSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.v !== S.cost) { S.cost = +b.dataset.v; refresh(true); } });
+  // 點進度圓環的第 a 格 (1..18)：當成這次重塑後的進度，原本的進度 = a − 每次用的塵 (點第一格就是從 0 開始)
+  const pickProg = (el, kb) => {
+    const a = +el.dataset.a;
+    S.pts = Math.max(0, a - S.cost);
+    refresh(true);
+    const f = document.querySelector(`#rings .hit[data-a="${a}"]`); if (f && kb) f.focus();
+  };
+  $('rings').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h) pickProg(h, false); });
+  $('rings').addEventListener('keydown', e => { const h = e.target.closest('.hit'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickProg(h, true); } });
   let justDragged = false;
   $('rows').addEventListener('click', e => {
     // 點卡片的空白處也算點金色圓圈 (選定或取消)；剛拖動完放開的那一下不算
@@ -699,7 +803,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (lb) {
       if (!lb.disabled) {
         const r = S.rows[+lb.dataset.i]; r.lock = !r.lock;
-        if (r.lock && locked().length === 2 && S.g === 0) S.g = 2; // 選滿兩個時，重塑保底預設勾「重塑」
+        if (r.lock && locked().length === 2 && S.gm === '0') S.gm = 'r'; // 選滿兩個時，重塑保底預設勾「重塑」
         refresh(true);
       }
       return;
@@ -910,10 +1014,13 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (S.comboOn && lk.length === 2 && c[lk[0]] + c[lk[1]] - 2 < S.cJumps) return false;
     return S.rows.every((r, i) => (r.mode === 'cnt' ? c[i] - 1 <= cap(r) : r.target == null || E.toDisp(r.stat, vals[i]) >= r.target));
   }
-  // 批量模擬：照順序連續重塑十萬次。一般重塑時套用重塑進度保底 (E.pityStep)：每用 6 個啟聖之塵觸發高階重塑 (保底 3 次)，第 18 個改成諭告重塑 (保底 4 次)
+  // 批量模擬：照順序連續重塑十萬次，套用重塑進度保底 (E.pityStep)：每用 6 個啟聖之塵觸發高階重塑 (保底 3 次)，第 18 個改成諭告重塑 (保底 4 次)
+  // 「重塑」從使用者點的目前進度開始；「指定重塑」選一般重塑時跟以前一樣從 0 開始，選高階或諭告則每次都照那個保底
   $('bBatch').onclick = () => {
     const T = 100000, o = calcOpts();
-    const pity = effG() === 2, st = { pts: 0, highs: 0 }, kinds = { 2: 0, 3: 0, 4: 0 };
+    const fromProg = S.gm === 'r' && effG() > 0;
+    const pity = fromProg || (S.gm === 'p' && effG() === 2);
+    const st = fromProg ? { pts: S.pts % 6, highs: Math.floor(S.pts / 6) } : { pts: 0, highs: 0 }, kinds = { 2: 0, 3: 0, 4: 0 };
     let ok = 0;
     for (let t = 0; t < T; t++) {
       const g = pity ? E.pityStep(st, S.cost) : o.guarantee;
@@ -923,7 +1030,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     }
     const dust = T * S.cost;
     const per = ok ? (dust / ok).toFixed(1) : '-';
-    const note = pity
+    const note = fromProg
+      ? `從目前進度 (第 ${Math.min(3, Math.floor(S.pts / 6) + 1)} 圈 ${S.pts % 6}/6) 連續重塑十萬次，每用 6 個羽毛觸發保底 3 次；18 個觸發保底 4 次。`
+      : pity
       ? '連續重塑十萬次，每用 6 個羽毛觸發保底 3 次；18 個觸發保底 4 次。'
       : `每次都照「${{ 0: '不重塑', 3: '高階重塑', 4: '諭告重塑' }[effG()] || '一般重塑'}」模擬，不套進度保底 (只有一般重塑會累積進度)。`;
     batchHtml = `<div class="bt">批量模擬十萬顆，成功 ${ok.toLocaleString()} 顆，成功率 <b>${(ok / T * 100).toFixed(2)}%</b>${pity ? `，平均 ${per} 個啟聖之塵成功一次` : ''}。</div><div style="color:var(--muted)">${note}</div>`;
@@ -980,7 +1089,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       const free = S.rows.map((r, i) => i).filter(i => !S.rows[i].lock)
         .sort((a, b) => AUTO_LOCK.indexOf(S.rows[a].stat) - AUTO_LOCK.indexOf(S.rows[b].stat));
       free.slice(0, 2 - locked().length).forEach(i => { S.rows[i].lock = true; });
-      if (S.g === 0) S.g = 2; // 跟手動選滿兩個一樣，重塑保底預設勾「重塑」
+      if (S.gm === '0') S.gm = 'r'; // 跟手動選滿兩個一樣，重塑保底預設勾「重塑」
       refresh(true);
     }, 2000);
   }
@@ -1824,7 +1933,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const wt = id => (SC.plan.main.includes(id) ? 2 : SC.plan.sec.includes(id) ? 1 : 0);
     const pick = [0, 1, 2, 3].sort((a, b) => wt(S.rows[b].stat) - wt(S.rows[a].stat) || a - b).slice(0, 2);
     S.rows.forEach((r, i) => { r.lock = pick.includes(i); });
-    S.g = 2;
+    if (S.gm === '0') S.gm = 'r'; // 指定重塑的人保留原本的選擇；重塑進度是帳號共用的，不重設
     S.src = { label, icon: icon || '', key: S.init + ':' + S.rows.map(r => r.stat).join(',') };
     refresh(true);
     showTab('calc');
