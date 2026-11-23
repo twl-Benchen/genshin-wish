@@ -182,28 +182,30 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .prog-num { font-family: var(--f-num); font-size: .95rem; color: var(--ink); font-weight: 600; white-space: nowrap; }
 .prog-num .up { color: var(--gold); }
 .rings { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: start; justify-items: center; }
-.rings .link { height: 2px; width: 100%; background: var(--frame); margin-top: 31px; }
-.rings .link.on { background: #d9b45f; }
-.ring { display: grid; justify-items: center; gap: 3px; font-size: .72rem; color: var(--muted); }
+.rings .link { height: 4px; width: calc(100% + 8px); margin: 30px -4px 0; background: #897654; }
+.rings .link.on { background: #e6cd93; }
+.ring { position: relative; z-index: 1; display: grid; justify-items: center; gap: 3px; font-size: .72rem; color: var(--muted); }
 .ring.trig { color: var(--gold); font-weight: 700; }
 .ring svg { width: 64px; height: 64px; display: block; overflow: visible; }
-.ring .disk { fill: #4a5366; }
+.ring .disk { fill: #494e5d; }
 .ring .ico { fill: #ecd9a8; }
 .ring .ico-l { fill: none; stroke: #ecd9a8; stroke-width: 1.6; }
-.ring .track { fill: none; stroke: #4a5366; stroke-width: 8; }
-.ring .seg { fill: none; stroke-width: 4.5; stroke: #6f7890; transition: stroke .15s; pointer-events: none; }
-.ring .seg.old { stroke: #d39b2f; }
-.ring .seg.new { stroke: #f6e3ac; }
-.ring.full .seg.old, .ring.full .seg { stroke: #ead39b; }
+.ring .seg { fill: none; stroke-width: 4.5; stroke: #3f4443; transition: stroke .15s; pointer-events: none; }
+.ring .seg.old { stroke: #d4bb7a; }
+.ring .seg.new { stroke: #fff8ca; }
+.ring.full .seg.old, .ring.full .seg { stroke: #eacc8f; }
 /* 點擊範圍是整個扇形 (從圖示外圍到圓圈外面一截)，比畫出來的弧線大，可以超出圓圈 */
 .ring .hit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }
-.ring .hit:hover + .seg:not(.old):not(.new) { stroke: #9aa2b6; }
+.ring .hit:hover + .seg:not(.old):not(.new) { stroke: #686f71; }
 .ring .hit:focus { outline: none; }
 .ring .hit:focus-visible { fill: rgba(58, 111, 176, .18); }
-.ring.full .disk, .ring.now .disk { fill: #ead39b; }
-.ring.full .ico, .ring.now .ico { fill: #4a5366; }
-.ring.full .ico-l, .ring.now .ico-l { stroke: #4a5366; }
-.ring.now .glow { fill: none; stroke: #e0a93a; stroke-width: 2; opacity: .9; }
+.ring.full .disk, .ring.now .disk { fill: #eacc8f; }
+.ring.full .ico, .ring.now .ico { fill: #494e5d; }
+.ring.full .ico-l, .ring.now .ico-l { stroke: #494e5d; }
+/* 這次圈滿的那一圈：外面一圈金黃色光暈 (像遊戲裡亮起來的樣子)，慢慢呼吸 */
+.ring.now .glow { animation: ring-glow 2.4s ease-in-out infinite; transform-origin: 32px 32px; }
+@keyframes ring-glow { 0%, 100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .ring.now .glow { animation: none; } }
 
 .results { display: grid; gap: 20px; min-width: 0; }
 .card { padding: 22px; display: grid; gap: 12px; min-width: 0; }
@@ -995,6 +997,18 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     return 3;
   }
 
+  /* 照重塑進度連續重塑時，要幾顆才有 prob 機率至少成功一次。pOf = { 2, 3, 4 } 是一般、高階、諭告重塑各自的單顆成功率，
+   * pts 是這次重塑前的進度 (0..17)，cost 是每次用幾個塵。每顆的保底照 pityStep 排，累計失敗 ≤ 1 − prob 的那一顆就是答案。
+   * 用 18 個塵剛好走完三圈回到原狀，所以 18 / cost 顆是一個週期，整輪用次方跳過 */
+  function trialsWithPity(pOf, pts, cost, prob = 0.8) {
+    const L = 18 / cost, st = { pts: pts % 6, highs: Math.floor(pts / 6) }, f = [1], lim = 1 - prob + 1e-12;
+    for (let j = 1; j <= L; j++) f[j] = f[j - 1] * (1 - pOf[pityStep(st, cost)]);
+    const Q = f[L];
+    if (Q >= 1 - 1e-15) return Infinity;
+    for (let m = Math.max(0, Math.floor(Math.log(1 - prob) / Math.log(Q)) - 1); ; m++)
+      for (let j = 1; j <= L; j++) if (Math.pow(Q, m) * f[j] <= lim) return m * L + j;
+  }
+
   // 列舉每一組最終次數 (含初始 1 次) 和它的機率
   function E_each(o, fn) {
     const n = upgrades(o.init), lk = o.locked, X = Math.min(o.guarantee || 0, n);
@@ -1041,7 +1055,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     return { counts: pick, vals: out };
   }
 
-  const api = { sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, avgRoll, rollCount };
+  const api = { sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);
@@ -1205,6 +1219,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     '<path class="ico-l" d="M32 16.5L45 32L32 47.5L19 32Z"/><path class="ico" d="M32 23.2Q33.1 30.9 40.8 32Q33.1 33.1 32 40.8Q30.9 33.1 23.2 32Q30.9 30.9 32 23.2Z"/>',
     '<path class="ico" d="M29.5 21Q31 31.5 41.5 33Q31 34.5 29.5 45Q28 34.5 17.5 33Q28 31.5 29.5 21Z"/><path class="ico" d="M41 17Q41.6 21.4 46 22Q41.6 22.6 41 27Q40.4 22.6 36 22Q40.4 21.4 41 17Z"/><path class="ico-l" d="M21 41.5Q30 49 41 42.5"/>'
   ];
+  // 光暈：圓圈外面一圈金黃色的放射漸層，中心跟圓圈一樣亮，往外淡掉
+  const GLOW = '<defs><radialGradient id="ringGlow"><stop offset="55%" stop-color="#ffe27a" stop-opacity="1"/><stop offset="70%" stop-color="#ffc93a" stop-opacity=".75"/><stop offset="85%" stop-color="#ffb627" stop-opacity=".3"/><stop offset="100%" stop-color="#ffb627" stop-opacity="0"/></radialGradient></defs><circle class="glow" cx="32" cy="32" r="46" fill="url(#ringGlow)" pointer-events="none"/>';
   // 圓環上第 j 格 (0..5，從 12 點鐘順時針)：arc 是畫出來的弧線 (格子間留一點縫)，hitArc 是點擊用的扇形 (沒有縫，往外超出圓圈)
   const rad = d => d * Math.PI / 180, f2 = v => v.toFixed(2);
   const pt = (r, d) => `${f2(32 + r * Math.cos(rad(d)))} ${f2(32 + r * Math.sin(rad(d)))}`;
@@ -1228,9 +1244,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         const a = lo + j + 1, cls = a <= before ? 'old' : a <= end ? 'new' : '';
         segs += `<path class="hit" d="${hitArc(j)}" data-a="${a}" tabindex="0" role="button" aria-label="第 ${i + 1} 圈第 ${j + 1} 格" aria-pressed="${a === end}"/><path class="seg ${cls}" d="${arc(j)}"/>`;
       }
-      if (i) h += `<span class="link${before >= lo ? ' on' : ''}"></span>`;
+      if (i) h += `<span class="link${end >= lo ? ' on' : ''}"></span>`; // 左邊那圈 (重塑後) 滿了就亮
       h += `<div class="ring${full ? ' full' : ''}${now ? ' now trig' : ''}"><svg viewBox="0 0 64 64" aria-hidden="false">
-        <circle class="disk" cx="32" cy="32" r="30.5"/>${now ? '<circle class="track" cx="32" cy="32" r="26"/><circle class="glow" cx="32" cy="32" r="31.8"/>' : ''}
+        ${now ? GLOW : ''}<circle class="disk" cx="32" cy="32" r="28.25"/>
         ${RING_ICON[i === 2 ? 1 : 0]}${segs}</svg><span>${now ? '這次觸發' : names[i]}</span></div>`;
     }
     $('rings').innerHTML = h;
@@ -1435,18 +1451,25 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const ver = k80 * S.cost / PER_VER, txt = ver < 10 ? String(+ver.toFixed(1)) : Math.round(ver).toLocaleString();
     return { v: `<small class="pre">大約</small>${txt}<small>個版本</small>`, t: `大約 ${txt} 個版本`, pre: '大約', main: txt, unit: '個版本', s: `≈${Math.round(ver * VER_DAYS).toLocaleString()} 天` };
   }
+  /* 八成機率要重塑幾顆。「重塑」(照進度) 時每一顆的保底照進度走，不是每顆都跟這次一樣：
+   * 先算一般、高階、諭告各自的成功率，再交給 E.trialsWithPity 從目前進度往後排 */
+  function trials80(p0) {
+    if (!(S.gm === 'r' && effG() > 0)) return E.trialsFor(p0, 0.8);
+    const pOf = {}; [2, 3, 4].forEach(g => { pOf[g] = E.exact(Object.assign(calcOpts(), { guarantee: Math.min(g, N()) })).success; });
+    return E.trialsWithPity(pOf, S.pts, S.cost, 0.8);
+  }
   // 大約每幾顆成功 1 顆：100 以下留一位小數，再大就取整數加千分位
   const perOne = p => (1 / p < 100 ? (1 / p).toFixed(1) : Math.round(1 / p).toLocaleString());
   let lastP = 0, lastCalc = null;
   function renderCalc() {
     const { success, marginal } = E.exact(calcOpts()), n = N();
     lastP = success;
-    const k80_ = E.trialsFor(success, 0.8);
+    const k80_ = trials80(success);
     lastCalc = { success, marginal, n, k80: k80_, act: S.g > 0 && locked().length === 2 ? '重塑' : '強化' };
     const act = S.g > 0 && locked().length === 2 ? '重塑' : '強化';
     $('pct').textContent = fmtP(success);
     $('pctDesc').textContent = success > 0 && success < 1 ? `大約每${act} ${perOne(success)} 顆成功 1 顆` : (success >= 1 ? '一定成功' : '不可能達成');
-    const k80 = E.trialsFor(success, 0.8);
+    const k80 = k80_;
     $('need80K').textContent = `八成機率成功，需要${act}`;
     $('need80').innerHTML = isFinite(k80) ? `${k80.toLocaleString()}<small>顆</small>` : '-';
     $('need80Desc').textContent = need80Sub(k80, act);

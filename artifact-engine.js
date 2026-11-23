@@ -271,6 +271,18 @@
     return 3;
   }
 
+  /* 照重塑進度連續重塑時，要幾顆才有 prob 機率至少成功一次。pOf = { 2, 3, 4 } 是一般、高階、諭告重塑各自的單顆成功率，
+   * pts 是這次重塑前的進度 (0..17)，cost 是每次用幾個塵。每顆的保底照 pityStep 排，累計失敗 ≤ 1 − prob 的那一顆就是答案。
+   * 用 18 個塵剛好走完三圈回到原狀，所以 18 / cost 顆是一個週期，整輪用次方跳過 */
+  function trialsWithPity(pOf, pts, cost, prob = 0.8) {
+    const L = 18 / cost, st = { pts: pts % 6, highs: Math.floor(pts / 6) }, f = [1], lim = 1 - prob + 1e-12;
+    for (let j = 1; j <= L; j++) f[j] = f[j - 1] * (1 - pOf[pityStep(st, cost)]);
+    const Q = f[L];
+    if (Q >= 1 - 1e-15) return Infinity;
+    for (let m = Math.max(0, Math.floor(Math.log(1 - prob) / Math.log(Q)) - 1); ; m++)
+      for (let j = 1; j <= L; j++) if (Math.pow(Q, m) * f[j] <= lim) return m * L + j;
+  }
+
   // 列舉每一組最終次數 (含初始 1 次) 和它的機率
   function E_each(o, fn) {
     const n = upgrades(o.init), lk = o.locked, X = Math.min(o.guarantee || 0, n);
@@ -317,7 +329,7 @@
     return { counts: pick, vals: out };
   }
 
-  const api = { sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, avgRoll, rollCount };
+  const api = { sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);

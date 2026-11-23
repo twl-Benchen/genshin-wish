@@ -267,5 +267,25 @@ eq('成功率 10%，八成要幾顆', E.trialsFor(0.1, 0.8), 16);
   eq('沒有白字時固定值不算', E.rollCount([{ stat: 'def', h: 2000 }], {}).defp, undefined);
 }
 
+// 17. 照重塑進度連續重塑，八成機率要幾顆 (trialsWithPity) vs 蒙地卡羅 80% 分位
+{
+  const opts = g => ({ init: 4, guarantee: g, locked: [0, 1], accept: c => c[0] + c[1] - 2 >= 4 });
+  const pOf = {}; [2, 3, 4].forEach(g => { pOf[g] = E.exact(opts(g)).success; });
+  check('合計多跳>=4 一般重塑單顆', pOf[2], 0.1875);
+  check('合計多跳>=4 諭告重塑單顆', pOf[4], 1);
+  for (const [pts, cost] of [[0, 2], [5, 2], [16, 2], [11, 1]]) {
+    const k = E.trialsWithPity(pOf, pts, cost, 0.8), T = 100000, ks = [];
+    for (let t = 0; t < T; t++) {
+      const s = { pts: pts % 6, highs: Math.floor(pts / 6) };
+      let n = 0;
+      for (;;) { n++; const c = E.simulateCounts(opts(E.pityStep(s, cost))); if (c[0] + c[1] - 2 >= 4) break; }
+      ks.push(n);
+    }
+    ks.sort((a, b) => a - b);
+    check(`進度 ${pts}、每次 ${cost} 個塵，八成機率顆數 (/100)`, k / 100, ks[Math.ceil(T * 0.8) - 1] / 100, 0.01);
+  }
+  eq('不可能時是 Infinity', E.trialsWithPity({ 2: 0, 3: 0, 4: 0 }, 0, 2), Infinity);
+}
+
 console.log(fail ? `\n${fail} 項失敗` : '\n全部通過');
 process.exit(fail ? 1 : 0);
