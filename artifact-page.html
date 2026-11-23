@@ -75,6 +75,7 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .ring .seg.old { stroke: #d4bb7a; }
 .ring .seg.new { stroke: #fff8ca; }
 .ring.full .seg.old, .ring.full .seg { stroke: #eacc8f; }
+.ring.full .seg.new { stroke: #fff8ca; }
 /* 點擊範圍是整個扇形 (從圖示外圍到圓圈外面一截)，比畫出來的弧線大，可以超出圓圈 */
 .ring .hit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }
 .ring .hit:hover + .seg:not(.old):not(.new) { stroke: #686f71; }
@@ -689,8 +690,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       const full = before >= hi, now = !full && end >= hi;
       let segs = '';
       for (let j = 0; j < 6; j++) {
-        const a = lo + j + 1, cls = a <= before ? 'old' : a <= end ? 'new' : '';
-        segs += `<path class="hit" d="${hitArc(j)}" data-a="${a}" tabindex="0" role="button" aria-label="第 ${i + 1} 圈第 ${j + 1} 格" aria-pressed="${a === end}"/><path class="seg ${cls}" d="${arc(j)}"/>`;
+        // a + 18 <= end：這次跨過 18 點觸發諭告重塑，多的進度繞回第一圈開頭
+        const a = lo + j + 1, wrap = a + 18 <= end, cls = wrap ? 'new' : a <= before ? 'old' : a <= end ? 'new' : '';
+        segs += `<path class="hit" d="${hitArc(j)}" data-a="${a}" tabindex="0" role="button" aria-label="第 ${i + 1} 圈第 ${j + 1} 格" aria-pressed="${a === end || a + 18 === end}"/><path class="seg ${cls}" d="${arc(j)}"/>`;
       }
       if (i) h += `<span class="link${end >= lo ? ' on' : ''}"></span>`; // 左邊那圈 (重塑後) 滿了就亮
       h += `<div class="ring${full ? ' full' : ''}${now ? ' now trig' : ''}"><svg viewBox="0 0 64 64" aria-hidden="false">
@@ -792,10 +794,11 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   $('gSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && b.dataset.v !== S.gm) { S.gm = b.dataset.v; refresh(true); } });
   $('pickSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.v !== S.pick) { S.pick = +b.dataset.v; refresh(true); } });
   $('costSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && +b.dataset.v !== S.cost) { S.cost = +b.dataset.v; refresh(true); } });
-  // 點進度圓環的第 a 格 (1..18)：當成這次重塑後的進度，原本的進度 = a − 每次用的塵 (點第一格就是從 0 開始)
+  // 點進度圓環的第 a 格 (1..18)：當成這次重塑後的進度，原本的進度 = a − 每次用的塵。
+  // 不夠減時繞回上一輪：沙杯冠點第 1 格代表原本在第三圈 5/6，這次跨過 18 點觸發諭告重塑，多的 1 點落在下一輪第 1 格
   const pickProg = (el, kb) => {
     const a = +el.dataset.a;
-    S.pts = Math.max(0, a - S.cost);
+    S.pts = ((a - S.cost) % 18 + 18) % 18;
     refresh(true);
     const f = document.querySelector(`#rings .hit[data-a="${a}"]`); if (f && kb) f.focus();
   };
