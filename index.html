@@ -1656,6 +1656,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   'use strict';
   const E = window.GachaEngine;
   const $ = (id) => document.getElementById(id);
+  // 角色、武器名稱一律是繁中 (常駐判斷與祈願紀錄 lang=zh-tw 都用繁中比對)，其他語言的網頁用 build.py 帶入的對照表顯示當地名稱
+  const NAME_MAP = {};
+  const itemName = (n) => NAME_MAP[n] || n;
   const ids = ['chT', 'chPity', 'chC', 'chG', 'ch2On', 'chT2', 'wpT', 'wp2On', 'wpT2', 'wpStrat', 'wpPity', 'wpF', 'wpG', 'bPrimo', 'bFate', 'bStar', 'tuN', 'tuFirst', 'rfOn', 'rfC6', 'rfCons', 'order'];
   const KEY = 'genshin-pulls-v1';
   const fmt = (n) => Math.round(n).toLocaleString('zh-TW');
@@ -1977,7 +1980,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   function paintCons() {
     const cons = parseCons($('rfCons').value);
     $('rfCons').value = JSON.stringify(cons);
-    $('cons').innerHTML = STD.map((name, i) => {
+    $('cons').innerHTML = STD.map((zhName, i) => {
+      const name = itemName(zhName);
       const c = cons[i];
       const stars = [1, 2, 3, 4, 5, 6].map((k) =>
         `<button type="button" data-i="${i}" data-k="${k}" class="${c >= k ? 'on' : ''}" aria-label="${name} ${k} 命" aria-pressed="${c === k}">★</button>`).join('');
@@ -2128,9 +2132,6 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const PROXY = 'https://enka-proxy.twl-benchen.workers.dev';
   const imp = { busy: false, res: null, what: 'course', when: 'now', token: 0, rad: 'none', radPage: 0, skip: false };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  // 祈願紀錄固定用 lang=zh-tw 讀取 (常駐判斷用繁中名稱比對)，其他語言的網頁用 build.py 帶入的對照表顯示當地名稱
-  const NAME_MAP = {};
-  const itemName = (n) => NAME_MAP[n] || n;
   const GACHA_ERR = { '-101': '網址已經過期 (24 小時有效)，請重新取得一次網址。', '-100': '網址裡的 authkey 不正確，請確認有整串複製。' };
   const isFive = (x) => String(x.rank_type) === '5';
 

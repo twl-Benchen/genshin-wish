@@ -1656,6 +1656,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   'use strict';
   const E = window.GachaEngine;
   const $ = (id) => document.getElementById(id);
+  // 角色、武器名稱一律是繁中 (常駐判斷與祈願紀錄 lang=zh-tw 都用繁中比對)，其他語言的網頁用 build.py 帶入的對照表顯示當地名稱
+  const NAME_MAP = {"降臨之劍":"강림의 검","且住亭御咄":"쉼터의 이야기꾼","漩流頌歌":"파도의 찬송가","便攜動力鋸":"휴대용 체인톱","幸運兒":"행운아","琳妮特":"리넷","米提亞":"미탸","織月者的曙色":"달을 엮는 자의 새벽빛","無垠蔚藍之歌":"끝없는 쪽빛의 노래","霜雪誓約":"서리의 서약","菈烏瑪":"라우마","灰河渡手":"잿빛의 강 뱃사공","超越之匙":"초월의 열쇠","坎蒂絲":"캔디스","乘浪的迴旋":"돌아오는 파도","追憶之注連":"추억의 시메나와","籠釣瓶一心":"카고츠루베 잇신","萬能鑰匙":"만능 열쇠","天空之傲":"천공의 긍지","寒息":"서리 숨결","霜辰":"서릿빛 새벽","流浪大地的樂團":"대지를 유랑하는 악단","多莉":"도리","嘉明":"가명","狼牙":"늑대 송곳니","碧落之瓏":"벽락의 옥","冒險家":"모험가","天空之翼":"천공의 날개","回聲之林夜話":"메아리숲의 야화","托馬":"토마","妮露":"닐루","斫峰之刃":"참봉의 칼날","黑岩刺槍":"흑암창","學徒筆記":"학도의 노트","白辰之環":"하쿠신의 고리","長夜之誓":"긴 밤의 맹세","優菈":"유라","早柚":"사유","海淵終曲":"해연의 피날레","決鬥之槍":"결투의 창","渡過烈火的賢人":"불 위를 걷는 현인","岩峰巡歌":"바위산을 맴도는 노래","訓練大劍":"훈련용 대검","天光的紡琴":"금빛 류트","飾金之夢":"도금된 꿈","凱亞":"케이아","瑪拉妮":"말라니","塔利雅":"달리아","翡玉法球":"비취 오브","雷電將軍":"라이덴 쇼군","匣裡日月":"일월의 정수","群王局戲":"왕들의 대국","風花之頌":"바람 꽃의 노래","香菱":"향릉","災悔":"재앙","羅網勾針":"그물을 뚫는 화살","熾烈的炎之魔女":"불타오르는 화염의 마녀","亞蘿伊":"에일로이","冷刃":"차가운 칼날","帷間夜曲":"막간의 야상곡","霜結的誓金枝":"서리 맺힌 금빛 가지","聖顯之鑰":"성현의 열쇠","燼城勇者繪卷":"잿더미성 용사의 두루마리","靜水流湧之輝":"고요히 샘솟는 빛","「究極霸王超級魔劍」":"「슈퍼 울트라 패왕 마검」","金律鑄影":"황금빛 선율","西風長槍":"페보니우스 장창","天空之脊":"천공의 마루","謐音吹哨":"고요한 휘파람","和璞鳶":"화박연","迪希雅":"데히야","天空之刃":"천공의 검","黑岩緋玉":"흑암 홍옥","不滅月華":"불멸의 달빛","戰狂":"전투광","未竟的遐思":"미완의 몽상","迪奧娜":"디오나","八重神子":"야에 미코","西風劍":"페보니우스 검","白湖冬羽":"백조의 호수","星鋒劍":"별빛검","綴花之翎":"꽃장식 깃","基尼奇":"키니치","薙草之稻光":"예초의 번개","蒼紋角杯":"푸른 문양 뿔잔","葦海信標":"갈대 바다의 등대","紡夜天鏡":"밤을 엮는 거울","祭禮弓":"제례활","被憐愛的少女":"사랑받는 소녀","深林的記憶":"숲의 기억","溫迪":"벤티","千織":"치오리","沐浴龍血的劍":"드래곤 블러드 소드","反曲弓":"곡궁","祭火之人":"불을 모시는 자","黃金劇團":"황금 극단","克洛琳德":"클로린드","希諾寧":"실로닌","狼的武功歌":"늑대의 무용담","最初的大魔術":"최초의 대마술","鹿野院平藏":"시카노인 헤이조","愛諾":"아이노","黑岩斬刀":"흑암참도","鐵尖槍":"철촉창","䴉穿之喙":"꿰뚫는 따오기 부리","腐殖之劍":"부식의 검","蒼翠獵弓":"청록의 사냥활","絕緣之旗印":"절연의 기치","赤月之形":"붉은 달의 형상","寸心餘響":"충성의 메아리","竭澤":"메마른 연못","守護之心":"수호자의 마음","夏沃蕾":"슈브르즈","阿蕾奇諾":"아를레키노","萬世流湧大典":"영원히 샘솟는 법전","流放者":"유배자","遊醫":"떠돌이 의사","昔日宗室之儀":"옛 왕실의 의식","安柏":"엠버","愛可菲":"에스코피에","艾梅莉埃":"에밀리","朏魄含光":"신월의 달빛","撼地者":"대지를 울리는 자","龍脊長槍":"용의 척추","冷寂迸音":"침묵의 사격","磐岩結綠":"반암결록","瑪海菈的水色":"물빛 마카이라","祭禮殘章":"제례의 악장","試作金珀":"황금 호박 프로토타입","西風秘典":"페보니우스 비전","天目影打刀":"아메노마 카게우치가타나","船塢長劍":"뱃도랑 장검","瑪薇卡":"마비카","溢彩心念":"빛나는 마음","琴":"진","雅珂達":"야호다","破魔之弓":"파마궁","星鷲赤羽":"붉은 깃 별독수리","七七":"치치","重雲":"중운","白纓槍":"백술창","懸黎千鈞":"옥빛 장궁","血紅之證":"핏빛 증표","伊法":"이파","飛天大御劍":"비천대어검","菲米尼":"프레미네","異世界行記":"이세계 여행기","希格雯":"시그윈","布倫妮":"프루네","祭禮劍":"제례검","松籟響起之時":"송뢰가 울릴 무렵","山王長牙":"산왕의 엄니","木棉之環":"약스체의 고리","申鶴":"신학","絲柯克":"스커크","傭兵重劍":"용병 중검","銀釭":"은강검","水仙之夢":"님프의 꿈","流浪的晚星":"방랑하는 저녁별","試作星鐮":"별의 낫 프로토타입","暗巷獵手":"뒷골목 사냥꾼","珊瑚宮心海":"산고노미야 코코미","勘探鑽機":"탐사용 드릴","貫虹之槊":"관홍의 창","塵光七諭":"일곱빛 계시","萊依拉":"레일라","艾爾海森":"알하이탐","奇偶·男性":"별인형·남성","蒼古自由之誓":"오래된 자유의 서약","血染荒城":"피로 물든 성","獵弓":"사냥활","波亂月白經津":"하란 월백의 후츠","奇蹟":"기적","學士":"학사","銀劍":"실버 소드","逐影獵人":"그림자 사냥꾼","吃虎魚刀":"흘호 생선회칼","水仙十字之劍":"수선화 십자검","秘星典諭":"별빛 계시","掠食者":"포식자","笛劍":"피리검","焚曜千陽":"타오르는 천 개의 태양","匣裡滅辰":"용학살창","蘿莎莉亞":"로자리아","鎮山之釘":"산을 고정하는 못","黑岩戰弓":"흑암 배틀 보우","黑曜秘典":"흑요석 비전","西風大劍":"페보니우스 대검","桂木斬長正":"카츠라기를 벤 나가마사","狼的末路":"늑대의 말로","鋼輪弓":"강철궁","哥倫比婭":"콜롬비나","染血的騎士道":"피에 물든 기사도","五郎":"고로","歐洛倫":"올로룬","阿貝多":"알베도","瑤瑤":"요요","米卡":"미카","流月針":"유월창","宗室獵槍":"왕실의 장창","口袋魔導書":"포켓 주술서","班尼特":"베넷","彌堅骨":"견고한 골검","赦罪":"사면","神射手之誓":"신궁의 서약","白影劍":"백영검","宵宮":"요이미야","雲堇":"운근","夢見月瑞希":"유메미즈키 미즈키","鶴鳴餘音":"학의 여음","白朮":"백출","葉洛亞":"일루가","試作斬岩":"참암 프로토타입","祭禮大劍":"제례 대검","峽灣長歌":"협만의 노래","護摩之杖":"호마의 지팡이","綺良良":"키라라","黑纓槍":"흑술창","沙中偉賢的對答":"위대한 사막 현자의 대답","阿莫斯之弓":"아모스의 활","薇斯納":"베스나","鐵影闊劍":"강철의 그림자","救贖之斬":"구원의 대검","凝雪沉心":"얼어붙은 심장","碩果鉤":"수확의 갈고리","莉奈婭":"린네아","奇偶·女性":"별인형·여성","宗室長劍":"왕실의 장검","絕弦":"절현","飛雷之弦振":"비뢰의 고동","紡月的夜歌":"달을 엮는 밤노래","提納里":"타이나리","茜特菈莉":"시틀라리","無鋒劍":"무인검","無工之劍":"무공의 검","柔燈輓歌":"등방울꽃의 애가","圖萊杜拉的回憶":"툴레이툴라의 기억","晨星與月的曉歌":"샛별과 달의 여명","赤角石潰杵":"쇄석의 붉은 뿔","息災":"식재","海染硨磲":"바다에 물든 거대 조개","戍望謠歌":"수호의 노래","蒼白之火":"창백의 화염","翠綠之影":"청록색 그림자","雪葬的星銀":"설장의 성은","悠古的磐岩":"유구한 반암","爐火融煉之心":"용광로가 빚은 심장","神里綾人":"카미사토 아야토","林尼":"리니","烏髓孑燈":"검은 골수의 등불","王下近侍":"왕의 측근","碎鏈":"사슬 파괴자","沉淪之心":"몰락한 마음","匣裡龍吟":"용의 포효","裁葉萃光":"잎을 가르는 빛","武人":"무인","賭徒":"노름꾼","穹境示現之夜":"하늘 경계가 드러난 밤","鐘劍":"시간의 검","銜珠海皇":"진주를 문 해황","赤沙之杖":"적색 사막의 지팡이","勇士之心":"용사의 마음","賽諾":"사이노","旅行劍":"여행자의 검","飛天御劍":"비천어검","昆吾墜龍":"곤오추룡","若水":"약수","凝光":"응광","幽夜華爾滋":"유야의 왈츠","有樂御簾切":"우라쿠의 미스기리","歷練的獵弓":"노련의 사냥활","冬極白星":"극지의 별","華館夢醒形骸記":"풍요로운 꿈의 껍데기","諧律異想斷章":"조화로운 공상의 단편","天之美賜":"하늘의 은총","諾艾爾":"노엘","辰砂往生錄":"진사 왕생록","芭芭拉":"바바라","迪盧克":"다이루크","行秋":"행추","娜維婭":"나비아","閒雲":"한운","築雲":"축운","夜蘭":"야란","蝶變":"나비의 우화","西風獵弓":"페보니우스 활","弓藏":"녹슨 활","烈陽之嗣":"뜨거운 태양의 후손","煙緋":"연비","以理服人":"훌륭한 대화수단","飾鐵之花":"꽃 장식 대검","宗室秘法錄":"왕실의 비전록","盈滿之實":"충만의 열매","麗莎":"리사","螭骨劍":"이무기 검","森林王器":"숲의 리게일리어","深廊終曲":"깊은 회랑의 피날레","萊歐斯利":"라이오슬리","黑劍":"칠흑검","辰砂之紡錘":"진사의 방추","熔獵異端之刃":"이단을 가르는 불꽃","宗室大劍":"왕실의 대검","行者之心":"행자의 마음","影中沉凝的幻滅":"그림자 속 산산조각 난 꿈","香韻奏者":"맛의 지휘자","藍硯":"남연","西福斯的月光":"크시포스의 달빛","暗巷的酒與詩":"뒷골목의 술과 시","試作澹月":"담월 프로토타입","辛焱":"신염","茲白":"자백","暗鐵劍":"암철검","試作古華":"고화 프로토타입","莫娜":"모나","萬國諸海圖譜":"만국 항해용해도","鴉羽弓":"까마귀깃 활","角鬥士的終幕禮":"검투사의 피날레","九條裟羅":"쿠죠 사라","惡王丸":"아쿠오마루","砂糖":"설탕","胡桃":"호두","那維萊特":"느비예트","奧黛塔":"오데트","伊涅芙":"이네파","黎明神劍":"여명신검","浪影闊劍":"파도 그림자 대검","嘟嘟可故事集":"도도코 이야기집","新枝":"새순","千夜浮夢":"떠오르는 천일 밤의 꿈","恰斯卡":"차스카","風鷹劍":"매의 검","純水流華":"순수한 달빛 물결","賽索斯":"세토스","風信之鋒":"날카로운 바람의 서신","祭星者之望":"별지기의 시선","柔風遊弦":"산들바람 활","旅行者":"여행자","息燧之笛":"에스피찰의 피리","終末嗟嘆之詩":"종말 탄식의 노래","祭風之人":"바람을 모시는 자","菲林斯":"플린스","瓦列里":"발레리","引火之源":"불꽃의 인도자","雨裁":"빗물 베기","掘金之鍬":"채굴의 삽","流浪樂章":"음유시인의 악장","忍冬之果":"인동의 열매","昔時之歌":"지난날의 노래","甘雨":"감우","天空之卷":"천공의 두루마리","如雷的盛怒":"번개 같은 분노","聊聊棒":"대화봉","鉞矛":"미늘창","證誓之明瞳":"맹세의 눈동자","落霞":"노을","祭水之人":"물을 모시는 자","風起之日":"바람이 시작되는 날","夏洛蒂":"샤를로트","聖祭者的輝杖":"신성한 제사의 지팡이","金流監督":"현금 흐름 감독","荒瀧一斗":"아라타키 이토","瓦雷莎":"바레사","東花坊時雨":"꽃잎비","砥厄魚":"고래 비녀","「漁獲」":"「어획」","斷浪長鰭":"파도 베는 지느러미","塵世之鎖":"속세의 자물쇠","逆飛的流星":"날아오르는 유성","刻晴":"각청","杜林":"두린","公義的酬報":"공의의 보상","雷澤":"레이저","魈":"소","彈弓":"탄궁","花海甘露之光":"감로빛 꽃바다","貫月矢":"달을 꿰뚫는 화살","虹的行跡":"무지개의 행적","虹蛇的雨弦":"무지개뱀의 현","卡維":"카베","法爾伽":"바르카","支離輪光":"파멸의 빛고리","真語秘匣":"진실의 함","靜謐之曲":"고요한 노래","桑多涅":"산드로네","喜多院十文字":"키타인 십자창","拾慧鑄熔":"불로 벼린 지혜","信使":"전령","樂園遺落之花":"잃어버린 낙원의 꽃","流浪者":"방랑자","厄水之禍":"에슈의 재앙","裁斷":"판정","神樂之真意":"카구라의 진의","白雨心弦":"심금을 울리는 하얀 비","鍾離":"종려","納西妲":"나히다","奈芙爾":"네페르","原木刀":"원목 검","霧切之回光":"안개를 가르는 회광","蒼耀":"창백한 섬광","討龍英傑譚":"드래곤 슬레이어 영웅담","達達利亞":"타르탈리아","鐵蜂刺":"강철 벌침","祭冰之人":"얼음을 모시는 자","沃雅妮莎":"보댜니차","來歆餘響":"제사의 여운","暗巷閃光":"뒷골목의 섬광","芙寧娜":"푸리나","曚雲之月":"모운의 달","冰風迷途的勇士":"얼음바람 속에서 길잃은 용사","千岩古劍":"천암고검","獵人之徑":"사냥꾼의 길","黎明破曉之史":"여명이 트는 역사","楓原萬葉":"카에데하라 카즈하","洛恩":"로엔","阿羅夏":"알료샤","四風原典":"사풍 원서","測距規":"거리 측정기","遺祀玉瓏":"제사의 옥","祭雷之人":"뇌명을 모시는 자","尼可":"니콜","魔導緒論":"마도 서론","甲級寶玨":"1급 보옥","黑岩長劍":"흑암 장검","黑蝕":"검은 침식","教官":"교관","平息鳴雷的尊者":"뇌명을 평정한 존자","冰之川與雪之砂":"빙하와 눈의 모래","卡齊娜":"카치나","衝浪時光":"서핑 타임","柯萊":"콜레이","新手長槍":"초보자의 장창","昭心":"소심","寢正月初晴":"나른한 새해","千岩長槍":"천암장창","千岩牢固":"견고한 천암","久岐忍":"쿠키 시노부","伊安珊":"얀사","菲謝爾":"피슬","神里綾華":"카미사토 아야카","北斗":"북두","可莉":"클레","琺露珊":"파루잔","白鐵大劍":"백철 대검","宗室長弓":"왕실의 장궁","沙上樓閣史話":"모래 위 누각의 역사"};
+  const itemName = (n) => NAME_MAP[n] || n;
   const ids = ['chT', 'chPity', 'chC', 'chG', 'ch2On', 'chT2', 'wpT', 'wp2On', 'wpT2', 'wpStrat', 'wpPity', 'wpF', 'wpG', 'bPrimo', 'bFate', 'bStar', 'tuN', 'tuFirst', 'rfOn', 'rfC6', 'rfCons', 'order'];
   const KEY = 'genshin-pulls-v1';
   const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
@@ -1977,7 +1980,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   function paintCons() {
     const cons = parseCons($('rfCons').value);
     $('rfCons').value = JSON.stringify(cons);
-    $('cons').innerHTML = STD.map((name, i) => {
+    $('cons').innerHTML = STD.map((zhName, i) => {
+      const name = itemName(zhName);
       const c = cons[i];
       const stars = [1, 2, 3, 4, 5, 6].map((k) =>
         `<button type="button" data-i="${i}" data-k="${k}" class="${c >= k ? 'on' : ''}" aria-label="${name} ${k}돌" aria-pressed="${c === k}">★</button>`).join('');
@@ -2003,18 +2007,18 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   // ---- 從祈願歷史紀錄推算墊抽 ----
   const HIST = {
     char: {
-      pool: '캐릭터 이벤트 기원 및 캐릭터 이벤트 기원-2', type: '角色', max: 89, startPage: 16,
-      what: [['up', '當期 UP 角色'], ['std', '常駐角色 (歪了)']],
-      note: (w) => (w === 'std' ? '上次歪了，下一顆五星是大保底' : '下一顆五星是小保底'),
+      pool: '캐릭터 이벤트 기원 및 캐릭터 이벤트 기원-2', type: '캐릭터', max: 89, startPage: 16,
+      what: [['up', '픽업 캐릭터'], ['std', '상시 캐릭터 (픽뚫)']],
+      note: (w) => (w === 'std' ? '지난번 픽뚫이라 다음 5성은 확정' : '다음 5성은 반천장 (50/50)'),
     },
     weapon: {
-      pool: '武器活動祈願', type: '武器', max: 76, startPage: 14,
-      what: [['course', '定軌的武器'], ['other', '另一把 UP'], ['std', '常駐武器']],
+      pool: '무기 이벤트 기원', type: '무기', max: 76, startPage: 14,
+      what: [['course', '지정한 무기'], ['other', '다른 픽업'], ['std', '상시 무기']],
       note: (w, when) => {
         const s = weaponFromHist(w, when);
-        if (s.fate) return '命定值 1，下一把五星必定是定軌' + (s.guaranteed ? ' (也有大保底)' : '');
-        if (s.guaranteed) return '命定值已歸 0，但上次歪常駐有大保底，下一把五星必定是 UP，兩把各 50%';
-        return w === 'course' ? '命定值 0，沒有大保底' : '上一期的命定值已歸 0，下一把五星照一般機率';
+        if (s.fate) return '운명 포인트 1: 다음 5성은 반드시 지정한 무기' + (s.guaranteed ? ' (확정도 있음)' : '');
+        if (s.guaranteed) return '운명 포인트는 0이 되었지만 지난번 상시 무기라 확정이 있어 다음 5성은 반드시 픽업 (각 50%)';
+        return w === 'course' ? '운명 포인트 0, 확정 없음' : '이전 기원의 운명 포인트는 사라져 다음 5성은 일반 확률';
       },
     },
   };
@@ -2039,7 +2043,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     for (let i = 1; i <= M; i++) {
       const major = i === 1 || i === M || i % 5 === 0;
       const cls = [major ? '' : 'minor', i === hs.page ? 'on' : '', i === hs.selPage ? 'has' : ''].filter(Boolean).join(' ');
-      ticks += `<button type="button" data-p="${i}" class="${cls}" style="left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${(i - 1) / (M - 1)})" aria-label="第 ${i} 頁"${i === hs.page ? ' aria-current="true"' : ''}>${i}</button>`;
+      ticks += `<button type="button" data-p="${i}" class="${cls}" style="left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${(i - 1) / (M - 1)})" aria-label="${i}페이지"${i === hs.page ? ' aria-current="true"' : ''}>${i}</button>`;
     }
     $('histTicks').innerHTML = ticks;
     $('histPrev').disabled = hs.page <= 1;
@@ -2050,14 +2054,14 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       const off = after > cfg.max;
       const sel = !off && hs.page === hs.selPage && r === hs.selRow;
       rows += `<tr data-r="${r}" class="${sel ? 'sel' : ''}${off ? ' off' : ''}" ${off ? '' : 'tabindex="0"'} aria-selected="${sel}">
-        <td>${sel ? cfg.type : '·'}</td><td class="nm">${sel ? '上一顆五星' : off ? '超過保底上限' : '點這列'}</td>
-        <td class="after">${off ? '' : after + ' 抽'}</td></tr>`;
+        <td>${sel ? cfg.type : '·'}</td><td class="nm">${sel ? '지난 5성' : off ? '천장 초과' : '이 줄을 클릭'}</td>
+        <td class="after">${off ? '' : after + '회'}</td></tr>`;
     }
     $('histRows').innerHTML = rows;
     $('histWhat').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === hs.what ? 'true' : 'false'));
     $('histWhenBox').hidden = hs.pool !== 'weapon';
     $('histWhen').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === hs.when ? 'true' : 'false'));
-    $('histResult').innerHTML = `第 ${hs.selPage} 頁第 ${hs.selRow} 列，已墊 <b>${selPity()}</b> 抽`;
+    $('histResult').innerHTML = `${hs.selPage}페이지 ${hs.selRow}번째 줄: 스택 <b>${selPity()}</b>`;
   }
 
   function openHist(pool) {
@@ -2128,10 +2132,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const PROXY = 'https://enka-proxy.twl-benchen.workers.dev';
   const imp = { busy: false, res: null, what: 'course', when: 'now', token: 0, rad: 'none', radPage: 0, skip: false };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  // 祈願紀錄固定用 lang=zh-tw 讀取 (常駐判斷用繁中名稱比對)，其他語言的網頁用 build.py 帶入的對照表顯示當地名稱
-  const NAME_MAP = {"降臨之劍":"강림의 검","且住亭御咄":"쉼터의 이야기꾼","漩流頌歌":"파도의 찬송가","便攜動力鋸":"휴대용 체인톱","幸運兒":"행운아","琳妮特":"리넷","米提亞":"미탸","織月者的曙色":"달을 엮는 자의 새벽빛","無垠蔚藍之歌":"끝없는 쪽빛의 노래","霜雪誓約":"서리의 서약","菈烏瑪":"라우마","灰河渡手":"잿빛의 강 뱃사공","超越之匙":"초월의 열쇠","坎蒂絲":"캔디스","乘浪的迴旋":"돌아오는 파도","追憶之注連":"추억의 시메나와","籠釣瓶一心":"카고츠루베 잇신","萬能鑰匙":"만능 열쇠","天空之傲":"천공의 긍지","寒息":"서리 숨결","霜辰":"서릿빛 새벽","流浪大地的樂團":"대지를 유랑하는 악단","多莉":"도리","嘉明":"가명","狼牙":"늑대 송곳니","碧落之瓏":"벽락의 옥","冒險家":"모험가","天空之翼":"천공의 날개","回聲之林夜話":"메아리숲의 야화","托馬":"토마","妮露":"닐루","斫峰之刃":"참봉의 칼날","黑岩刺槍":"흑암창","學徒筆記":"학도의 노트","白辰之環":"하쿠신의 고리","長夜之誓":"긴 밤의 맹세","優菈":"유라","早柚":"사유","海淵終曲":"해연의 피날레","決鬥之槍":"결투의 창","渡過烈火的賢人":"불 위를 걷는 현인","岩峰巡歌":"바위산을 맴도는 노래","訓練大劍":"훈련용 대검","天光的紡琴":"금빛 류트","飾金之夢":"도금된 꿈","凱亞":"케이아","瑪拉妮":"말라니","塔利雅":"달리아","翡玉法球":"비취 오브","雷電將軍":"라이덴 쇼군","匣裡日月":"일월의 정수","群王局戲":"왕들의 대국","風花之頌":"바람 꽃의 노래","香菱":"향릉","災悔":"재앙","羅網勾針":"그물을 뚫는 화살","熾烈的炎之魔女":"불타오르는 화염의 마녀","亞蘿伊":"에일로이","冷刃":"차가운 칼날","帷間夜曲":"막간의 야상곡","霜結的誓金枝":"서리 맺힌 금빛 가지","聖顯之鑰":"성현의 열쇠","燼城勇者繪卷":"잿더미성 용사의 두루마리","靜水流湧之輝":"고요히 샘솟는 빛","「究極霸王超級魔劍」":"「슈퍼 울트라 패왕 마검」","金律鑄影":"황금빛 선율","西風長槍":"페보니우스 장창","天空之脊":"천공의 마루","謐音吹哨":"고요한 휘파람","和璞鳶":"화박연","迪希雅":"데히야","天空之刃":"천공의 검","黑岩緋玉":"흑암 홍옥","不滅月華":"불멸의 달빛","戰狂":"전투광","未竟的遐思":"미완의 몽상","迪奧娜":"디오나","八重神子":"야에 미코","西風劍":"페보니우스 검","白湖冬羽":"백조의 호수","星鋒劍":"별빛검","綴花之翎":"꽃장식 깃","基尼奇":"키니치","薙草之稻光":"예초의 번개","蒼紋角杯":"푸른 문양 뿔잔","葦海信標":"갈대 바다의 등대","紡夜天鏡":"밤을 엮는 거울","祭禮弓":"제례활","被憐愛的少女":"사랑받는 소녀","深林的記憶":"숲의 기억","溫迪":"벤티","千織":"치오리","沐浴龍血的劍":"드래곤 블러드 소드","反曲弓":"곡궁","祭火之人":"불을 모시는 자","黃金劇團":"황금 극단","克洛琳德":"클로린드","希諾寧":"실로닌","狼的武功歌":"늑대의 무용담","最初的大魔術":"최초의 대마술","鹿野院平藏":"시카노인 헤이조","愛諾":"아이노","黑岩斬刀":"흑암참도","鐵尖槍":"철촉창","䴉穿之喙":"꿰뚫는 따오기 부리","腐殖之劍":"부식의 검","蒼翠獵弓":"청록의 사냥활","絕緣之旗印":"절연의 기치","赤月之形":"붉은 달의 형상","寸心餘響":"충성의 메아리","竭澤":"메마른 연못","守護之心":"수호자의 마음","夏沃蕾":"슈브르즈","阿蕾奇諾":"아를레키노","萬世流湧大典":"영원히 샘솟는 법전","流放者":"유배자","遊醫":"떠돌이 의사","昔日宗室之儀":"옛 왕실의 의식","安柏":"엠버","愛可菲":"에스코피에","艾梅莉埃":"에밀리","朏魄含光":"신월의 달빛","撼地者":"대지를 울리는 자","龍脊長槍":"용의 척추","冷寂迸音":"침묵의 사격","磐岩結綠":"반암결록","瑪海菈的水色":"물빛 마카이라","祭禮殘章":"제례의 악장","試作金珀":"황금 호박 프로토타입","西風秘典":"페보니우스 비전","天目影打刀":"아메노마 카게우치가타나","船塢長劍":"뱃도랑 장검","瑪薇卡":"마비카","溢彩心念":"빛나는 마음","琴":"진","雅珂達":"야호다","破魔之弓":"파마궁","星鷲赤羽":"붉은 깃 별독수리","七七":"치치","重雲":"중운","白纓槍":"백술창","懸黎千鈞":"옥빛 장궁","血紅之證":"핏빛 증표","伊法":"이파","飛天大御劍":"비천대어검","菲米尼":"프레미네","異世界行記":"이세계 여행기","希格雯":"시그윈","布倫妮":"프루네","祭禮劍":"제례검","松籟響起之時":"송뢰가 울릴 무렵","山王長牙":"산왕의 엄니","木棉之環":"약스체의 고리","申鶴":"신학","絲柯克":"스커크","傭兵重劍":"용병 중검","銀釭":"은강검","水仙之夢":"님프의 꿈","流浪的晚星":"방랑하는 저녁별","試作星鐮":"별의 낫 프로토타입","暗巷獵手":"뒷골목 사냥꾼","珊瑚宮心海":"산고노미야 코코미","勘探鑽機":"탐사용 드릴","貫虹之槊":"관홍의 창","塵光七諭":"일곱빛 계시","萊依拉":"레일라","艾爾海森":"알하이탐","奇偶·男性":"별인형·남성","蒼古自由之誓":"오래된 자유의 서약","血染荒城":"피로 물든 성","獵弓":"사냥활","波亂月白經津":"하란 월백의 후츠","奇蹟":"기적","學士":"학사","銀劍":"실버 소드","逐影獵人":"그림자 사냥꾼","吃虎魚刀":"흘호 생선회칼","水仙十字之劍":"수선화 십자검","秘星典諭":"별빛 계시","掠食者":"포식자","笛劍":"피리검","焚曜千陽":"타오르는 천 개의 태양","匣裡滅辰":"용학살창","蘿莎莉亞":"로자리아","鎮山之釘":"산을 고정하는 못","黑岩戰弓":"흑암 배틀 보우","黑曜秘典":"흑요석 비전","西風大劍":"페보니우스 대검","桂木斬長正":"카츠라기를 벤 나가마사","狼的末路":"늑대의 말로","鋼輪弓":"강철궁","哥倫比婭":"콜롬비나","染血的騎士道":"피에 물든 기사도","五郎":"고로","歐洛倫":"올로룬","阿貝多":"알베도","瑤瑤":"요요","米卡":"미카","流月針":"유월창","宗室獵槍":"왕실의 장창","口袋魔導書":"포켓 주술서","班尼特":"베넷","彌堅骨":"견고한 골검","赦罪":"사면","神射手之誓":"신궁의 서약","白影劍":"백영검","宵宮":"요이미야","雲堇":"운근","夢見月瑞希":"유메미즈키 미즈키","鶴鳴餘音":"학의 여음","白朮":"백출","葉洛亞":"일루가","試作斬岩":"참암 프로토타입","祭禮大劍":"제례 대검","峽灣長歌":"협만의 노래","護摩之杖":"호마의 지팡이","綺良良":"키라라","黑纓槍":"흑술창","沙中偉賢的對答":"위대한 사막 현자의 대답","阿莫斯之弓":"아모스의 활","薇斯納":"베스나","鐵影闊劍":"강철의 그림자","救贖之斬":"구원의 대검","凝雪沉心":"얼어붙은 심장","碩果鉤":"수확의 갈고리","莉奈婭":"린네아","奇偶·女性":"별인형·여성","宗室長劍":"왕실의 장검","絕弦":"절현","飛雷之弦振":"비뢰의 고동","紡月的夜歌":"달을 엮는 밤노래","提納里":"타이나리","茜特菈莉":"시틀라리","無鋒劍":"무인검","無工之劍":"무공의 검","柔燈輓歌":"등방울꽃의 애가","圖萊杜拉的回憶":"툴레이툴라의 기억","晨星與月的曉歌":"샛별과 달의 여명","赤角石潰杵":"쇄석의 붉은 뿔","息災":"식재","海染硨磲":"바다에 물든 거대 조개","戍望謠歌":"수호의 노래","蒼白之火":"창백의 화염","翠綠之影":"청록색 그림자","雪葬的星銀":"설장의 성은","悠古的磐岩":"유구한 반암","爐火融煉之心":"용광로가 빚은 심장","神里綾人":"카미사토 아야토","林尼":"리니","烏髓孑燈":"검은 골수의 등불","王下近侍":"왕의 측근","碎鏈":"사슬 파괴자","沉淪之心":"몰락한 마음","匣裡龍吟":"용의 포효","裁葉萃光":"잎을 가르는 빛","武人":"무인","賭徒":"노름꾼","穹境示現之夜":"하늘 경계가 드러난 밤","鐘劍":"시간의 검","銜珠海皇":"진주를 문 해황","赤沙之杖":"적색 사막의 지팡이","勇士之心":"용사의 마음","賽諾":"사이노","旅行劍":"여행자의 검","飛天御劍":"비천어검","昆吾墜龍":"곤오추룡","若水":"약수","凝光":"응광","幽夜華爾滋":"유야의 왈츠","有樂御簾切":"우라쿠의 미스기리","歷練的獵弓":"노련의 사냥활","冬極白星":"극지의 별","華館夢醒形骸記":"풍요로운 꿈의 껍데기","諧律異想斷章":"조화로운 공상의 단편","天之美賜":"하늘의 은총","諾艾爾":"노엘","辰砂往生錄":"진사 왕생록","芭芭拉":"바바라","迪盧克":"다이루크","行秋":"행추","娜維婭":"나비아","閒雲":"한운","築雲":"축운","夜蘭":"야란","蝶變":"나비의 우화","西風獵弓":"페보니우스 활","弓藏":"녹슨 활","烈陽之嗣":"뜨거운 태양의 후손","煙緋":"연비","以理服人":"훌륭한 대화수단","飾鐵之花":"꽃 장식 대검","宗室秘法錄":"왕실의 비전록","盈滿之實":"충만의 열매","麗莎":"리사","螭骨劍":"이무기 검","森林王器":"숲의 리게일리어","深廊終曲":"깊은 회랑의 피날레","萊歐斯利":"라이오슬리","黑劍":"칠흑검","辰砂之紡錘":"진사의 방추","熔獵異端之刃":"이단을 가르는 불꽃","宗室大劍":"왕실의 대검","行者之心":"행자의 마음","影中沉凝的幻滅":"그림자 속 산산조각 난 꿈","香韻奏者":"맛의 지휘자","藍硯":"남연","西福斯的月光":"크시포스의 달빛","暗巷的酒與詩":"뒷골목의 술과 시","試作澹月":"담월 프로토타입","辛焱":"신염","茲白":"자백","暗鐵劍":"암철검","試作古華":"고화 프로토타입","莫娜":"모나","萬國諸海圖譜":"만국 항해용해도","鴉羽弓":"까마귀깃 활","角鬥士的終幕禮":"검투사의 피날레","九條裟羅":"쿠죠 사라","惡王丸":"아쿠오마루","砂糖":"설탕","胡桃":"호두","那維萊特":"느비예트","奧黛塔":"오데트","伊涅芙":"이네파","黎明神劍":"여명신검","浪影闊劍":"파도 그림자 대검","嘟嘟可故事集":"도도코 이야기집","新枝":"새순","千夜浮夢":"떠오르는 천일 밤의 꿈","恰斯卡":"차스카","風鷹劍":"매의 검","純水流華":"순수한 달빛 물결","賽索斯":"세토스","風信之鋒":"날카로운 바람의 서신","祭星者之望":"별지기의 시선","柔風遊弦":"산들바람 활","旅行者":"여행자","息燧之笛":"에스피찰의 피리","終末嗟嘆之詩":"종말 탄식의 노래","祭風之人":"바람을 모시는 자","菲林斯":"플린스","瓦列里":"발레리","引火之源":"불꽃의 인도자","雨裁":"빗물 베기","掘金之鍬":"채굴의 삽","流浪樂章":"음유시인의 악장","忍冬之果":"인동의 열매","昔時之歌":"지난날의 노래","甘雨":"감우","天空之卷":"천공의 두루마리","如雷的盛怒":"번개 같은 분노","聊聊棒":"대화봉","鉞矛":"미늘창","證誓之明瞳":"맹세의 눈동자","落霞":"노을","祭水之人":"물을 모시는 자","風起之日":"바람이 시작되는 날","夏洛蒂":"샤를로트","聖祭者的輝杖":"신성한 제사의 지팡이","金流監督":"현금 흐름 감독","荒瀧一斗":"아라타키 이토","瓦雷莎":"바레사","東花坊時雨":"꽃잎비","砥厄魚":"고래 비녀","「漁獲」":"「어획」","斷浪長鰭":"파도 베는 지느러미","塵世之鎖":"속세의 자물쇠","逆飛的流星":"날아오르는 유성","刻晴":"각청","杜林":"두린","公義的酬報":"공의의 보상","雷澤":"레이저","魈":"소","彈弓":"탄궁","花海甘露之光":"감로빛 꽃바다","貫月矢":"달을 꿰뚫는 화살","虹的行跡":"무지개의 행적","虹蛇的雨弦":"무지개뱀의 현","卡維":"카베","法爾伽":"바르카","支離輪光":"파멸의 빛고리","真語秘匣":"진실의 함","靜謐之曲":"고요한 노래","桑多涅":"산드로네","喜多院十文字":"키타인 십자창","拾慧鑄熔":"불로 벼린 지혜","信使":"전령","樂園遺落之花":"잃어버린 낙원의 꽃","流浪者":"방랑자","厄水之禍":"에슈의 재앙","裁斷":"판정","神樂之真意":"카구라의 진의","白雨心弦":"심금을 울리는 하얀 비","鍾離":"종려","納西妲":"나히다","奈芙爾":"네페르","原木刀":"원목 검","霧切之回光":"안개를 가르는 회광","蒼耀":"창백한 섬광","討龍英傑譚":"드래곤 슬레이어 영웅담","達達利亞":"타르탈리아","鐵蜂刺":"강철 벌침","祭冰之人":"얼음을 모시는 자","沃雅妮莎":"보댜니차","來歆餘響":"제사의 여운","暗巷閃光":"뒷골목의 섬광","芙寧娜":"푸리나","曚雲之月":"모운의 달","冰風迷途的勇士":"얼음바람 속에서 길잃은 용사","千岩古劍":"천암고검","獵人之徑":"사냥꾼의 길","黎明破曉之史":"여명이 트는 역사","楓原萬葉":"카에데하라 카즈하","洛恩":"로엔","阿羅夏":"알료샤","四風原典":"사풍 원서","測距規":"거리 측정기","遺祀玉瓏":"제사의 옥","祭雷之人":"뇌명을 모시는 자","尼可":"니콜","魔導緒論":"마도 서론","甲級寶玨":"1급 보옥","黑岩長劍":"흑암 장검","黑蝕":"검은 침식","教官":"교관","平息鳴雷的尊者":"뇌명을 평정한 존자","冰之川與雪之砂":"빙하와 눈의 모래","卡齊娜":"카치나","衝浪時光":"서핑 타임","柯萊":"콜레이","新手長槍":"초보자의 장창","昭心":"소심","寢正月初晴":"나른한 새해","千岩長槍":"천암장창","千岩牢固":"견고한 천암","久岐忍":"쿠키 시노부","伊安珊":"얀사","菲謝爾":"피슬","神里綾華":"카미사토 아야카","北斗":"북두","可莉":"클레","琺露珊":"파루잔","白鐵大劍":"백철 대검","宗室長弓":"왕실의 장궁","沙上樓閣史話":"모래 위 누각의 역사"};
-  const itemName = (n) => NAME_MAP[n] || n;
-  const GACHA_ERR = { '-101': '網址已經過期 (24 小時有效)，請重新取得一次網址。', '-100': '網址裡的 authkey 不正確，請確認有整串複製。' };
+  const GACHA_ERR = { '-101': 'URL이 만료되었습니다 (24시간 유효). URL을 다시 받아 주세요.', '-100': 'URL의 authkey가 올바르지 않습니다. URL 전체를 복사했는지 확인해 주세요.' };
   const isFive = (x) => String(x.rank_type) === '5';
 
   // 一個卡池的讀取進度，可以分兩段讀 (先讀到第一顆五星，之後再接著往前讀)
@@ -2147,15 +2148,15 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       let data = null;
       for (let tryN = 0; tryN < 4; tryN++) {
         let r;
-        try { r = await fetch(`${PROXY}/gacha?${q}`, { cache: 'no-store' }); } catch (e) { throw new Error('連不上讀取伺服器，請檢查網路後再試一次。'); }
-        if (r.status === 400 || r.status === 404) throw new Error('讀取伺服器還不支援匯入 (Worker 需要更新)。');
-        if (!r.ok) throw new Error(`讀取失敗 (HTTP ${r.status})，請稍後再試。`);
+        try { r = await fetch(`${PROXY}/gacha?${q}`, { cache: 'no-store' }); } catch (e) { throw new Error('서버에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도해 주세요.'); }
+        if (r.status === 400 || r.status === 404) throw new Error('서버가 아직 가져오기를 지원하지 않습니다 (Worker 업데이트 필요).');
+        if (!r.ok) throw new Error(`읽기에 실패했습니다 (HTTP ${r.status}). 잠시 후 다시 시도해 주세요.`);
         data = await r.json();
         if (data.retcode === -110) { await sleep(1500 * (tryN + 1)); continue; } // 查得太快，等一下再試
         break;
       }
       if (token !== imp.token) return false;
-      if (!data || data.retcode !== 0) throw new Error(GACHA_ERR[String(data && data.retcode)] || `遊戲伺服器回傳錯誤：${(data && data.message) || '未知'}`);
+      if (!data || data.retcode !== 0) throw new Error(GACHA_ERR[String(data && data.retcode)] || `게임 서버 오류: ${(data && data.message) || '알 수 없음'}`);
       const list = (data.data && data.data.list) || [];
       rd.all.push(...list);
       rd.page++;
@@ -2171,19 +2172,19 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const escHtml = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   function paintChar() {
     const c = imp.res.char;
-    let h = '<h3>角色活動祈願</h3>';
-    h += `<div>已墊 <b>${Math.min(c.pity, 89)}</b> 抽` + (c.last ? `，上一顆五星是 ${escHtml(itemName(c.last.name))} (${escHtml(shortDate(c.last.time))})` : '，紀錄裡沒有五星') + '</div>';
-    h += c.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${c.guaranteed ? '有' : '沒有'}</b>${c.guaranteed ? ' (上次歪了常駐角色)' : ''}</div>`;
-    const range = c.radianceRange ? `可能是 ${c.radianceRange[0]}~${c.radianceRange[1]}，先填最可能的值，套用後可以自己修改。` : '';
-    if (!c.fiveCount) h += '<div>明光計數：紀錄裡沒有五星，維持原本的設定</div>';
+    let h = '<h3>캐릭터 이벤트 기원</h3>';
+    h += `<div>스택 <b>${Math.min(c.pity, 89)}</b>` + (c.last ? `, 지난 5성: ${escHtml(itemName(c.last.name))} (${escHtml(shortDate(c.last.time))})` : ', 기록에 5성 없음') + '</div>';
+    h += c.guaranteed == null ? '<div>확정: 기록으로는 알 수 없어 현재 설정 유지</div>' : `<div>확정: <b>${c.guaranteed ? '있음' : '없음'}</b>${c.guaranteed ? ' (지난번 상시 캐릭터로 픽뚫)' : ''}</div>`;
+    const range = c.radianceRange ? `${c.radianceRange[0]}~${c.radianceRange[1]}일 수 있습니다. 가장 가능성이 높은 값을 넣었으며 적용 후 직접 바꿀 수 있습니다.` : '';
+    if (!c.fiveCount) h += '<div>별빛 포착 카운트: 기록에 5성이 없어 현재 설정 유지</div>';
     else if (imp.rad === 'reading') {
-      h += `<div>明光計數：<b>${c.radiance}</b> <span class="est">(往前讀取紀錄推算中… 第 ${imp.radPage} 頁)</span></div>`;
-      h += '<div class="imp-skip"><button type="button" class="gbtn small light" id="impSkip"><span class="ic">»</span>跳過讀取明光</button><span class="est">現在按「套用」會用目前的推估值。</span></div>';
+      h += `<div>별빛 포착 카운트: <b>${c.radiance}</b> <span class="est">(이전 기록을 읽어 추정 중… ${imp.radPage}페이지)</span></div>`;
+      h += '<div class="imp-skip"><button type="button" class="gbtn small light" id="impSkip"><span class="ic">»</span>카운트 읽기 건너뛰기</button><span class="est">지금 「적용」을 누르면 현재 추정값을 씁니다.</span></div>';
     } else {
-      h += `<div>明光計數：<b>${c.radiance}</b></div>`;
-      h += '<div class="est">' + (c.radianceSure ? '依紀錄重播計數器模型推算，套用後仍可以自己修改。'
-        : imp.rad === 'skipped' ? '已跳過讀取，依目前讀到的紀錄推估，' + range
-        : '紀錄只保留約一年，最早那筆之前的計數不知道，' + range) + '</div>';
+      h += `<div>별빛 포착 카운트: <b>${c.radiance}</b></div>`;
+      h += '<div class="est">' + (c.radianceSure ? '기록으로 카운터 모델을 재현해 추정했습니다. 적용 후에도 직접 바꿀 수 있습니다.'
+        : imp.rad === 'skipped' ? '읽기를 건너뛰어 지금까지 읽은 기록으로 추정했습니다. ' + range
+        : '기록은 약 1년치만 남아 가장 오래된 기록 이전의 카운트는 알 수 없습니다. ' + range) + '</div>';
     }
     $('impChar').innerHTML = h;
   }
@@ -2193,8 +2194,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     paintChar();
     const w = r.weapon;
     let h = '<h3>무기 이벤트 기원</h3>';
-    h += `<div>已墊 <b>${Math.min(w.pity, 76)}</b> 抽` + (w.last ? `，上一把五星是 ${escHtml(itemName(w.last.name))} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `，${w.daysAgo} 天前` : ''})` : '，紀錄裡沒有五星') + '</div>';
-    h += w.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${w.guaranteed ? '有' : '沒有'}</b>${w.guaranteed ? ' (上次歪了常駐武器)' : ''}</div>`;
+    h += `<div>스택 <b>${Math.min(w.pity, 76)}</b>` + (w.last ? `, 지난 5성: ${escHtml(itemName(w.last.name))} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `, ${w.daysAgo}일 전` : ''})` : ', 기록에 5성 없음') + '</div>';
+    h += w.guaranteed == null ? '<div>확정: 기록으로는 알 수 없어 현재 설정 유지</div>' : `<div>확정: <b>${w.guaranteed ? '있음' : '없음'}</b>${w.guaranteed ? ' (지난번 상시 무기로 픽뚫)' : ''}</div>`;
     $('impWeap').innerHTML = h;
 
     // 超過 21 天 (一期的長度) 一定是之前的卡池，命定值已歸 0，不用再問
@@ -2213,15 +2214,15 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const msg = $('impMsg');
     msg.hidden = false;
     $('impRes').hidden = true;
-    if (!base) { msg.textContent = '找不到網址裡的 authkey，請貼上整串 https://gs.hoyoverse.com/...#/log 網址。'; return; }
+    if (!base) { msg.textContent = 'URL에서 authkey를 찾을 수 없습니다. https://gs.hoyoverse.com/...#/log URL 전체를 붙여넣어 주세요.'; return; }
     imp.busy = true; $('impGo').disabled = true;
     const token = ++imp.token;
     try {
       // 第一段：兩個卡池都讀到第一顆五星，墊抽和大保底就確定了
       const ch = makeReader(base, '301'), wp = makeReader(base, '302');
-      const show = (label) => (rd) => { msg.textContent = `讀取${label}… 第 ${rd.page} 頁，共 ${rd.all.length} 筆`; };
-      if (!(await readUntil(ch, (all) => all.some(isFive), token, show('角色池')))) return;
-      if (!(await readUntil(wp, (all) => all.some(isFive), token, show('武器池')))) return;
+      const show = (label) => (rd) => { msg.textContent = `${label} 읽는 중… ${rd.page}페이지, 총 ${rd.all.length}건`; };
+      if (!(await readUntil(ch, (all) => all.some(isFive), token, show('캐릭터 기원')))) return;
+      if (!(await readUntil(wp, (all) => all.some(isFive), token, show('무기 기원')))) return;
       imp.res = E.analyzeGachaLog(ch.all, wp.all);
       const wr = imp.res.weapon, wl = wr.last;
       imp.what = wl && wl.std ? 'std' : 'course';
@@ -2230,7 +2231,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       imp.skip = false;
       imp.rad = imp.res.char.fiveCount && !sure() && !ch.end ? 'reading' : 'done';
       imp.radPage = ch.page;
-      msg.textContent = '墊抽與保底讀取完成，確認下面的結果後按「套用」。';
+      msg.textContent = '스택과 확정을 읽었습니다. 아래 결과를 확인하고 「적용」을 누르세요.';
       paintImport();
       $('impRes').hidden = false;
       if (imp.rad !== 'reading') return;
@@ -2245,7 +2246,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       paintChar();
     } catch (e) {
       if (token !== imp.token) return;
-      if (imp.rad === 'reading') { imp.rad = 'skipped'; paintChar(); msg.textContent = '明光計數讀取中斷 (' + e.message + ')，墊抽與保底不受影響。'; }
+      if (imp.rad === 'reading') { imp.rad = 'skipped'; paintChar(); msg.textContent = '별빛 포착 카운트 읽기가 중단되었습니다 (' + e.message + '). 스택과 확정에는 영향이 없습니다.'; }
       else msg.textContent = e.message;
     } finally {
       if (token === imp.token) { imp.busy = false; $('impGo').disabled = false; }
@@ -2255,7 +2256,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   $('impChar').addEventListener('click', (e) => {
     if (!e.target.closest('#impSkip')) return;
     imp.skip = true;
-    const b = $('impSkip'); if (b) { b.disabled = true; b.lastChild.textContent = '停止中…'; }
+    const b = $('impSkip'); if (b) { b.disabled = true; b.lastChild.textContent = '중지 중…'; }
   });
   $('impOpen').addEventListener('click', () => {
     const dlg = $('impDlg');
@@ -2267,7 +2268,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   $('impWhat').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { imp.what = b.dataset.v; paintImport(); } });
   $('impWhen').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { imp.when = b.dataset.v; paintImport(); } });
   $('impDlg').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
-    const done = (ok) => { $('impCmdMsg').textContent = ok ? '指令已複製。' : '請手動選取指令複製。'; };
+    const done = (ok) => { $('impCmdMsg').textContent = ok ? '명령어를 복사했습니다.' : '명령어를 직접 선택해 복사해 주세요.'; };
     try { navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => done(true), () => done(false)); } catch (e) { done(false); }
   }));
   function paintOs(os) {
@@ -2350,9 +2351,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   var onRules = false;
   function paintShareBtn() {
     const has = !!(shareData && shareData.has);
-    $('resultImgLabel').textContent = onRules ? '分享流程圖' : '分享結果';
+    $('resultImgLabel').textContent = onRules ? '흐름도 공유' : '결과 공유';
     $('resultImgBtn').disabled = !onRules && !has;
-    $('resultImgBtn').title = onRules || has ? '' : '先在左側設定想抽的角色或武器';
+    $('resultImgBtn').title = onRules || has ? '' : '먼저 왼쪽에서 뽑을 캐릭터나 무기를 설정하세요';
   }
   function showTab(name) {
     const rules = name === 'rules';
@@ -2388,12 +2389,12 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!has || $('tuBox').hidden || opt.topup.units <= 0) { box.hidden = true; return; }
     const item = (lab, n) => {
       const u = unitsFor(opt.topup, n);
-      const body = u === 0 ? '<span class="ok">免費就夠了</span>'
-        : u == null ? '超過 ' + TOPUP.max + ' 單'
-        : `至少課 <button type="button" class="chip" data-u="${u}" title="把課金設成 ${unitTxt(u)} 單">${unitTxt(u)} 單</button> NT$${fmt(u * TOPUP.price)}${opt.topup.units >= u ? ' <span class="ok">✓ 已達到</span>' : ''}`;
-      return `<span class="it">${lab} (${fmt(n)} 抽)：${body}</span>`;
+      const body = u === 0 ? '<span class="ok">무과금으로 충분</span>'
+        : u == null ? TOPUP.max + '회 초과'
+        : `최소 <button type="button" class="chip" data-u="${u}" title="과금을 ${unitTxt(u)}회로 설정">${unitTxt(u)}회</button> NT$${fmt(u * TOPUP.price)}${opt.topup.units >= u ? ' <span class="ok">✓ 달성</span>' : ''}`;
+      return `<span class="it">${lab} (${fmt(n)}회): ${body}</span>`;
     };
-    box.innerHTML = item('一半機率', st.p50) + item('九成機率', st.p90);
+    box.innerHTML = item('50% 확률', st.p50) + item('90% 확률', st.p90);
     box.hidden = false;
   }
   $('tuNeed').addEventListener('click', (e) => {
@@ -2404,14 +2405,14 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   function render() {
     const opt = read();
     if (!opt.manual && document.activeElement !== $('bTotal')) $('bTotal').value = opt.free;
-    $('budgetEq').textContent = '(約 ' + fmt(opt.free * 160) + ' 原石)';
+    $('budgetEq').textContent = '(원석 약 ' + fmt(opt.free * 160) + '개)';
     const tu = opt.topup, tuPulls = opt.budget - opt.free;
     $('tuEq').innerHTML = tu.units > 0
-      ? `NT$<b>${fmt(tu.units * TOPUP.price)}</b>，約 ${fmt(tu.crystals)} 創世結晶，<b>+${fmt(tuPulls)}</b> 抽`
-      : '每單 NT$3,290，約 +50 抽 (首儲那單 +81 抽)';
+      ? `NT$<b>${fmt(tu.units * TOPUP.price)}</b>, 창세의 결정 약 ${fmt(tu.crystals)}개, <b>+${fmt(tuPulls)}</b>회`
+      : '1회 NT$3,290, 약 +50회 (첫 충전 +81회)';
     $('tuMinus').disabled = tu.units <= 0;
     $('tuPlus').disabled = tu.units >= TOPUP.max;
-    $('tuState').textContent = tu.units > 0 ? unitTxt(tu.units) + ' 單 · +' + fmt(tuPulls) + ' 抽' : '未計入';
+    $('tuState').textContent = tu.units > 0 ? unitTxt(tu.units) + '회 · +' + fmt(tuPulls) + '회' : '미반영';
     $('tuState').classList.toggle('on', tu.units > 0);
     $('orderReset').hidden = opt.isDefaultOrder;
     paintAdvice(opt.weapon);
@@ -2424,46 +2425,46 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const raw = useNet ? E.stats(res.total) : st;
     const has = res.rows.length > 0;
     const off = useNet && raw.mean > 0 ? (st.mean / raw.mean) * 10 : 10;
-    $('rfState').textContent = useNet ? (has ? '已計入 · 約 ' + fmt(raw.mean - st.mean) + ' 抽' : '已計入') : '未計入';
+    $('rfState').textContent = useNet ? (has ? '반영 · 약 ' + fmt(raw.mean - st.mean) + '회' : '반영') : '미반영';
     $('rfState').classList.toggle('on', useNet);
-    $('thMean').textContent = '需準備 (平均)';
-    $('thBudget').innerHTML = '<span class="nw">' + fmt(opt.budget) + ' 抽內</span><span class="nw">達成率</span>';
-    $('chartTitle').textContent = '準備幾抽能達成目標';
+    $('thMean').textContent = '필요 (평균)';
+    $('thBudget').innerHTML = '<span class="nw">' + fmt(opt.budget) + '회 내</span> <span class="nw">달성률</span>';
+    $('chartTitle').textContent = '목표 달성에 필요한 횟수';
     const pB = st.within(opt.budget);
     const short = Math.max(0, Math.ceil(st.mean) - opt.budget);
 
     $('summary').innerHTML = has ? `
-      <div class="stat hero"><span class="k">期望需準備抽數</span><span class="v">${fmt(st.mean)}<small>抽</small></span><span class="s">約 ${fmt(st.mean * 160)} 原石</span></div>
-      <div class="stat"><span class="k">一半機率在</span><span class="v">${fmt(st.p50)}<small>抽內</small></span><span class="s">一成機率在 ${fmt(st.p10)} 抽內</span></div>
-      <div class="stat"><span class="k">九成機率在</span><span class="v">${fmt(st.p90)}<small>抽內</small></span><span class="s">最壞情況 ${fmt(st.max)} 抽</span></div>
-      <div class="stat goal"><span class="k">預算 ${fmt(opt.budget)} 抽的達成率</span><span class="v" style="color: var(--${meterClass(pB)})">${pctTxt(pB)}</span><span class="s">${short > 0 ? '距離期望還差 ' + fmt(short) + ' 抽' : '已超過期望抽數'}</span>${tuPulls > 0 ? `<span class="s">含課金 ${fmt(tuPulls)} 抽，課金前 ${pctTxt(st.within(opt.free))}</span>` : ''}</div>${useNet ? `<p class="sum-note">已扣掉抽卡過程拿回的星輝 (約 ${fmt(raw.mean - st.mean)} 抽)</p>` : ''}`
-      : `<div class="stat" style="grid-column: 1 / -1"><span class="k">尚未設定目標</span><span class="s">在左側選擇想抽的角色或武器數量。</span></div>`;
+      <div class="stat hero"><span class="k">필요 횟수 기댓값</span><span class="v">${fmt(st.mean)}<small>회</small></span><span class="s">원석 약 ${fmt(st.mean * 160)}개</span></div>
+      <div class="stat"><span class="k">50% 확률로</span><span class="v">${fmt(st.p50)}<small>회 이내</small></span><span class="s">10% 확률로 ${fmt(st.p10)}회 이내</span></div>
+      <div class="stat"><span class="k">90% 확률로</span><span class="v">${fmt(st.p90)}<small>회 이내</small></span><span class="s">최악의 경우 ${fmt(st.max)}회</span></div>
+      <div class="stat goal"><span class="k">예산 ${fmt(opt.budget)}회 달성률</span><span class="v" style="color: var(--${meterClass(pB)})">${pctTxt(pB)}</span><span class="s">${short > 0 ? '기댓값까지 ' + fmt(short) + '회 부족' : '기댓값 이상'}</span>${tuPulls > 0 ? `<span class="s">과금 ${fmt(tuPulls)}회 포함, 과금 전 ${pctTxt(st.within(opt.free))}</span>` : ''}</div>${useNet ? `<p class="sum-note">뽑는 동안 돌려받는 별빛을 뺐습니다 (약 ${fmt(raw.mean - st.mean)}회)</p>` : ''}`
+      : `<div class="stat" style="grid-column: 1 / -1"><span class="k">목표 미설정</span><span class="s">왼쪽에서 뽑을 캐릭터나 무기 수를 고르세요.</span></div>`;
 
     const [W1, W2] = opt.weapon.targets, WT = W1 + W2;
     const shareRows = [];
     const rowsHtml = res.rows.map((r, i) => {
       const s = E.stats(useNet ? r.net : r.dist);
       const p = s.within(opt.budget);
-      const cons = r.n - 1 === 6 ? '滿命' : (r.n - 1) + ' 命';
+      const cons = r.n - 1 === 6 ? '풀돌' : r.n === 1 ? '명함' : (r.n - 1) + '돌';
       let tag, text;
       if (r.kind === 'char') {
         tag = cons;
-        text = opt.two.ch ? (r.who === 'd' ? '角色二' : '角色一') + '第 ' + r.n + ' 隻' : '第 ' + r.n + ' 隻角色';
+        text = opt.two.ch ? (r.who === 'd' ? '캐릭터 2' : '캐릭터 1') + ' ' + r.n + '번째' : '캐릭터 ' + r.n + '번째';
       } else if (opt.two.wp) {
         // 兩把都要時，先到手的是哪一把由運氣決定，所以只算第幾把「還需要的」UP 武器
         tag = r.n + '/' + WT;
-        text = r.n === WT ? '兩把武器全部到齊' : '第 ' + r.n + ' 把需要的 UP 武器';
+        text = r.n === WT ? '두 무기 모두 완성' : '필요한 픽업 무기 ' + r.n + '번째';
       } else {
-        tag = '精 ' + r.n;
-        text = W1 > 0 ? '第 ' + r.n + ' 把武器' : '另一把 UP 第 ' + r.n + ' 把';
+        tag = r.n + '재련';
+        text = W1 > 0 ? '무기 ' + r.n + '번째' : '다른 픽업 ' + r.n + '번째';
       }
       const kind = r.kind === 'char' ? 'c' : 'w';
       const label = `<span class="tag"><i class="${kind}">${tag}</i><span class="tx">${text}</span></span>`;
       shareRows.push({ kind, tag, text, mean: s.mean, p50: s.p50, p90: s.p90, max: s.max, p });
-      return `<tr data-k="${r.who}"><td><span class="row-head"><button type="button" class="grip" data-i="${i}" aria-label="調整順序：拖動，或按上下鍵移動"></button>${label}</span></td><td class="num">${fmt(s.mean)}</td><td class="num">${fmt(s.p90)}</td><td class="num">${fmt(s.max)}</td>
+      return `<tr data-k="${r.who}"><td><span class="row-head"><button type="button" class="grip" data-i="${i}" aria-label="순서 변경: 드래그하거나 위아래 키로 이동"></button>${label}</span></td><td class="num">${fmt(s.mean)}</td><td class="num">${fmt(s.p90)}</td><td class="num">${fmt(s.max)}</td>
         <td><span class="meter ${meterClass(p)}"><span class="bar"><b style="width:${(p * 100).toFixed(1)}%"></b></span><em>${pctTxt(p)}</em></span></td></tr>`;
     }).join('');
-    $('tbody').innerHTML = rowsHtml || `<tr><td colspan="5" style="text-align:left;color:var(--muted)">還沒有目標。</td></tr>`;
+    $('tbody').innerHTML = rowsHtml || `<tr><td colspan="5" style="text-align:left;color:var(--muted)">아직 목표가 없습니다.</td></tr>`;
 
     current = { st, budget: opt.budget, free: opt.free, has };
     paintNeed(opt, st, has);
@@ -2521,7 +2522,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       const t = el('text', { x: X(x), y: H - m.b + 18, 'text-anchor': 'middle' }); t.textContent = x;
     }
     const tEnd = el('text', { x: X(xMax), y: H - m.b + 18, 'text-anchor': 'middle', 'font-weight': 700 }); tEnd.textContent = xMax;
-    const unit = el('text', { x: W - 2, y: H - m.b + 18, 'text-anchor': 'end' }); unit.textContent = '抽數';
+    const unit = el('text', { x: W - 2, y: H - m.b + 18, 'text-anchor': 'end' }); unit.textContent = '횟수';
 
     // 曲線與預算內面積
     let d = `M ${X(0)} ${Y(0)}`;
@@ -2551,7 +2552,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       // 機率一行、抽數一行，都用粗體
       const t = el('text', { x: X(n) + 6, y: Y(st.within(n)) + 14, 'font-weight': 700, style: 'fill:' + c('--ink') });
       const a = el('tspan', { x: X(n) + 6 }, t); a.textContent = lab;
-      const b = el('tspan', { x: X(n) + 6, dy: 14 }, t); b.textContent = n + ' 抽';
+      const b = el('tspan', { x: X(n) + 6, dy: 14 }, t); b.textContent = n + '회';
     });
 
     // 預算線：課金前畫虛線，加上課金後畫實線；超出 x 軸時在右邊界標示
@@ -2561,13 +2562,13 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     };
     if (free < budget && free <= xMax) {
       el('line', { x1: X(free), x2: X(free), y1: m.t + 22, y2: Y(0), stroke: c('--ink'), 'stroke-width': 1.3, 'stroke-dasharray': '4 4' });
-      if (budget > xMax || X(budget) - X(free) > 70) label(X(free) - 6, m.t + 30, '課金前 ' + free, 'end');
+      if (budget > xMax || X(budget) - X(free) > 70) label(X(free) - 6, m.t + 30, '과금 전 ' + free, 'end');
     }
     if (budget <= xMax) {
       el('line', { x1: X(budget), x2: X(budget), y1: m.t - 4, y2: Y(0), stroke: c('--ink'), 'stroke-width': 1.5 });
       // 「預算 N 抽」放在預算線正上方，太靠左右邊界時往內推
       const bl = el('text', { x: X(budget), y: m.t - 10, 'text-anchor': 'middle', 'font-weight': 700, style: 'fill:' + c('--ink') });
-      bl.textContent = '預算 ' + budget + ' 抽';
+      bl.textContent = '예산 ' + budget + '회';
       const hw = (bl.getComputedTextLength ? bl.getComputedTextLength() : 80) / 2;
       bl.setAttribute('x', Math.max(m.l + hw, Math.min(W - 2 - hw, X(budget))));
       // 預算和曲線的交點：曲線左上方是空白，標籤預設放左邊，太靠左才放右邊
@@ -2575,9 +2576,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       el('circle', { cx: X(budget), cy: by, r: 5, fill: c('--ink'), stroke: c('--surface'), 'stroke-width': 2 });
       const left = X(budget) - 110 > m.l;
       const bt = el('text', { x: X(budget) + (left ? -10 : 10), y: by - 8, 'text-anchor': left ? 'end' : 'start', 'font-weight': 700, style: 'fill:' + c('--ink') + ';paint-order:stroke;stroke:' + c('--surface') + ';stroke-width:4px' });
-      bt.textContent = budget + ' 抽 · ' + pctTxt(pb);
+      bt.textContent = budget + '회 · ' + pctTxt(pb);
     } else {
-      label(W - 2, m.t - 10, '預算 ' + budget + ' 抽 →', 'end');
+      label(W - 2, m.t - 10, '예산 ' + budget + '회 →', 'end');
     }
 
     const hover = el('g', { visibility: 'hidden' });
@@ -2599,7 +2600,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     geom.hover.setAttribute('visibility', 'visible');
     const tip = $('tip');
     tip.hidden = false;
-    tip.textContent = n + ' 抽內：' + pctTxt(p) + ' (' + fmt(n * 160) + ' 原石)';
+    tip.textContent = n + '회 이내: ' + pctTxt(p) + ' (원석 ' + fmt(n * 160) + '개)';
     const scale = rect.width / geom.W;
     tip.style.left = Math.max(70, Math.min(rect.width - 70, geom.X(n) * scale)) + 'px';
     tip.style.top = geom.Y(p) * scale + 'px';
@@ -2614,19 +2615,19 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const waitState = { pool: 'char', view: 'pmf' };
   let wgeom = null;
   const VIEW_DESC = {
-    hazard: '條件機率：前面一直沒出金的人，在這一抽出金的比例。',
-    pmf: '首金分布：下一顆五星剛好落在第幾抽的機率，每根柱子是一抽。',
-    cdf: '累計出金率：到這一抽為止已經出金的比例。',
+    hazard: '회차별 확률: 그때까지 5성이 안 나온 사람 중 이번 회차에 5성이 나오는 비율.',
+    pmf: '첫 5성 분포: 다음 5성이 정확히 몇 번째에 나올 확률. 막대 하나가 1회입니다.',
+    cdf: '누적 획득률: 이번 회차까지 5성이 나온 비율.',
     up: '',
   };
   // 首個 UP 的說明依卡池和保底狀態不同
   function upDesc(md) {
     if (md.isChar) return md.sure
-      ? '首個 UP：抽到第一隻當期 UP 角色的抽數分布。' + ($('chG').checked ? '目前是大保底，下一顆五星必定是 UP' : '明光計數 3，下一顆五星必定觸發捕獲明光') + '，所以只有一個峰。'
-      : '首個 UP：抽到第一隻當期 UP 角色的抽數分布。左邊的峰是第一顆五星就是 UP，右邊的峰是先歪了常駐，要再等一顆五星。';
+      ? '첫 픽업: 첫 픽업 캐릭터를 뽑기까지의 횟수 분포. ' + ($('chG').checked ? '지금은 확정이라 다음 5성은 반드시 픽업' : '카운트가 3이라 다음 5성에서 반드시 별빛 포착이 발동') + '이므로 봉우리가 하나뿐입니다.'
+      : '첫 픽업: 첫 픽업 캐릭터를 뽑기까지의 횟수 분포. 왼쪽 봉우리는 첫 5성이 픽업인 경우, 오른쪽 봉우리는 먼저 상시 캐릭터로 픽뚫이 나서 5성을 한 번 더 기다리는 경우입니다.';
     return md.sure
-      ? '首個 UP：抽到第一把定軌武器的抽數分布。命定值是 1，下一把五星必定是定軌，所以只有一個峰。'
-      : '首個 UP：抽到第一把定軌武器的抽數分布。左邊的峰是第一把五星就是定軌，右邊的峰是先抽到另一把 UP 或常駐，命定值變 1 後下一把必定是定軌。';
+      ? '첫 픽업: 첫 지정 무기를 뽑기까지의 횟수 분포. 운명 포인트가 1이라 다음 5성은 반드시 지정한 무기이므로 봉우리가 하나뿐입니다.'
+      : '첫 픽업: 첫 지정 무기를 뽑기까지의 횟수 분포. 왼쪽 봉우리는 첫 5성이 지정 무기인 경우, 오른쪽 봉우리는 먼저 다른 픽업이나 상시 무기가 나와 운명 포인트가 1이 된 뒤 다음 5성에서 반드시 지정 무기가 나오는 경우입니다.';
   }
 
   function setupSeg(id, key) {
@@ -2701,7 +2702,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const md = waitModel();
     const { max, pity, pmf, cdf } = md;
     const view = waitState.view;
-    $('waitDesc').textContent = (view === 'up' ? upDesc(md) : VIEW_DESC[view]) + (pity > 0 ? ' 目前從已墊 ' + pity + ' 抽開始算。' : '');
+    $('waitDesc').textContent = (view === 'up' ? upDesc(md) : VIEW_DESC[view]) + (pity > 0 ? ' 현재 스택 ' + pity + '부터 계산합니다.' : '');
     if (view === 'up') { drawUp(md); return; }
 
     const W = Math.max(320, Math.round($('waitBox').clientWidth || 800));
@@ -2735,7 +2736,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const soft = md.isChar ? 74 : 63;
     el('line', { x1: X(soft) - slot / 2, x2: X(soft) - slot / 2, y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-dasharray': '3 4', 'stroke-width': 1 }, svg2);
     const st = el('text', { x: X(soft) - slot / 2 - 6, y: m.t + 12, 'text-anchor': 'end' }, svg2);
-    st.textContent = '第 ' + soft + ' 抽起升高';
+    st.textContent = soft + '회부터 상승';
 
     if (view === 'pmf') {
       const bw = Math.max(1, slot * 0.72);
@@ -2756,7 +2757,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     }
     if (pity > 0) {
       el('rect', { x: m.l, y: m.t, width: pity * slot, height: Y(0) - m.t, fill: c('--muted'), 'fill-opacity': 0.08 }, svg2);
-      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '已墊 ' + pity + ' 抽';
+      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '스택 ' + pity;
     }
     const hover = el('g', { visibility: 'hidden' }, svg2);
     el('line', { y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-width': 1 }, hover);
@@ -2768,10 +2769,10 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     for (let n = 1; n <= max; n++) if (pmf[n] > pmf[pk]) pk = n;
     const mid = md.isChar ? 80 : 70;
     const facts = [
-      ['平均第', Math.round(md.mean * 10) / 10 + ' 抽出金'],
-      ['首金峰值', '第 ' + pk + ' 抽 ' + (pmf[pk] * 100).toFixed(2) + '%'],
-      ['第 ' + mid + ' 抽前已出金', pctTxt(cdf[mid])],
-      [md.isChar ? '第 89 抽條件機率' : '第 76 抽條件機率', (md.hz(max - 1) * 100).toFixed(1) + '%'],
+      ['평균', Math.round(md.mean * 10) / 10 + '회째 5성'],
+      ['최빈값', pk + '회째 ' + (pmf[pk] * 100).toFixed(2) + '%'],
+      [mid + '회까지 5성', pctTxt(cdf[mid])],
+      [md.isChar ? '89회째 확률' : '76회째 확률', (md.hz(max - 1) * 100).toFixed(1) + '%'],
     ];
     $('waitFacts').innerHTML = facts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('');
   }
@@ -2810,8 +2811,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!md.sure && max < umax) {
       const bx = m.l + max * slot;
       el('line', { x1: bx, x2: bx, y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-dasharray': '3 4', 'stroke-width': 1 }, svg2);
-      const t1 = el('text', { x: bx - 6, y: m.t + 12, 'text-anchor': 'end' }, svg2); t1.textContent = (md.isChar ? '第一顆就是 UP ' : '第一把就是定軌 ') + pctTxt(md.first);
-      const t2 = el('text', { x: bx + 6, y: m.t + 12, 'text-anchor': 'start' }, svg2); t2.textContent = (md.isChar ? '先歪' : '先抽到別把') + ' ' + pctTxt(1 - md.first);
+      const t1 = el('text', { x: bx - 6, y: m.t + 12, 'text-anchor': 'end' }, svg2); t1.textContent = (md.isChar ? '첫 5성이 픽업 ' : '첫 5성이 지정 무기 ') + pctTxt(md.first);
+      const t2 = el('text', { x: bx + 6, y: m.t + 12, 'text-anchor': 'start' }, svg2); t2.textContent = (md.isChar ? '먼저 픽뚫' : '먼저 다른 무기') + ' ' + pctTxt(1 - md.first);
     }
     const bw = Math.max(1, slot * 0.72);
     for (let n = 1; n <= umax; n++) {
@@ -2820,7 +2821,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     }
     if (pity > 0) {
       el('rect', { x: m.l, y: m.t, width: pity * slot, height: Y(0) - m.t, fill: c('--muted'), 'fill-opacity': 0.08 }, svg2);
-      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '已墊 ' + pity + ' 抽';
+      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '스택 ' + pity;
     }
     const hover = el('g', { visibility: 'hidden' }, svg2);
     el('line', { y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-width': 1 }, hover);
@@ -2828,11 +2829,11 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     wgeom = { W, m, slot, max: umax, X, Y, val: (n) => upmf[n], hover, md };
     const q = (p) => { for (let n = 1; n <= umax; n++) if (ucdf[n] >= p) return n; return umax; };
     const facts = [
-      ['平均第', Math.round(md.umean * 10) / 10 + ' 抽'],
-      ['一半機率在', q(0.5) + ' 抽內'],
-      ['九成機率在', q(0.9) + ' 抽內'],
-      ['最壞情況', umax + ' 抽'],
-      ['機率最高', '第 ' + pkN + ' 抽 ' + (pk * 100).toFixed(2) + '%'],
+      ['평균', Math.round(md.umean * 10) / 10 + '회째'],
+      ['50% 확률로', q(0.5) + '회 이내'],
+      ['90% 확률로', q(0.9) + '회 이내'],
+      ['최악의 경우', umax + '회'],
+      ['최빈값', pkN + '회째 ' + (pk * 100).toFixed(2) + '%'],
     ];
     $('waitFacts').innerHTML = facts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('');
   }
@@ -2851,8 +2852,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const tip = $('tip2');
     tip.hidden = false;
     tip.textContent = md.up
-      ? '第 ' + n + ' 抽\n首個 UP 落在這抽 ' + (md.upmf[n] * 100).toFixed(2) + '%\n到這抽已拿到 ' + pctTxt(md.ucdf[n])
-      : '第 ' + n + ' 抽\n條件機率 ' + (Math.min(1, md.hz(n)) * 100).toFixed(1) + '%\n首金 ' + (md.pmf[n] * 100).toFixed(2) + '%\n累計 ' + pctTxt(md.cdf[n]);
+      ? n + '회째\n첫 픽업이 이번 회차 ' + (md.upmf[n] * 100).toFixed(2) + '%\n이번 회차까지 획득 ' + pctTxt(md.ucdf[n])
+      : n + '회째\n확률 ' + (Math.min(1, md.hz(n)) * 100).toFixed(1) + '%\n이번에 5성 ' + (md.pmf[n] * 100).toFixed(2) + '%\n누적 ' + pctTxt(md.cdf[n]);
     const scale = rect.width / wgeom.W;
     tip.style.left = Math.max(60, Math.min(rect.width - 60, wgeom.X(n) * scale)) + 'px';
     tip.style.top = Math.max(40, wgeom.Y(wgeom.val(n)) * scale) + 'px';
@@ -3158,7 +3159,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const cv = document.createElement('canvas');
     let ctx = cv.getContext('2d');
     // 先載入畫圖要用的字型 (Google Fonts 的中文字是分段載入的，要指定實際會用到的字)
-    const sample = '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣노높누눌느는늘능늦니닌다단닫달당대더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫라락래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼부분붙브비빌빛빼뺀뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씩아안않압았앱야약양어얻업없었엉에여역연열엽였영예오올옵와왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작장재저적전절점접정제져조종주준줄줍중증지직집째쪽차착창채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟후휴흐히，0123456789+−%';
+    const sample = '·»…→↓↗−≡✓✦⧉「」가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣네년노높누눌느는늘능늦니닌다단닫달당대댓더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫뛰라락람래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마막만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼봉부분붙브비빈빌빛빼뺀뺐뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씁씩아악안않알압았앱야약양어얻업없었엉에여역연열엽였영예오온올옵와완왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작잠장재저적전절점접정제져조족종주준줄줍중증지직집째쪽차착창찾채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판패페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟효후휴흐히0123456789+−%';
     try {
       await Promise.race([
         Promise.all([`800 52px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map((f) => document.fonts.load(f, sample))),
@@ -3367,7 +3368,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function renderFlowShare() {
     try {
       await Promise.race([
-        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·…→↓↗−≡✦⧉「」一優卡原器大平後抽最析棵概樹武池洞漏率略神策衡解重가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣노높누눌느는늘능늦니닌다단닫달당대더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫라락래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼부분붙브비빌빛빼뺀뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씩아안않압았앱야약양어얻업없었엉에여역연열엽였영예오올옵와왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작장재저적전절점접정제져조종주준줄줍중증지직집째쪽차착창채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟후휴흐히，0123456789+−%'))),
+        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·»…→↓↗−≡✓✦⧉「」가각간갑값강같개거건검것게겠격결경계고곡골공과관교구국권궤귀규균그금급기길깅까꾸꿀뀌끄끔끝나난날남났내너널넣네년노높누눌느는늘능늦니닌다단닫달당대댓더던덜데델도돌동되된됨됩두둔둘뒤드득든들듭디딩때떻뚫뛰라락람래략량러레려력련령로록뢰료류률르른를름릅리릭릴립링마막만많맞매머먼며면명몇모목못무물뮤뮬므미및바밖반받발밝방배버번법벤변별보복본볼봉부분붙브비빈빌빛빼뺀뺐뽑뿐사삭산삼상새색서석선설성세션소속손수순숫스습슷승시식신실싶쌓쓰쓸씁씩아악안않알압았앱야약양어얻업없었엉에여역연열엽였영예오온올옵와완왔왼요용우운워원웨위유율으은을음의이인일읽임입있자작잠장재저적전절점접정제져조족종주준줄줍중증지직집째쪽차착창찾채처천첫체초총최추축출충취치칙친침카캐캡커켜켭코크큰클큼키킨탕택탭터트티파판패페평포폰폴표풀품풉프픽필하한할함합항해했행향허현형호화확환회획횟효후휴흐히0123456789+−%'))),
         new Promise((r) => setTimeout(r, 3000)),
       ]);
     } catch (e) {}

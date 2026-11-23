@@ -1656,6 +1656,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   'use strict';
   const E = window.GachaEngine;
   const $ = (id) => document.getElementById(id);
+  // 角色、武器名稱一律是繁中 (常駐判斷與祈願紀錄 lang=zh-tw 都用繁中比對)，其他語言的網頁用 build.py 帶入的對照表顯示當地名稱
+  const NAME_MAP = {"降臨之劍":"降臨の剣","且住亭御咄":"玉響停の御噺","漩流頌歌":"旋流の讃美歌","便攜動力鋸":"携帯型チェーンソー","幸運兒":"幸運","琳妮特":"リネット","米提亞":"ミティヤ","織月者的曙色":"月紡ぎの曙光","無垠蔚藍之歌":"果てなき紺碧の唄","霜雪誓約":"霜雪の契","菈烏瑪":"ラウマ","灰河渡手":"サーンドルの渡し守","超越之匙":"超越の鍵","坎蒂絲":"キャンディス","乘浪的迴旋":"波乗りの旋回","追憶之注連":"追憶のしめ縄","萬能鑰匙":"万能の鍵","天空之傲":"天空の傲","寒息":"氷の吐息","流浪大地的樂團":"大地を流浪する楽団","多莉":"ドリー","碧落之瓏":"碧落の瓏","冒險家":"冒険者","天空之翼":"天空の翼","回聲之林夜話":"残響の森で囁かれる夜話","托馬":"トーマ","妮露":"ニィロウ","斫峰之刃":"斬山の刃","黑岩刺槍":"黒岩の突槍","學徒筆記":"生徒ノート","白辰之環":"白辰の輪","長夜之誓":"長き夜の誓い","優菈":"エウルア","海淵終曲":"海淵のフィナーレ","決鬥之槍":"死闘の槍","渡過烈火的賢人":"烈火を渡る賢者","岩峰巡歌":"岩峰を巡る歌","訓練大劍":"訓練用大剣","天光的紡琴":"天光のリュート","飾金之夢":"金メッキの夢","凱亞":"ガイア","瑪拉妮":"ムアラニ","塔利雅":"ダリア","翡玉法球":"翡玉法珠","雷電將軍":"雷電将軍","匣裡日月":"匣中日月","群王局戲":"諸王の対局","風花之頌":"風花の頌歌","災悔":"災憾","羅網勾針":"羅網の針","熾烈的炎之魔女":"燃え盛る炎の魔女","亞蘿伊":"アーロイ","帷間夜曲":"帳の夜曲","霜結的誓金枝":"霜契の金枝","聖顯之鑰":"聖顕の鍵","燼城勇者繪卷":"灰燼の都に立つ英雄の絵巻","靜水流湧之輝":"静水流転の輝き","「究極霸王超級魔劍」":"「スーパーアルティメット覇王魔剣」","金律鑄影":"シンフォニーの鋳影","天空之脊":"天空の脊","謐音吹哨":"静謐の笛","迪希雅":"ディシア","天空之刃":"天空の刃","黑岩緋玉":"黒岩の緋玉","不滅月華":"不滅の月華","戰狂":"狂戦士","未竟的遐思":"遂げられなかった想い","迪奧娜":"ディオナ","西風劍":"西風剣","白湖冬羽":"白銀の湖を舞う翼","星鋒劍":"星鋒の剣","綴花之翎":"花飾りの羽","基尼奇":"キィニチ","薙草之稻光":"草薙の稲光","蒼紋角杯":"蒼紋の角杯","葦海信標":"葦海の標","紡夜天鏡":"夜を紡ぐ天鏡","祭禮弓":"祭礼の弓","被憐愛的少女":"愛される少女","深林的記憶":"深林の記憶","溫迪":"ウェンティ","沐浴龍血的劍":"龍血を浴びた剣","反曲弓":"リカーブボウ","祭火之人":"火祭りの人","黃金劇團":"黄金の劇団","克洛琳德":"クロリンデ","希諾寧":"シロネン","狼的武功歌":"狼の武勲詩","最初的大魔術":"始まりの大魔術","鹿野院平藏":"鹿野院平蔵","愛諾":"アイノ","黑岩斬刀":"黒岩の斬刀","鐵尖槍":"鉄尖槍","䴉穿之喙":"トキの嘴","腐殖之劍":"腐植の剣","蒼翠獵弓":"蒼翠の狩猟弓","絕緣之旗印":"絶縁の旗印","赤月之形":"赤月のシルエット","寸心餘響":"胸中の谺","竭澤":"竭沢","守護之心":"守護の心","夏沃蕾":"シュヴルーズ","阿蕾奇諾":"アルレッキーノ","萬世流湧大典":"久遠流転の大典","流放者":"亡命者","遊醫":"医者","昔日宗室之儀":"旧貴族のしつけ","安柏":"アンバー","愛可菲":"エスコフィエ","艾梅莉埃":"エミリエ","朏魄含光":"三日月の含光","撼地者":"アースシェイカー","龍脊長槍":"ドラゴンスピア","冷寂迸音":"冷寂の音","磐岩結綠":"磐岩結緑","瑪海菈的水色":"マカイラの水色","祭禮殘章":"祭礼の断片","試作金珀":"金珀·試作","天目影打刀":"天目影打","船塢長劍":"船渠剣","瑪薇卡":"マーヴィカ","溢彩心念":"ヴィヴィッド・ハート","琴":"ジン","雅珂達":"ヤフォダ","破魔之弓":"破魔の弓","星鷲赤羽":"星鷲の紅き羽","懸黎千鈞":"千鈞懸黎","血紅之證":"紅血の証","伊法":"イファ","飛天大御劍":"飛天大御剣","菲米尼":"フレミネ","異世界行記":"異世界旅行記","希格雯":"シグウィン","布倫妮":"プルーネ","祭禮劍":"祭礼の剣","松籟響起之時":"松韻の響く頃","山王長牙":"山の王の長牙","木棉之環":"ヤシュチェの環","絲柯克":"スカーク","傭兵重劍":"傭兵の重剣","銀釭":"銀灯","水仙之夢":"水仙の夢","流浪的晚星":"彷徨える星","試作星鐮":"星鎌·試作","暗巷獵手":"ダークアレイの狩人","勘探鑽機":"プロスペクタードリル","貫虹之槊":"破天の槍","塵光七諭":"塵と光の七つの誓約","萊依拉":"レイラ","艾爾海森":"アルハイゼン","奇偶·男性":"ドール（男）","蒼古自由之誓":"蒼古なる自由への誓い","血染荒城":"血染めの荒れ地","獵弓":"狩猟弓","波亂月白經津":"波乱月白経津","奇蹟":"奇跡","學士":"学者","銀劍":"銀の剣","逐影獵人":"ファントムハンター","吃虎魚刀":"チ虎魚の刀","水仙十字之劍":"水仙十字の剣","秘星典諭":"秘星の聖典","掠食者":"プレデター","笛劍":"笛の剣","焚曜千陽":"千烈の日輪","匣裡滅辰":"匣中滅龍","蘿莎莉亞":"ロサリア","鎮山之釘":"鎮山の釘","黑岩戰弓":"黒岩の戦弓","黑曜秘典":"黒曜の秘典","西風大劍":"西風大剣","狼的末路":"狼の末路","鋼輪弓":"リングボウ","哥倫比婭":"コロンビーナ","染血的騎士道":"血染めの騎士道","五郎":"ゴロー","歐洛倫":"オロルン","阿貝多":"アルベド","瑤瑤":"ヨォーヨ","米卡":"ミカ","流月針":"流月の針","宗室獵槍":"旧貴族猟槍","口袋魔導書":"ポケット魔導書","班尼特":"ベネット","彌堅骨":"ストロング・ボーン","神射手之誓":"シャープシューターの誓い","白影劍":"白影の剣","雲堇":"雲菫","鶴鳴餘音":"鶴鳴の余韻","葉洛亞":"イルーガ","試作斬岩":"斬岩·試作","祭禮大劍":"祭礼の大剣","峽灣長歌":"フィヨルドの歌","護摩之杖":"護摩の杖","綺良良":"綺良々","黑纓槍":"黒纓槍","沙中偉賢的對答":"砂中の賢者達の問答","阿莫斯之弓":"アモスの弓","薇斯納":"ヴェスナ","鐵影闊劍":"鉄影段平","救贖之斬":"救済の剣","凝雪沉心":"雪に沈む心","碩果鉤":"実りの鉤鉈","莉奈婭":"リンネア","奇偶·女性":"ドール（女）","宗室長劍":"旧貴族長剣","絕弦":"絶弦","飛雷之弦振":"飛雷の鳴弦","紡月的夜歌":"月を紡ぐ夜の歌","提納里":"ティナリ","茜特菈莉":"シトラリ","無鋒劍":"無鋒の剣","無工之劍":"無工の剣","柔燈輓歌":"ルミドゥースの挽歌","圖萊杜拉的回憶":"トゥライトゥーラの記憶","晨星與月的曉歌":"暁の星と月の歌","赤角石潰杵":"赤角石塵滅砕","戍望謠歌":"遠望の歌","蒼白之火":"蒼白の炎","翠綠之影":"翠緑の影","雪葬的星銀":"雪葬の星銀","悠古的磐岩":"悠久の磐岩","爐火融煉之心":"炉炎溶錬の心","林尼":"リネ","烏髓孑燈":"烏髄の孤灯","王下近侍":"王の近侍","碎鏈":"チェーンブレイカー","沉淪之心":"沈淪の心","匣裡龍吟":"匣中龍吟","裁葉萃光":"萃光の裁葉","賭徒":"博徒","穹境示現之夜":"天穹の顕現せし夜","鐘劍":"鐘の剣","銜珠海皇":"銜玉の海皇","赤沙之杖":"赤砂の杖","勇士之心":"勇士の心","賽諾":"セノ","旅行劍":"旅道の剣","飛天御劍":"飛天御剣","昆吾墜龍":"昆吾の堕龍","幽夜華爾滋":"幽夜のワルツ","有樂御簾切":"有楽御簾切","歷練的獵弓":"歴戦の狩猟弓","冬極白星":"冬極の白星","諧律異想斷章":"諧律奇想の断章","天之美賜":"天からの贈り物","諾艾爾":"ノエル","辰砂往生錄":"辰砂往生録","芭芭拉":"バーバラ","迪盧克":"ディルック","娜維婭":"ナヴィア","閒雲":"閑雲","蝶變":"蝶の羽化","西風獵弓":"西風猟弓","弓藏":"弓蔵","烈陽之嗣":"烈日の後嗣","以理服人":"理屈責め","飾鐵之花":"鉄彩の花","宗室秘法錄":"旧貴族秘法録","盈滿之實":"満悦の実","麗莎":"リサ","螭骨劍":"螭龍の剣","森林王器":"森林のレガリア","深廊終曲":"深廊の終曲","萊歐斯利":"リオセスリ","黑劍":"黒剣","辰砂之紡錘":"シナバースピンドル","熔獵異端之刃":"異端を狩る熔刃","宗室大劍":"旧貴族大剣","行者之心":"旅人の心","影中沉凝的幻滅":"影に沈む幻","香韻奏者":"香りのシンフォニスト","西福斯的月光":"サイフォスの月明かり","暗巷的酒與詩":"ダークアレイの酒と詩","試作澹月":"澹月·試作","辛焱":"辛炎","茲白":"兹白","暗鐵劍":"暗鉄剣","試作古華":"古華·試作","莫娜":"モナ","萬國諸海圖譜":"万国諸海の図譜","鴉羽弓":"鴉羽の弓","角鬥士的終幕禮":"剣闘士のフィナーレ","九條裟羅":"九条裟羅","砂糖":"スクロース","那維萊特":"ヌヴィレット","奧黛塔":"オデット","伊涅芙":"イネファ","黎明神劍":"黎明の神剣","浪影闊劍":"タイダル·シャドー","嘟嘟可故事集":"ドドコの物語","新枝":"新たなる枝","千夜浮夢":"千夜に浮かぶ夢","恰斯卡":"チャスカ","風鷹劍":"風鷹剣","賽索斯":"セトス","風信之鋒":"風信の矛","祭星者之望":"祭星者の眺め","柔風遊弦":"風に遊ぶ弦","旅行者":"旅人","息燧之笛":"エズピツァルの笛","終末嗟嘆之詩":"終焉を嘆く詩","祭風之人":"風祭りの人","菲林斯":"フリンズ","瓦列里":"バレリー","引火之源":"導炎の源","掘金之鍬":"金掘りのシャベル","流浪樂章":"流浪楽章","忍冬之果":"冬忍びの実","昔時之歌":"在りし日の歌","天空之卷":"天空の巻","如雷的盛怒":"雷のような怒り","聊聊棒":"話死合い棒","鉞矛":"鉾槍","證誓之明瞳":"誓いの明瞳","祭水之人":"水祭りの人","風起之日":"風立ちの日","夏洛蒂":"シャルロット","聖祭者的輝杖":"聖祭者の輝杖","金流監督":"凛流の監視者","瓦雷莎":"ヴァレサ","砥厄魚":"美玉魚","斷浪長鰭":"斬波のひれ長","塵世之鎖":"浮世の錠","逆飛的流星":"逆飛びの流星","杜林":"ドゥリン","公義的酬報":"正義の報酬","雷澤":"レザー","彈弓":"弾弓","花海甘露之光":"花海甘露の光","貫月矢":"ムーンピアサー","虹的行跡":"虹の行方","虹蛇的雨弦":"虹蛇の雨弦","卡維":"カーヴェ","法爾伽":"ファルカ","支離輪光":"砕け散る光輪","真語秘匣":"真言の匣","靜謐之曲":"静寂の唄","桑多涅":"サンドローネ","喜多院十文字":"喜多院十文字槍","拾慧鑄熔":"知恵の溶炎","信使":"文使い","樂園遺落之花":"楽園の絶花","流浪者":"放浪者","厄水之禍":"厄水の災い","裁斷":"裁断","神樂之真意":"神楽の真意","納西妲":"ナヒーダ","奈芙爾":"ネフェル","霧切之回光":"霧切の廻光","討龍英傑譚":"龍殺しの英傑譚","達達利亞":"タルタリヤ","鐵蜂刺":"鉄蜂の刺し","祭冰之人":"氷祭りの人","沃雅妮莎":"ヴォジャニーツァ","來歆餘響":"来歆の余響","暗巷閃光":"ダークアレイの閃光","芙寧娜":"フリーナ","曚雲之月":"曚雲の月","冰風迷途的勇士":"氷風を彷徨う勇士","千岩古劍":"千岩古剣","獵人之徑":"狩人の道","黎明破曉之史":"暁を告げる歴史","楓原萬葉":"楓原万葉","洛恩":"ローエン","阿羅夏":"アリョーシャ","測距規":"レンジゲージ","遺祀玉瓏":"古祠の瓏","祭雷之人":"雷祭りの人","尼可":"ニコ","甲級寶玨":"特級の宝玉","黑岩長劍":"黒岩の長剣","黑蝕":"黒蝕","平息鳴雷的尊者":"雷を鎮める尊者","冰之川與雪之砂":"氷の川と雪の砂","卡齊娜":"カチーナ","衝浪時光":"サーフィンタイム","柯萊":"コレイ","新手長槍":"新米の長槍","寢正月初晴":"寝正月の初晴","伊安珊":"イアンサ","菲謝爾":"フィッシュル","可莉":"クレー","琺露珊":"ファルザン","白鐵大劍":"白鉄の大剣","宗室長弓":"旧貴族長弓","沙上樓閣史話":"砂上の楼閣の史話"};
+  const itemName = (n) => NAME_MAP[n] || n;
   const ids = ['chT', 'chPity', 'chC', 'chG', 'ch2On', 'chT2', 'wpT', 'wp2On', 'wpT2', 'wpStrat', 'wpPity', 'wpF', 'wpG', 'bPrimo', 'bFate', 'bStar', 'tuN', 'tuFirst', 'rfOn', 'rfC6', 'rfCons', 'order'];
   const KEY = 'genshin-pulls-v1';
   const fmt = (n) => Math.round(n).toLocaleString('ja-JP');
@@ -1977,7 +1980,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   function paintCons() {
     const cons = parseCons($('rfCons').value);
     $('rfCons').value = JSON.stringify(cons);
-    $('cons').innerHTML = STD.map((name, i) => {
+    $('cons').innerHTML = STD.map((zhName, i) => {
+      const name = itemName(zhName);
       const c = cons[i];
       const stars = [1, 2, 3, 4, 5, 6].map((k) =>
         `<button type="button" data-i="${i}" data-k="${k}" class="${c >= k ? 'on' : ''}" aria-label="${name} ${k}凸" aria-pressed="${c === k}">★</button>`).join('');
@@ -2003,18 +2007,18 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   // ---- 從祈願歷史紀錄推算墊抽 ----
   const HIST = {
     char: {
-      pool: 'イベント祈願・キャラクターとイベント祈願・キャラクター2', type: '角色', max: 89, startPage: 16,
-      what: [['up', '當期 UP 角色'], ['std', '常駐角色 (歪了)']],
-      note: (w) => (w === 'std' ? '上次歪了，下一顆五星是大保底' : '下一顆五星是小保底'),
+      pool: 'イベント祈願・キャラクターとイベント祈願・キャラクター2', type: 'キャラクター', max: 89, startPage: 16,
+      what: [['up', 'PUキャラ'], ['std', '恒常キャラ (すり抜け)']],
+      note: (w) => (w === 'std' ? '前回すり抜けたので、次の星5はPU確定' : '次の星5はすり抜けあり (50/50)'),
     },
     weapon: {
-      pool: '武器活動祈願', type: '武器', max: 76, startPage: 14,
-      what: [['course', '定軌的武器'], ['other', '另一把 UP'], ['std', '常駐武器']],
+      pool: 'イベント祈願・武器', type: '武器', max: 76, startPage: 14,
+      what: [['course', '定軌した武器'], ['other', 'もう一方のPU'], ['std', '恒常武器']],
       note: (w, when) => {
         const s = weaponFromHist(w, when);
-        if (s.fate) return '命定值 1，下一把五星必定是定軌' + (s.guaranteed ? ' (也有大保底)' : '');
-        if (s.guaranteed) return '命定值已歸 0，但上次歪常駐有大保底，下一把五星必定是 UP，兩把各 50%';
-        return w === 'course' ? '命定值 0，沒有大保底' : '上一期的命定值已歸 0，下一把五星照一般機率';
+        if (s.fate) return '命定値1：次の星5は必ず定軌した武器' + (s.guaranteed ? ' (確定もあり)' : '');
+        if (s.guaranteed) return '命定値は0に戻りましたが、前回恒常武器だったので確定があり、次の星5は必ずPU (各50%)';
+        return w === 'course' ? '命定値0、確定なし' : '前回の祈願の命定値は0に戻ったので、次の星5は通常の確率';
       },
     },
   };
@@ -2039,7 +2043,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     for (let i = 1; i <= M; i++) {
       const major = i === 1 || i === M || i % 5 === 0;
       const cls = [major ? '' : 'minor', i === hs.page ? 'on' : '', i === hs.selPage ? 'has' : ''].filter(Boolean).join(' ');
-      ticks += `<button type="button" data-p="${i}" class="${cls}" style="left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${(i - 1) / (M - 1)})" aria-label="第 ${i} 頁"${i === hs.page ? ' aria-current="true"' : ''}>${i}</button>`;
+      ticks += `<button type="button" data-p="${i}" class="${cls}" style="left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${(i - 1) / (M - 1)})" aria-label="${i}ページ"${i === hs.page ? ' aria-current="true"' : ''}>${i}</button>`;
     }
     $('histTicks').innerHTML = ticks;
     $('histPrev').disabled = hs.page <= 1;
@@ -2050,14 +2054,14 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       const off = after > cfg.max;
       const sel = !off && hs.page === hs.selPage && r === hs.selRow;
       rows += `<tr data-r="${r}" class="${sel ? 'sel' : ''}${off ? ' off' : ''}" ${off ? '' : 'tabindex="0"'} aria-selected="${sel}">
-        <td>${sel ? cfg.type : '·'}</td><td class="nm">${sel ? '上一顆五星' : off ? '超過保底上限' : '點這列'}</td>
-        <td class="after">${off ? '' : after + ' 抽'}</td></tr>`;
+        <td>${sel ? cfg.type : '·'}</td><td class="nm">${sel ? '前回の星5' : off ? '天井を超えています' : 'この行をクリック'}</td>
+        <td class="after">${off ? '' : after + ' 回'}</td></tr>`;
     }
     $('histRows').innerHTML = rows;
     $('histWhat').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === hs.what ? 'true' : 'false'));
     $('histWhenBox').hidden = hs.pool !== 'weapon';
     $('histWhen').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === hs.when ? 'true' : 'false'));
-    $('histResult').innerHTML = `第 ${hs.selPage} 頁第 ${hs.selRow} 列，已墊 <b>${selPity()}</b> 抽`;
+    $('histResult').innerHTML = `${hs.selPage}ページ ${hs.selRow}行目：天井カウント <b>${selPity()}</b> 回`;
   }
 
   function openHist(pool) {
@@ -2128,10 +2132,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const PROXY = 'https://enka-proxy.twl-benchen.workers.dev';
   const imp = { busy: false, res: null, what: 'course', when: 'now', token: 0, rad: 'none', radPage: 0, skip: false };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  // 祈願紀錄固定用 lang=zh-tw 讀取 (常駐判斷用繁中名稱比對)，其他語言的網頁用 build.py 帶入的對照表顯示當地名稱
-  const NAME_MAP = {"降臨之劍":"降臨の剣","且住亭御咄":"玉響停の御噺","漩流頌歌":"旋流の讃美歌","便攜動力鋸":"携帯型チェーンソー","幸運兒":"幸運","琳妮特":"リネット","米提亞":"ミティヤ","織月者的曙色":"月紡ぎの曙光","無垠蔚藍之歌":"果てなき紺碧の唄","霜雪誓約":"霜雪の契","菈烏瑪":"ラウマ","灰河渡手":"サーンドルの渡し守","超越之匙":"超越の鍵","坎蒂絲":"キャンディス","乘浪的迴旋":"波乗りの旋回","追憶之注連":"追憶のしめ縄","萬能鑰匙":"万能の鍵","天空之傲":"天空の傲","寒息":"氷の吐息","流浪大地的樂團":"大地を流浪する楽団","多莉":"ドリー","碧落之瓏":"碧落の瓏","冒險家":"冒険者","天空之翼":"天空の翼","回聲之林夜話":"残響の森で囁かれる夜話","托馬":"トーマ","妮露":"ニィロウ","斫峰之刃":"斬山の刃","黑岩刺槍":"黒岩の突槍","學徒筆記":"生徒ノート","白辰之環":"白辰の輪","長夜之誓":"長き夜の誓い","優菈":"エウルア","海淵終曲":"海淵のフィナーレ","決鬥之槍":"死闘の槍","渡過烈火的賢人":"烈火を渡る賢者","岩峰巡歌":"岩峰を巡る歌","訓練大劍":"訓練用大剣","天光的紡琴":"天光のリュート","飾金之夢":"金メッキの夢","凱亞":"ガイア","瑪拉妮":"ムアラニ","塔利雅":"ダリア","翡玉法球":"翡玉法珠","雷電將軍":"雷電将軍","匣裡日月":"匣中日月","群王局戲":"諸王の対局","風花之頌":"風花の頌歌","災悔":"災憾","羅網勾針":"羅網の針","熾烈的炎之魔女":"燃え盛る炎の魔女","亞蘿伊":"アーロイ","帷間夜曲":"帳の夜曲","霜結的誓金枝":"霜契の金枝","聖顯之鑰":"聖顕の鍵","燼城勇者繪卷":"灰燼の都に立つ英雄の絵巻","靜水流湧之輝":"静水流転の輝き","「究極霸王超級魔劍」":"「スーパーアルティメット覇王魔剣」","金律鑄影":"シンフォニーの鋳影","天空之脊":"天空の脊","謐音吹哨":"静謐の笛","迪希雅":"ディシア","天空之刃":"天空の刃","黑岩緋玉":"黒岩の緋玉","不滅月華":"不滅の月華","戰狂":"狂戦士","未竟的遐思":"遂げられなかった想い","迪奧娜":"ディオナ","西風劍":"西風剣","白湖冬羽":"白銀の湖を舞う翼","星鋒劍":"星鋒の剣","綴花之翎":"花飾りの羽","基尼奇":"キィニチ","薙草之稻光":"草薙の稲光","蒼紋角杯":"蒼紋の角杯","葦海信標":"葦海の標","紡夜天鏡":"夜を紡ぐ天鏡","祭禮弓":"祭礼の弓","被憐愛的少女":"愛される少女","深林的記憶":"深林の記憶","溫迪":"ウェンティ","沐浴龍血的劍":"龍血を浴びた剣","反曲弓":"リカーブボウ","祭火之人":"火祭りの人","黃金劇團":"黄金の劇団","克洛琳德":"クロリンデ","希諾寧":"シロネン","狼的武功歌":"狼の武勲詩","最初的大魔術":"始まりの大魔術","鹿野院平藏":"鹿野院平蔵","愛諾":"アイノ","黑岩斬刀":"黒岩の斬刀","鐵尖槍":"鉄尖槍","䴉穿之喙":"トキの嘴","腐殖之劍":"腐植の剣","蒼翠獵弓":"蒼翠の狩猟弓","絕緣之旗印":"絶縁の旗印","赤月之形":"赤月のシルエット","寸心餘響":"胸中の谺","竭澤":"竭沢","守護之心":"守護の心","夏沃蕾":"シュヴルーズ","阿蕾奇諾":"アルレッキーノ","萬世流湧大典":"久遠流転の大典","流放者":"亡命者","遊醫":"医者","昔日宗室之儀":"旧貴族のしつけ","安柏":"アンバー","愛可菲":"エスコフィエ","艾梅莉埃":"エミリエ","朏魄含光":"三日月の含光","撼地者":"アースシェイカー","龍脊長槍":"ドラゴンスピア","冷寂迸音":"冷寂の音","磐岩結綠":"磐岩結緑","瑪海菈的水色":"マカイラの水色","祭禮殘章":"祭礼の断片","試作金珀":"金珀·試作","天目影打刀":"天目影打","船塢長劍":"船渠剣","瑪薇卡":"マーヴィカ","溢彩心念":"ヴィヴィッド・ハート","琴":"ジン","雅珂達":"ヤフォダ","破魔之弓":"破魔の弓","星鷲赤羽":"星鷲の紅き羽","懸黎千鈞":"千鈞懸黎","血紅之證":"紅血の証","伊法":"イファ","飛天大御劍":"飛天大御剣","菲米尼":"フレミネ","異世界行記":"異世界旅行記","希格雯":"シグウィン","布倫妮":"プルーネ","祭禮劍":"祭礼の剣","松籟響起之時":"松韻の響く頃","山王長牙":"山の王の長牙","木棉之環":"ヤシュチェの環","絲柯克":"スカーク","傭兵重劍":"傭兵の重剣","銀釭":"銀灯","水仙之夢":"水仙の夢","流浪的晚星":"彷徨える星","試作星鐮":"星鎌·試作","暗巷獵手":"ダークアレイの狩人","勘探鑽機":"プロスペクタードリル","貫虹之槊":"破天の槍","塵光七諭":"塵と光の七つの誓約","萊依拉":"レイラ","艾爾海森":"アルハイゼン","奇偶·男性":"ドール（男）","蒼古自由之誓":"蒼古なる自由への誓い","血染荒城":"血染めの荒れ地","獵弓":"狩猟弓","波亂月白經津":"波乱月白経津","奇蹟":"奇跡","學士":"学者","銀劍":"銀の剣","逐影獵人":"ファントムハンター","吃虎魚刀":"チ虎魚の刀","水仙十字之劍":"水仙十字の剣","秘星典諭":"秘星の聖典","掠食者":"プレデター","笛劍":"笛の剣","焚曜千陽":"千烈の日輪","匣裡滅辰":"匣中滅龍","蘿莎莉亞":"ロサリア","鎮山之釘":"鎮山の釘","黑岩戰弓":"黒岩の戦弓","黑曜秘典":"黒曜の秘典","西風大劍":"西風大剣","狼的末路":"狼の末路","鋼輪弓":"リングボウ","哥倫比婭":"コロンビーナ","染血的騎士道":"血染めの騎士道","五郎":"ゴロー","歐洛倫":"オロルン","阿貝多":"アルベド","瑤瑤":"ヨォーヨ","米卡":"ミカ","流月針":"流月の針","宗室獵槍":"旧貴族猟槍","口袋魔導書":"ポケット魔導書","班尼特":"ベネット","彌堅骨":"ストロング・ボーン","神射手之誓":"シャープシューターの誓い","白影劍":"白影の剣","雲堇":"雲菫","鶴鳴餘音":"鶴鳴の余韻","葉洛亞":"イルーガ","試作斬岩":"斬岩·試作","祭禮大劍":"祭礼の大剣","峽灣長歌":"フィヨルドの歌","護摩之杖":"護摩の杖","綺良良":"綺良々","黑纓槍":"黒纓槍","沙中偉賢的對答":"砂中の賢者達の問答","阿莫斯之弓":"アモスの弓","薇斯納":"ヴェスナ","鐵影闊劍":"鉄影段平","救贖之斬":"救済の剣","凝雪沉心":"雪に沈む心","碩果鉤":"実りの鉤鉈","莉奈婭":"リンネア","奇偶·女性":"ドール（女）","宗室長劍":"旧貴族長剣","絕弦":"絶弦","飛雷之弦振":"飛雷の鳴弦","紡月的夜歌":"月を紡ぐ夜の歌","提納里":"ティナリ","茜特菈莉":"シトラリ","無鋒劍":"無鋒の剣","無工之劍":"無工の剣","柔燈輓歌":"ルミドゥースの挽歌","圖萊杜拉的回憶":"トゥライトゥーラの記憶","晨星與月的曉歌":"暁の星と月の歌","赤角石潰杵":"赤角石塵滅砕","戍望謠歌":"遠望の歌","蒼白之火":"蒼白の炎","翠綠之影":"翠緑の影","雪葬的星銀":"雪葬の星銀","悠古的磐岩":"悠久の磐岩","爐火融煉之心":"炉炎溶錬の心","林尼":"リネ","烏髓孑燈":"烏髄の孤灯","王下近侍":"王の近侍","碎鏈":"チェーンブレイカー","沉淪之心":"沈淪の心","匣裡龍吟":"匣中龍吟","裁葉萃光":"萃光の裁葉","賭徒":"博徒","穹境示現之夜":"天穹の顕現せし夜","鐘劍":"鐘の剣","銜珠海皇":"銜玉の海皇","赤沙之杖":"赤砂の杖","勇士之心":"勇士の心","賽諾":"セノ","旅行劍":"旅道の剣","飛天御劍":"飛天御剣","昆吾墜龍":"昆吾の堕龍","幽夜華爾滋":"幽夜のワルツ","有樂御簾切":"有楽御簾切","歷練的獵弓":"歴戦の狩猟弓","冬極白星":"冬極の白星","諧律異想斷章":"諧律奇想の断章","天之美賜":"天からの贈り物","諾艾爾":"ノエル","辰砂往生錄":"辰砂往生録","芭芭拉":"バーバラ","迪盧克":"ディルック","娜維婭":"ナヴィア","閒雲":"閑雲","蝶變":"蝶の羽化","西風獵弓":"西風猟弓","弓藏":"弓蔵","烈陽之嗣":"烈日の後嗣","以理服人":"理屈責め","飾鐵之花":"鉄彩の花","宗室秘法錄":"旧貴族秘法録","盈滿之實":"満悦の実","麗莎":"リサ","螭骨劍":"螭龍の剣","森林王器":"森林のレガリア","深廊終曲":"深廊の終曲","萊歐斯利":"リオセスリ","黑劍":"黒剣","辰砂之紡錘":"シナバースピンドル","熔獵異端之刃":"異端を狩る熔刃","宗室大劍":"旧貴族大剣","行者之心":"旅人の心","影中沉凝的幻滅":"影に沈む幻","香韻奏者":"香りのシンフォニスト","西福斯的月光":"サイフォスの月明かり","暗巷的酒與詩":"ダークアレイの酒と詩","試作澹月":"澹月·試作","辛焱":"辛炎","茲白":"兹白","暗鐵劍":"暗鉄剣","試作古華":"古華·試作","莫娜":"モナ","萬國諸海圖譜":"万国諸海の図譜","鴉羽弓":"鴉羽の弓","角鬥士的終幕禮":"剣闘士のフィナーレ","九條裟羅":"九条裟羅","砂糖":"スクロース","那維萊特":"ヌヴィレット","奧黛塔":"オデット","伊涅芙":"イネファ","黎明神劍":"黎明の神剣","浪影闊劍":"タイダル·シャドー","嘟嘟可故事集":"ドドコの物語","新枝":"新たなる枝","千夜浮夢":"千夜に浮かぶ夢","恰斯卡":"チャスカ","風鷹劍":"風鷹剣","賽索斯":"セトス","風信之鋒":"風信の矛","祭星者之望":"祭星者の眺め","柔風遊弦":"風に遊ぶ弦","旅行者":"旅人","息燧之笛":"エズピツァルの笛","終末嗟嘆之詩":"終焉を嘆く詩","祭風之人":"風祭りの人","菲林斯":"フリンズ","瓦列里":"バレリー","引火之源":"導炎の源","掘金之鍬":"金掘りのシャベル","流浪樂章":"流浪楽章","忍冬之果":"冬忍びの実","昔時之歌":"在りし日の歌","天空之卷":"天空の巻","如雷的盛怒":"雷のような怒り","聊聊棒":"話死合い棒","鉞矛":"鉾槍","證誓之明瞳":"誓いの明瞳","祭水之人":"水祭りの人","風起之日":"風立ちの日","夏洛蒂":"シャルロット","聖祭者的輝杖":"聖祭者の輝杖","金流監督":"凛流の監視者","瓦雷莎":"ヴァレサ","砥厄魚":"美玉魚","斷浪長鰭":"斬波のひれ長","塵世之鎖":"浮世の錠","逆飛的流星":"逆飛びの流星","杜林":"ドゥリン","公義的酬報":"正義の報酬","雷澤":"レザー","彈弓":"弾弓","花海甘露之光":"花海甘露の光","貫月矢":"ムーンピアサー","虹的行跡":"虹の行方","虹蛇的雨弦":"虹蛇の雨弦","卡維":"カーヴェ","法爾伽":"ファルカ","支離輪光":"砕け散る光輪","真語秘匣":"真言の匣","靜謐之曲":"静寂の唄","桑多涅":"サンドローネ","喜多院十文字":"喜多院十文字槍","拾慧鑄熔":"知恵の溶炎","信使":"文使い","樂園遺落之花":"楽園の絶花","流浪者":"放浪者","厄水之禍":"厄水の災い","裁斷":"裁断","神樂之真意":"神楽の真意","納西妲":"ナヒーダ","奈芙爾":"ネフェル","霧切之回光":"霧切の廻光","討龍英傑譚":"龍殺しの英傑譚","達達利亞":"タルタリヤ","鐵蜂刺":"鉄蜂の刺し","祭冰之人":"氷祭りの人","沃雅妮莎":"ヴォジャニーツァ","來歆餘響":"来歆の余響","暗巷閃光":"ダークアレイの閃光","芙寧娜":"フリーナ","曚雲之月":"曚雲の月","冰風迷途的勇士":"氷風を彷徨う勇士","千岩古劍":"千岩古剣","獵人之徑":"狩人の道","黎明破曉之史":"暁を告げる歴史","楓原萬葉":"楓原万葉","洛恩":"ローエン","阿羅夏":"アリョーシャ","測距規":"レンジゲージ","遺祀玉瓏":"古祠の瓏","祭雷之人":"雷祭りの人","尼可":"ニコ","甲級寶玨":"特級の宝玉","黑岩長劍":"黒岩の長剣","黑蝕":"黒蝕","平息鳴雷的尊者":"雷を鎮める尊者","冰之川與雪之砂":"氷の川と雪の砂","卡齊娜":"カチーナ","衝浪時光":"サーフィンタイム","柯萊":"コレイ","新手長槍":"新米の長槍","寢正月初晴":"寝正月の初晴","伊安珊":"イアンサ","菲謝爾":"フィッシュル","可莉":"クレー","琺露珊":"ファルザン","白鐵大劍":"白鉄の大剣","宗室長弓":"旧貴族長弓","沙上樓閣史話":"砂上の楼閣の史話"};
-  const itemName = (n) => NAME_MAP[n] || n;
-  const GACHA_ERR = { '-101': '網址已經過期 (24 小時有效)，請重新取得一次網址。', '-100': '網址裡的 authkey 不正確，請確認有整串複製。' };
+  const GACHA_ERR = { '-101': 'URLの有効期限が切れています (24時間有効)。もう一度URLを取得してください。', '-100': 'URLのauthkeyが正しくありません。URL全体をコピーしたか確認してください。' };
   const isFive = (x) => String(x.rank_type) === '5';
 
   // 一個卡池的讀取進度，可以分兩段讀 (先讀到第一顆五星，之後再接著往前讀)
@@ -2147,15 +2148,15 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       let data = null;
       for (let tryN = 0; tryN < 4; tryN++) {
         let r;
-        try { r = await fetch(`${PROXY}/gacha?${q}`, { cache: 'no-store' }); } catch (e) { throw new Error('連不上讀取伺服器，請檢查網路後再試一次。'); }
-        if (r.status === 400 || r.status === 404) throw new Error('讀取伺服器還不支援匯入 (Worker 需要更新)。');
-        if (!r.ok) throw new Error(`讀取失敗 (HTTP ${r.status})，請稍後再試。`);
+        try { r = await fetch(`${PROXY}/gacha?${q}`, { cache: 'no-store' }); } catch (e) { throw new Error('サーバーに接続できません。ネットワークを確認してもう一度お試しください。'); }
+        if (r.status === 400 || r.status === 404) throw new Error('サーバーがまだインポートに対応していません (Workerの更新が必要です)。');
+        if (!r.ok) throw new Error(`読み込みに失敗しました (HTTP ${r.status})。しばらくしてからお試しください。`);
         data = await r.json();
         if (data.retcode === -110) { await sleep(1500 * (tryN + 1)); continue; } // 查得太快，等一下再試
         break;
       }
       if (token !== imp.token) return false;
-      if (!data || data.retcode !== 0) throw new Error(GACHA_ERR[String(data && data.retcode)] || `遊戲伺服器回傳錯誤：${(data && data.message) || '未知'}`);
+      if (!data || data.retcode !== 0) throw new Error(GACHA_ERR[String(data && data.retcode)] || `ゲームサーバーがエラーを返しました：${(data && data.message) || '不明'}`);
       const list = (data.data && data.data.list) || [];
       rd.all.push(...list);
       rd.page++;
@@ -2171,19 +2172,19 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const escHtml = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   function paintChar() {
     const c = imp.res.char;
-    let h = '<h3>角色活動祈願</h3>';
-    h += `<div>已墊 <b>${Math.min(c.pity, 89)}</b> 抽` + (c.last ? `，上一顆五星是 ${escHtml(itemName(c.last.name))} (${escHtml(shortDate(c.last.time))})` : '，紀錄裡沒有五星') + '</div>';
-    h += c.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${c.guaranteed ? '有' : '沒有'}</b>${c.guaranteed ? ' (上次歪了常駐角色)' : ''}</div>`;
-    const range = c.radianceRange ? `可能是 ${c.radianceRange[0]}~${c.radianceRange[1]}，先填最可能的值，套用後可以自己修改。` : '';
-    if (!c.fiveCount) h += '<div>明光計數：紀錄裡沒有五星，維持原本的設定</div>';
+    let h = '<h3>イベント祈願・キャラクター</h3>';
+    h += `<div>天井カウント <b>${Math.min(c.pity, 89)}</b> 回` + (c.last ? `、前回の星5は ${escHtml(itemName(c.last.name))} (${escHtml(shortDate(c.last.time))})` : '、履歴に星5なし') + '</div>';
+    h += c.guaranteed == null ? '<div>確定：履歴からはわからないので、今の設定のまま</div>' : `<div>確定：<b>${c.guaranteed ? 'あり' : 'なし'}</b>${c.guaranteed ? ' (前回恒常キャラにすり抜け)' : ''}</div>`;
+    const range = c.radianceRange ? `${c.radianceRange[0]}〜${c.radianceRange[1]}の可能性があります。最も可能性の高い値を入れたので、適用後に自分で変更できます。` : '';
+    if (!c.fiveCount) h += '<div>明光カウント：履歴に星5がないので、今の設定のまま</div>';
     else if (imp.rad === 'reading') {
-      h += `<div>明光計數：<b>${c.radiance}</b> <span class="est">(往前讀取紀錄推算中… 第 ${imp.radPage} 頁)</span></div>`;
-      h += '<div class="imp-skip"><button type="button" class="gbtn small light" id="impSkip"><span class="ic">»</span>跳過讀取明光</button><span class="est">現在按「套用」會用目前的推估值。</span></div>';
+      h += `<div>明光カウント：<b>${c.radiance}</b> <span class="est">(過去の履歴を読み込んで推定中… ${imp.radPage}ページ)</span></div>`;
+      h += '<div class="imp-skip"><button type="button" class="gbtn small light" id="impSkip"><span class="ic">»</span>明光の読み込みをスキップ</button><span class="est">今「適用」を押すと現在の推定値を使います。</span></div>';
     } else {
-      h += `<div>明光計數：<b>${c.radiance}</b></div>`;
-      h += '<div class="est">' + (c.radianceSure ? '依紀錄重播計數器模型推算，套用後仍可以自己修改。'
-        : imp.rad === 'skipped' ? '已跳過讀取，依目前讀到的紀錄推估，' + range
-        : '紀錄只保留約一年，最早那筆之前的計數不知道，' + range) + '</div>';
+      h += `<div>明光カウント：<b>${c.radiance}</b></div>`;
+      h += '<div class="est">' + (c.radianceSure ? '履歴でカウンターモデルを再現して推定しました。適用後も自分で変更できます。'
+        : imp.rad === 'skipped' ? '読み込みをスキップしたので、ここまでの履歴から推定しました。' + range
+        : '履歴は約1年分しか残らないため、最も古い記録より前のカウントはわかりません。' + range) + '</div>';
     }
     $('impChar').innerHTML = h;
   }
@@ -2193,8 +2194,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     paintChar();
     const w = r.weapon;
     let h = '<h3>イベント祈願・武器</h3>';
-    h += `<div>已墊 <b>${Math.min(w.pity, 76)}</b> 抽` + (w.last ? `，上一把五星是 ${escHtml(itemName(w.last.name))} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `，${w.daysAgo} 天前` : ''})` : '，紀錄裡沒有五星') + '</div>';
-    h += w.guaranteed == null ? '<div>大保底：紀錄裡看不出來，維持原本的設定</div>' : `<div>大保底：<b>${w.guaranteed ? '有' : '沒有'}</b>${w.guaranteed ? ' (上次歪了常駐武器)' : ''}</div>`;
+    h += `<div>天井カウント <b>${Math.min(w.pity, 76)}</b> 回` + (w.last ? `、前回の星5は ${escHtml(itemName(w.last.name))} (${escHtml(shortDate(w.last.time))}${w.daysAgo != null ? `、${w.daysAgo}日前` : ''})` : '、履歴に星5なし') + '</div>';
+    h += w.guaranteed == null ? '<div>確定：履歴からはわからないので、今の設定のまま</div>' : `<div>確定：<b>${w.guaranteed ? 'あり' : 'なし'}</b>${w.guaranteed ? ' (前回恒常武器にすり抜け)' : ''}</div>`;
     $('impWeap').innerHTML = h;
 
     // 超過 21 天 (一期的長度) 一定是之前的卡池，命定值已歸 0，不用再問
@@ -2213,15 +2214,15 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const msg = $('impMsg');
     msg.hidden = false;
     $('impRes').hidden = true;
-    if (!base) { msg.textContent = '找不到網址裡的 authkey，請貼上整串 https://gs.hoyoverse.com/...#/log 網址。'; return; }
+    if (!base) { msg.textContent = 'URLにauthkeyが見つかりません。https://gs.hoyoverse.com/...#/log のURL全体を貼り付けてください。'; return; }
     imp.busy = true; $('impGo').disabled = true;
     const token = ++imp.token;
     try {
       // 第一段：兩個卡池都讀到第一顆五星，墊抽和大保底就確定了
       const ch = makeReader(base, '301'), wp = makeReader(base, '302');
-      const show = (label) => (rd) => { msg.textContent = `讀取${label}… 第 ${rd.page} 頁，共 ${rd.all.length} 筆`; };
-      if (!(await readUntil(ch, (all) => all.some(isFive), token, show('角色池')))) return;
-      if (!(await readUntil(wp, (all) => all.some(isFive), token, show('武器池')))) return;
+      const show = (label) => (rd) => { msg.textContent = `${label}を読み込み中… ${rd.page}ページ、計${rd.all.length}件`; };
+      if (!(await readUntil(ch, (all) => all.some(isFive), token, show('キャラ祈願')))) return;
+      if (!(await readUntil(wp, (all) => all.some(isFive), token, show('武器祈願')))) return;
       imp.res = E.analyzeGachaLog(ch.all, wp.all);
       const wr = imp.res.weapon, wl = wr.last;
       imp.what = wl && wl.std ? 'std' : 'course';
@@ -2230,7 +2231,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       imp.skip = false;
       imp.rad = imp.res.char.fiveCount && !sure() && !ch.end ? 'reading' : 'done';
       imp.radPage = ch.page;
-      msg.textContent = '墊抽與保底讀取完成，確認下面的結果後按「套用」。';
+      msg.textContent = '天井カウントと確定を読み込みました。下の結果を確認して「適用」を押してください。';
       paintImport();
       $('impRes').hidden = false;
       if (imp.rad !== 'reading') return;
@@ -2245,7 +2246,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       paintChar();
     } catch (e) {
       if (token !== imp.token) return;
-      if (imp.rad === 'reading') { imp.rad = 'skipped'; paintChar(); msg.textContent = '明光計數讀取中斷 (' + e.message + ')，墊抽與保底不受影響。'; }
+      if (imp.rad === 'reading') { imp.rad = 'skipped'; paintChar(); msg.textContent = '明光カウントの読み込みが中断しました (' + e.message + ')。天井カウントと確定には影響ありません。'; }
       else msg.textContent = e.message;
     } finally {
       if (token === imp.token) { imp.busy = false; $('impGo').disabled = false; }
@@ -2267,7 +2268,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   $('impWhat').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { imp.what = b.dataset.v; paintImport(); } });
   $('impWhen').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { imp.when = b.dataset.v; paintImport(); } });
   $('impDlg').querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
-    const done = (ok) => { $('impCmdMsg').textContent = ok ? '指令已複製。' : '請手動選取指令複製。'; };
+    const done = (ok) => { $('impCmdMsg').textContent = ok ? 'コマンドをコピーしました。' : 'コマンドを選択して手動でコピーしてください。'; };
     try { navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => done(true), () => done(false)); } catch (e) { done(false); }
   }));
   function paintOs(os) {
@@ -2350,9 +2351,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   var onRules = false;
   function paintShareBtn() {
     const has = !!(shareData && shareData.has);
-    $('resultImgLabel').textContent = onRules ? '分享流程圖' : '分享結果';
+    $('resultImgLabel').textContent = onRules ? 'フローチャートを共有' : '結果を共有';
     $('resultImgBtn').disabled = !onRules && !has;
-    $('resultImgBtn').title = onRules || has ? '' : '先在左側設定想抽的角色或武器';
+    $('resultImgBtn').title = onRules || has ? '' : 'まず左側で引きたいキャラや武器を設定してください';
   }
   function showTab(name) {
     const rules = name === 'rules';
@@ -2388,12 +2389,12 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!has || $('tuBox').hidden || opt.topup.units <= 0) { box.hidden = true; return; }
     const item = (lab, n) => {
       const u = unitsFor(opt.topup, n);
-      const body = u === 0 ? '<span class="ok">免費就夠了</span>'
-        : u == null ? '超過 ' + TOPUP.max + ' 單'
-        : `至少課 <button type="button" class="chip" data-u="${u}" title="把課金設成 ${unitTxt(u)} 單">${unitTxt(u)} 單</button> NT$${fmt(u * TOPUP.price)}${opt.topup.units >= u ? ' <span class="ok">✓ 已達到</span>' : ''}`;
-      return `<span class="it">${lab} (${fmt(n)} 抽)：${body}</span>`;
+      const body = u === 0 ? '<span class="ok">無課金で足ります</span>'
+        : u == null ? TOPUP.max + ' 回超'
+        : `最低 <button type="button" class="chip" data-u="${u}" title="課金を ${unitTxt(u)} 回に設定">${unitTxt(u)} 回</button> NT$${fmt(u * TOPUP.price)}${opt.topup.units >= u ? ' <span class="ok">✓ 達成</span>' : ''}`;
+      return `<span class="it">${lab} (${fmt(n)} 回)：${body}</span>`;
     };
-    box.innerHTML = item('一半機率', st.p50) + item('九成機率', st.p90);
+    box.innerHTML = item('50%の確率', st.p50) + item('90%の確率', st.p90);
     box.hidden = false;
   }
   $('tuNeed').addEventListener('click', (e) => {
@@ -2404,14 +2405,14 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   function render() {
     const opt = read();
     if (!opt.manual && document.activeElement !== $('bTotal')) $('bTotal').value = opt.free;
-    $('budgetEq').textContent = '(約 ' + fmt(opt.free * 160) + ' 原石)';
+    $('budgetEq').textContent = '(原石 約' + fmt(opt.free * 160) + '個)';
     const tu = opt.topup, tuPulls = opt.budget - opt.free;
     $('tuEq').innerHTML = tu.units > 0
-      ? `NT$<b>${fmt(tu.units * TOPUP.price)}</b>，約 ${fmt(tu.crystals)} 創世結晶，<b>+${fmt(tuPulls)}</b> 抽`
-      : '每單 NT$3,290，約 +50 抽 (首儲那單 +81 抽)';
+      ? `NT$<b>${fmt(tu.units * TOPUP.price)}</b>、創世結晶 約${fmt(tu.crystals)}個、<b>+${fmt(tuPulls)}</b> 回`
+      : '1回 NT$3,290、約+50回 (初回ボーナスは+81回)';
     $('tuMinus').disabled = tu.units <= 0;
     $('tuPlus').disabled = tu.units >= TOPUP.max;
-    $('tuState').textContent = tu.units > 0 ? unitTxt(tu.units) + ' 單 · +' + fmt(tuPulls) + ' 抽' : '未計入';
+    $('tuState').textContent = tu.units > 0 ? unitTxt(tu.units) + ' 回 · +' + fmt(tuPulls) + ' 回' : 'なし';
     $('tuState').classList.toggle('on', tu.units > 0);
     $('orderReset').hidden = opt.isDefaultOrder;
     paintAdvice(opt.weapon);
@@ -2424,46 +2425,46 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const raw = useNet ? E.stats(res.total) : st;
     const has = res.rows.length > 0;
     const off = useNet && raw.mean > 0 ? (st.mean / raw.mean) * 10 : 10;
-    $('rfState').textContent = useNet ? (has ? '已計入 · 約 ' + fmt(raw.mean - st.mean) + ' 抽' : '已計入') : '未計入';
+    $('rfState').textContent = useNet ? (has ? 'あり · 約' + fmt(raw.mean - st.mean) + '回' : 'あり') : 'なし';
     $('rfState').classList.toggle('on', useNet);
-    $('thMean').textContent = '需準備 (平均)';
-    $('thBudget').innerHTML = '<span class="nw">' + fmt(opt.budget) + ' 抽內</span><span class="nw">達成率</span>';
-    $('chartTitle').textContent = '準備幾抽能達成目標';
+    $('thMean').textContent = '必要数 (平均)';
+    $('thBudget').innerHTML = '<span class="nw">' + fmt(opt.budget) + ' 回以内の</span><span class="nw">達成率</span>';
+    $('chartTitle').textContent = '何回で目標を達成できるか';
     const pB = st.within(opt.budget);
     const short = Math.max(0, Math.ceil(st.mean) - opt.budget);
 
     $('summary').innerHTML = has ? `
-      <div class="stat hero"><span class="k">期望需準備抽數</span><span class="v">${fmt(st.mean)}<small>抽</small></span><span class="s">約 ${fmt(st.mean * 160)} 原石</span></div>
-      <div class="stat"><span class="k">一半機率在</span><span class="v">${fmt(st.p50)}<small>抽內</small></span><span class="s">一成機率在 ${fmt(st.p10)} 抽內</span></div>
-      <div class="stat"><span class="k">九成機率在</span><span class="v">${fmt(st.p90)}<small>抽內</small></span><span class="s">最壞情況 ${fmt(st.max)} 抽</span></div>
-      <div class="stat goal"><span class="k">預算 ${fmt(opt.budget)} 抽的達成率</span><span class="v" style="color: var(--${meterClass(pB)})">${pctTxt(pB)}</span><span class="s">${short > 0 ? '距離期望還差 ' + fmt(short) + ' 抽' : '已超過期望抽數'}</span>${tuPulls > 0 ? `<span class="s">含課金 ${fmt(tuPulls)} 抽，課金前 ${pctTxt(st.within(opt.free))}</span>` : ''}</div>${useNet ? `<p class="sum-note">已扣掉抽卡過程拿回的星輝 (約 ${fmt(raw.mean - st.mean)} 抽)</p>` : ''}`
-      : `<div class="stat" style="grid-column: 1 / -1"><span class="k">尚未設定目標</span><span class="s">在左側選擇想抽的角色或武器數量。</span></div>`;
+      <div class="stat hero"><span class="k">必要回数の期待値</span><span class="v">${fmt(st.mean)}<small>回</small></span><span class="s">原石 約${fmt(st.mean * 160)}個</span></div>
+      <div class="stat"><span class="k">50%の確率で</span><span class="v">${fmt(st.p50)}<small>回以内</small></span><span class="s">10%の確率で ${fmt(st.p10)} 回以内</span></div>
+      <div class="stat"><span class="k">90%の確率で</span><span class="v">${fmt(st.p90)}<small>回以内</small></span><span class="s">最悪の場合 ${fmt(st.max)} 回</span></div>
+      <div class="stat goal"><span class="k">予算 ${fmt(opt.budget)} 回での達成率</span><span class="v" style="color: var(--${meterClass(pB)})">${pctTxt(pB)}</span><span class="s">${short > 0 ? '期待値まであと ' + fmt(short) + ' 回' : '期待値を超えています'}</span>${tuPulls > 0 ? `<span class="s">課金 ${fmt(tuPulls)} 回を含む、課金前は ${pctTxt(st.within(opt.free))}</span>` : ''}</div>${useNet ? `<p class="sum-note">ガチャ中に戻るスターグリッターを差し引いています (約${fmt(raw.mean - st.mean)}回)</p>` : ''}`
+      : `<div class="stat" style="grid-column: 1 / -1"><span class="k">目標が未設定です</span><span class="s">左側で引きたいキャラや武器の数を選んでください。</span></div>`;
 
     const [W1, W2] = opt.weapon.targets, WT = W1 + W2;
     const shareRows = [];
     const rowsHtml = res.rows.map((r, i) => {
       const s = E.stats(useNet ? r.net : r.dist);
       const p = s.within(opt.budget);
-      const cons = r.n - 1 === 6 ? '滿命' : (r.n - 1) + ' 命';
+      const cons = r.n - 1 === 6 ? '完凸' : r.n === 1 ? '無凸' : (r.n - 1) + '凸';
       let tag, text;
       if (r.kind === 'char') {
         tag = cons;
-        text = opt.two.ch ? (r.who === 'd' ? '角色二' : '角色一') + '第 ' + r.n + ' 隻' : '第 ' + r.n + ' 隻角色';
+        text = opt.two.ch ? (r.who === 'd' ? 'キャラ2' : 'キャラ1') + 'の' + r.n + '体目' : 'キャラ' + r.n + '体目';
       } else if (opt.two.wp) {
         // 兩把都要時，先到手的是哪一把由運氣決定，所以只算第幾把「還需要的」UP 武器
         tag = r.n + '/' + WT;
-        text = r.n === WT ? '兩把武器全部到齊' : '第 ' + r.n + ' 把需要的 UP 武器';
+        text = r.n === WT ? '2本とも揃う' : '必要なPU武器の' + r.n + '本目';
       } else {
-        tag = '精 ' + r.n;
-        text = W1 > 0 ? '第 ' + r.n + ' 把武器' : '另一把 UP 第 ' + r.n + ' 把';
+        tag = '精錬' + r.n;
+        text = W1 > 0 ? '武器' + r.n + '本目' : 'もう一方のPU ' + r.n + '本目';
       }
       const kind = r.kind === 'char' ? 'c' : 'w';
       const label = `<span class="tag"><i class="${kind}">${tag}</i><span class="tx">${text}</span></span>`;
       shareRows.push({ kind, tag, text, mean: s.mean, p50: s.p50, p90: s.p90, max: s.max, p });
-      return `<tr data-k="${r.who}"><td><span class="row-head"><button type="button" class="grip" data-i="${i}" aria-label="調整順序：拖動，或按上下鍵移動"></button>${label}</span></td><td class="num">${fmt(s.mean)}</td><td class="num">${fmt(s.p90)}</td><td class="num">${fmt(s.max)}</td>
+      return `<tr data-k="${r.who}"><td><span class="row-head"><button type="button" class="grip" data-i="${i}" aria-label="順番を変更：ドラッグ、または上下キーで移動"></button>${label}</span></td><td class="num">${fmt(s.mean)}</td><td class="num">${fmt(s.p90)}</td><td class="num">${fmt(s.max)}</td>
         <td><span class="meter ${meterClass(p)}"><span class="bar"><b style="width:${(p * 100).toFixed(1)}%"></b></span><em>${pctTxt(p)}</em></span></td></tr>`;
     }).join('');
-    $('tbody').innerHTML = rowsHtml || `<tr><td colspan="5" style="text-align:left;color:var(--muted)">還沒有目標。</td></tr>`;
+    $('tbody').innerHTML = rowsHtml || `<tr><td colspan="5" style="text-align:left;color:var(--muted)">まだ目標がありません。</td></tr>`;
 
     current = { st, budget: opt.budget, free: opt.free, has };
     paintNeed(opt, st, has);
@@ -2521,7 +2522,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       const t = el('text', { x: X(x), y: H - m.b + 18, 'text-anchor': 'middle' }); t.textContent = x;
     }
     const tEnd = el('text', { x: X(xMax), y: H - m.b + 18, 'text-anchor': 'middle', 'font-weight': 700 }); tEnd.textContent = xMax;
-    const unit = el('text', { x: W - 2, y: H - m.b + 18, 'text-anchor': 'end' }); unit.textContent = '抽數';
+    const unit = el('text', { x: W - 2, y: H - m.b + 18, 'text-anchor': 'end' }); unit.textContent = '回数';
 
     // 曲線與預算內面積
     let d = `M ${X(0)} ${Y(0)}`;
@@ -2551,7 +2552,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       // 機率一行、抽數一行，都用粗體
       const t = el('text', { x: X(n) + 6, y: Y(st.within(n)) + 14, 'font-weight': 700, style: 'fill:' + c('--ink') });
       const a = el('tspan', { x: X(n) + 6 }, t); a.textContent = lab;
-      const b = el('tspan', { x: X(n) + 6, dy: 14 }, t); b.textContent = n + ' 抽';
+      const b = el('tspan', { x: X(n) + 6, dy: 14 }, t); b.textContent = n + ' 回';
     });
 
     // 預算線：課金前畫虛線，加上課金後畫實線；超出 x 軸時在右邊界標示
@@ -2567,7 +2568,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       el('line', { x1: X(budget), x2: X(budget), y1: m.t - 4, y2: Y(0), stroke: c('--ink'), 'stroke-width': 1.5 });
       // 「預算 N 抽」放在預算線正上方，太靠左右邊界時往內推
       const bl = el('text', { x: X(budget), y: m.t - 10, 'text-anchor': 'middle', 'font-weight': 700, style: 'fill:' + c('--ink') });
-      bl.textContent = '預算 ' + budget + ' 抽';
+      bl.textContent = '予算 ' + budget + ' 回';
       const hw = (bl.getComputedTextLength ? bl.getComputedTextLength() : 80) / 2;
       bl.setAttribute('x', Math.max(m.l + hw, Math.min(W - 2 - hw, X(budget))));
       // 預算和曲線的交點：曲線左上方是空白，標籤預設放左邊，太靠左才放右邊
@@ -2575,9 +2576,9 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
       el('circle', { cx: X(budget), cy: by, r: 5, fill: c('--ink'), stroke: c('--surface'), 'stroke-width': 2 });
       const left = X(budget) - 110 > m.l;
       const bt = el('text', { x: X(budget) + (left ? -10 : 10), y: by - 8, 'text-anchor': left ? 'end' : 'start', 'font-weight': 700, style: 'fill:' + c('--ink') + ';paint-order:stroke;stroke:' + c('--surface') + ';stroke-width:4px' });
-      bt.textContent = budget + ' 抽 · ' + pctTxt(pb);
+      bt.textContent = budget + ' 回 · ' + pctTxt(pb);
     } else {
-      label(W - 2, m.t - 10, '預算 ' + budget + ' 抽 →', 'end');
+      label(W - 2, m.t - 10, '予算 ' + budget + ' 回 →', 'end');
     }
 
     const hover = el('g', { visibility: 'hidden' });
@@ -2599,7 +2600,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     geom.hover.setAttribute('visibility', 'visible');
     const tip = $('tip');
     tip.hidden = false;
-    tip.textContent = n + ' 抽內：' + pctTxt(p) + ' (' + fmt(n * 160) + ' 原石)';
+    tip.textContent = n + ' 回以内：' + pctTxt(p) + ' (原石 ' + fmt(n * 160) + ' 個)';
     const scale = rect.width / geom.W;
     tip.style.left = Math.max(70, Math.min(rect.width - 70, geom.X(n) * scale)) + 'px';
     tip.style.top = geom.Y(p) * scale + 'px';
@@ -2614,19 +2615,19 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   const waitState = { pool: 'char', view: 'pmf' };
   let wgeom = null;
   const VIEW_DESC = {
-    hazard: '條件機率：前面一直沒出金的人，在這一抽出金的比例。',
-    pmf: '首金分布：下一顆五星剛好落在第幾抽的機率，每根柱子是一抽。',
-    cdf: '累計出金率：到這一抽為止已經出金的比例。',
+    hazard: '各回の確率：それまで星5が出ていない人のうち、この回で星5が出る割合。',
+    pmf: '星5が出る回数：次の星5がちょうど何回目に出るかの確率。1本の棒が1回です。',
+    cdf: '累計排出率：この回までに星5が出ている割合。',
     up: '',
   };
   // 首個 UP 的說明依卡池和保底狀態不同
   function upDesc(md) {
     if (md.isChar) return md.sure
-      ? '首個 UP：抽到第一隻當期 UP 角色的抽數分布。' + ($('chG').checked ? '目前是大保底，下一顆五星必定是 UP' : '明光計數 3，下一顆五星必定觸發捕獲明光') + '，所以只有一個峰。'
-      : '首個 UP：抽到第一隻當期 UP 角色的抽數分布。左邊的峰是第一顆五星就是 UP，右邊的峰是先歪了常駐，要再等一顆五星。';
+      ? '初めてのPU：最初のPUキャラを引くまでの回数の分布。' + ($('chG').checked ? '今は確定なので次の星5は必ずPU' : '明光カウントが3なので次の星5で必ず掴みし明光が発動') + 'するため、山は1つだけです。'
+      : '初めてのPU：最初のPUキャラを引くまでの回数の分布。左の山は最初の星5がPUの場合、右の山は先に恒常キャラにすり抜けて、もう1体星5を待つ場合です。';
     return md.sure
-      ? '首個 UP：抽到第一把定軌武器的抽數分布。命定值是 1，下一把五星必定是定軌，所以只有一個峰。'
-      : '首個 UP：抽到第一把定軌武器的抽數分布。左邊的峰是第一把五星就是定軌，右邊的峰是先抽到另一把 UP 或常駐，命定值變 1 後下一把必定是定軌。';
+      ? '初めてのPU：最初の定軌武器を引くまでの回数の分布。命定値が1なので次の星5は必ず定軌した武器になり、山は1つだけです。'
+      : '初めてのPU：最初の定軌武器を引くまでの回数の分布。左の山は最初の星5が定軌した武器の場合、右の山は先にもう一方のPUか恒常武器が出て、命定値が1になった後の星5で必ず定軌した武器が出る場合です。';
   }
 
   function setupSeg(id, key) {
@@ -2701,7 +2702,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const md = waitModel();
     const { max, pity, pmf, cdf } = md;
     const view = waitState.view;
-    $('waitDesc').textContent = (view === 'up' ? upDesc(md) : VIEW_DESC[view]) + (pity > 0 ? ' 目前從已墊 ' + pity + ' 抽開始算。' : '');
+    $('waitDesc').textContent = (view === 'up' ? upDesc(md) : VIEW_DESC[view]) + (pity > 0 ? ' 現在の天井カウント ' + pity + ' 回から数えています。' : '');
     if (view === 'up') { drawUp(md); return; }
 
     const W = Math.max(320, Math.round($('waitBox').clientWidth || 800));
@@ -2735,7 +2736,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const soft = md.isChar ? 74 : 63;
     el('line', { x1: X(soft) - slot / 2, x2: X(soft) - slot / 2, y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-dasharray': '3 4', 'stroke-width': 1 }, svg2);
     const st = el('text', { x: X(soft) - slot / 2 - 6, y: m.t + 12, 'text-anchor': 'end' }, svg2);
-    st.textContent = '第 ' + soft + ' 抽起升高';
+    st.textContent = soft + ' 回目から上昇';
 
     if (view === 'pmf') {
       const bw = Math.max(1, slot * 0.72);
@@ -2756,7 +2757,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     }
     if (pity > 0) {
       el('rect', { x: m.l, y: m.t, width: pity * slot, height: Y(0) - m.t, fill: c('--muted'), 'fill-opacity': 0.08 }, svg2);
-      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '已墊 ' + pity + ' 抽';
+      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '天井カウント ' + pity + ' 回';
     }
     const hover = el('g', { visibility: 'hidden' }, svg2);
     el('line', { y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-width': 1 }, hover);
@@ -2768,10 +2769,10 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     for (let n = 1; n <= max; n++) if (pmf[n] > pmf[pk]) pk = n;
     const mid = md.isChar ? 80 : 70;
     const facts = [
-      ['平均第', Math.round(md.mean * 10) / 10 + ' 抽出金'],
-      ['首金峰值', '第 ' + pk + ' 抽 ' + (pmf[pk] * 100).toFixed(2) + '%'],
-      ['第 ' + mid + ' 抽前已出金', pctTxt(cdf[mid])],
-      [md.isChar ? '第 89 抽條件機率' : '第 76 抽條件機率', (md.hz(max - 1) * 100).toFixed(1) + '%'],
+      ['平均', Math.round(md.mean * 10) / 10 + ' 回目で星5'],
+      ['ピーク', pk + ' 回目 ' + (pmf[pk] * 100).toFixed(2) + '%'],
+      [mid + ' 回目までに星5', pctTxt(cdf[mid])],
+      [md.isChar ? '89 回目の確率' : '76 回目の確率', (md.hz(max - 1) * 100).toFixed(1) + '%'],
     ];
     $('waitFacts').innerHTML = facts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('');
   }
@@ -2810,8 +2811,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     if (!md.sure && max < umax) {
       const bx = m.l + max * slot;
       el('line', { x1: bx, x2: bx, y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-dasharray': '3 4', 'stroke-width': 1 }, svg2);
-      const t1 = el('text', { x: bx - 6, y: m.t + 12, 'text-anchor': 'end' }, svg2); t1.textContent = (md.isChar ? '第一顆就是 UP ' : '第一把就是定軌 ') + pctTxt(md.first);
-      const t2 = el('text', { x: bx + 6, y: m.t + 12, 'text-anchor': 'start' }, svg2); t2.textContent = (md.isChar ? '先歪' : '先抽到別把') + ' ' + pctTxt(1 - md.first);
+      const t1 = el('text', { x: bx - 6, y: m.t + 12, 'text-anchor': 'end' }, svg2); t1.textContent = (md.isChar ? '最初の星5がPU ' : '最初の星5が定軌 ') + pctTxt(md.first);
+      const t2 = el('text', { x: bx + 6, y: m.t + 12, 'text-anchor': 'start' }, svg2); t2.textContent = (md.isChar ? '先にすり抜け' : '先に別の武器') + ' ' + pctTxt(1 - md.first);
     }
     const bw = Math.max(1, slot * 0.72);
     for (let n = 1; n <= umax; n++) {
@@ -2820,7 +2821,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     }
     if (pity > 0) {
       el('rect', { x: m.l, y: m.t, width: pity * slot, height: Y(0) - m.t, fill: c('--muted'), 'fill-opacity': 0.08 }, svg2);
-      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '已墊 ' + pity + ' 抽';
+      const t = el('text', { x: m.l + 6, y: Y(0) - 8 }, svg2); t.textContent = '天井カウント ' + pity + ' 回';
     }
     const hover = el('g', { visibility: 'hidden' }, svg2);
     el('line', { y1: m.t, y2: Y(0), stroke: c('--muted'), 'stroke-width': 1 }, hover);
@@ -2828,11 +2829,11 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     wgeom = { W, m, slot, max: umax, X, Y, val: (n) => upmf[n], hover, md };
     const q = (p) => { for (let n = 1; n <= umax; n++) if (ucdf[n] >= p) return n; return umax; };
     const facts = [
-      ['平均第', Math.round(md.umean * 10) / 10 + ' 抽'],
-      ['一半機率在', q(0.5) + ' 抽內'],
-      ['九成機率在', q(0.9) + ' 抽內'],
-      ['最壞情況', umax + ' 抽'],
-      ['機率最高', '第 ' + pkN + ' 抽 ' + (pk * 100).toFixed(2) + '%'],
+      ['平均', Math.round(md.umean * 10) / 10 + ' 回目'],
+      ['50%の確率で', q(0.5) + ' 回以内'],
+      ['90%の確率で', q(0.9) + ' 回以内'],
+      ['最悪の場合', umax + ' 回'],
+      ['最も多い', pkN + ' 回目 ' + (pk * 100).toFixed(2) + '%'],
     ];
     $('waitFacts').innerHTML = facts.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('');
   }
@@ -2851,8 +2852,8 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const tip = $('tip2');
     tip.hidden = false;
     tip.textContent = md.up
-      ? '第 ' + n + ' 抽\n首個 UP 落在這抽 ' + (md.upmf[n] * 100).toFixed(2) + '%\n到這抽已拿到 ' + pctTxt(md.ucdf[n])
-      : '第 ' + n + ' 抽\n條件機率 ' + (Math.min(1, md.hz(n)) * 100).toFixed(1) + '%\n首金 ' + (md.pmf[n] * 100).toFixed(2) + '%\n累計 ' + pctTxt(md.cdf[n]);
+      ? n + ' 回目\n初めてのPUがこの回 ' + (md.upmf[n] * 100).toFixed(2) + '%\nこの回までに入手 ' + pctTxt(md.ucdf[n])
+      : n + ' 回目\n確率 ' + (Math.min(1, md.hz(n)) * 100).toFixed(1) + '%\nこの回で星5 ' + (md.pmf[n] * 100).toFixed(2) + '%\n累計 ' + pctTxt(md.cdf[n]);
     const scale = rect.width / wgeom.W;
     tip.style.left = Math.max(60, Math.min(rect.width - 60, wgeom.X(n) * scale)) + 'px';
     tip.style.top = Math.max(40, wgeom.Y(wgeom.val(n)) * scale) + 'px';
@@ -3158,7 +3159,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
     const cv = document.createElement('canvas');
     let ctx = cv.getContext('2d');
     // 先載入畫圖要用的字型 (Google Fonts 的中文字是分段載入的，要指定實際會用到的字)
-    const sample = '…→↓↗−≡✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみむめもやょよらりるれわをんアィイウェォオカガキクグゲコサザシジスセソタダチッテデトドナニバパビピフブプベペホボポマミムモャュョラリルレロン・ー一万丈上下世両中主乗了予井交今仕付以件任伸位体何作使例価保信個倍値停側像優元先光入公共典内再凍凸出分切初判別制削前割創力功加動勝半単卡原友取可台右号各合同名向命器回国均基報場増変外多大天夫始字存安完定実少尾履左差布常平度式引当形待後得必性恒情意態成戦戻所手承抜択押抽拠持指排採控推掴揃換救数新方明星時晶曲更書替最有期未末本析果格棵検概構様標横樹次欲止正武歴残段毎比池決法洞流消済減測湾源準漏点無片物状狙率理用画略番発的目直石確示祈神称種積端等策算管節築精約紡索累終結統継続総線縦繰者聖能自致般行衡表複要見解言計記設許訳証試認語説読課貼資購起足跡軌較込近返追逆途通連進遅運達違適選遺還釈重量金鋳錬録長閉開間降限除階際面項順頼願類駄高！＋，：？0123456789+−%';
+    const sample = '·»…→↓↗−≡✓✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみむめもやょよらりるれわをんアィイウェエォオカガキクグゲコサザシジスセソタダチッテデトドナニネバパビピフブプベペホボポマミムモャュョラリルレロワン・ー一万丈上下不世両中主乗了予井交人今仕付以件任伸位低体何作使例価保信個倍値停側像元先光入全公共典内再凍凸出分切初判別制削前割創力功加効動勝半単原去友取古可台右号各合同名向含命器回国在均基報場増変外多大天夫失始字存安完定実対少尾履山左差布常平年度式引当形影待後得必応性恒悪情意態成戦戻所手承抜択押拠持指排採接控推掴揃換救敗数断新方日昇明星時晶曲更書替最有期未末本果格棒検構様標横次欲止正武歴残段毎比決法流消済減測湾源準点無片物状狙率現理用画略番発的目直石確示祈神称移種積端等算管節築精約紡索累終結統継続総線縦繰者聖能自致般行表複要見解言計記設許訳証試認語説読課貼資購起超足跡軌較込近返追逆途通連進遅運過達違適選遺還釈重量金鋳錬録長閉開間降限除階際面響項順頼願類駄高！＋：？0123456789+−%';
     try {
       await Promise.race([
         Promise.all([`800 52px ${FD}`, `600 28px ${FD}`, `400 20px ${FB}`, `500 20px ${FB}`, `700 20px ${FB}`, `600 40px ${FN}`, `400 20px ${FN}`].map((f) => document.fonts.load(f, sample))),
@@ -3367,7 +3368,7 @@ body.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   async function renderFlowShare() {
     try {
       await Promise.race([
-        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '…→↓↗−≡✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみむめもやょよらりるれわをんアィイウェォオカガキクグゲコサザシジスセソタダチッテデトドナニバパビピフブプベペホボポマミムモャュョラリルレロン・ー一万丈上下世両中主乗了予井交今仕付以件任伸位体何作使例価保信個倍値停側像優元先光入公共典内再凍凸出分切初判別制削前割創力功加動勝半単卡原友取可台右号各合同名向命器回国均基報場増変外多大天夫始字存安完定実少尾履左差布常平度式引当形待後得必性恒情意態成戦戻所手承抜択押抽拠持指排採控推掴揃換救数新方明星時晶曲更書替最有期未末本析果格棵検概構様標横樹次欲止正武歴残段毎比池決法洞流消済減測湾源準漏点無片物状狙率理用画略番発的目直石確示祈神称種積端等策算管節築精約紡索累終結統継続総線縦繰者聖能自致般行衡表複要見解言計記設許訳証試認語説読課貼資購起足跡軌較込近返追逆途通連進遅運達違適選遺還釈重量金鋳錬録長閉開間降限除階際面項順頼願類駄高！＋，：？0123456789+−%'))),
+        Promise.all([`800 50px ${FD}`, `600 30px ${FD}`, `400 20px ${FB}`, `700 20px ${FB}`, `600 22px ${FN}`].map((f) => document.fonts.load(f, '·»…→↓↗−≡✓✦⧉、。「」〜あいうえおかがきくけこごさしじすずせそぞただちっつてでとどなにのはばびべまみむめもやょよらりるれわをんアィイウェエォオカガキクグゲコサザシジスセソタダチッテデトドナニネバパビピフブプベペホボポマミムモャュョラリルレロワン・ー一万丈上下不世両中主乗了予井交人今仕付以件任伸位低体何作使例価保信個倍値停側像元先光入全公共典内再凍凸出分切初判別制削前割創力功加効動勝半単原去友取古可台右号各合同名向含命器回国在均基報場増変外多大天夫失始字存安完定実対少尾履山左差布常平年度式引当形影待後得必応性恒悪情意態成戦戻所手承抜択押拠持指排採接控推掴揃換救敗数断新方日昇明星時晶曲更書替最有期未末本果格棒検構様標横次欲止正武歴残段毎比決法流消済減測湾源準点無片物状狙率現理用画略番発的目直石確示祈神称移種積端等算管節築精約紡索累終結統継続総線縦繰者聖能自致般行表複要見解言計記設許訳証試認語説読課貼資購起超足跡軌較込近返追逆途通連進遅運過達違適選遺還釈重量金鋳錬録長閉開間降限除階際面響項順頼願類駄高！＋：？0123456789+−%'))),
         new Promise((r) => setTimeout(r, 3000)),
       ]);
     } catch (e) {}

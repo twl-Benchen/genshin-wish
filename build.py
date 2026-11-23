@@ -131,7 +131,10 @@ def translate(text: str, lang: str, used: set) -> str:
 
 def lang_chars(lang: str) -> str:
     # 分享圖要先載入會用到的字 (Google Fonts 的中日韓字型分段載入)，直接用這個語言全部譯文裡出現的字
-    cs = sorted({c for tr in TABLE.values() for c in tr[lang] if ord(c) > 127})
+    text = "".join(tr[lang] for tr in TABLE.values())
+    for w in IGNORE:
+        text = text.replace(w, "")
+    cs = sorted({c for c in text if ord(c) > 127})
     return "".join(cs).replace("\\", "").replace("'", "")
 
 
