@@ -56,7 +56,18 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .valrow select, .valrow input { height: 34px; font-family: var(--f-num); }
 .valrow input { width: 100%; font: inherit; font-family: var(--f-num); font-size: .92rem; color: var(--ink); background: var(--sunken); border: 1px solid var(--frame-soft); border-radius: 6px; padding: 0 8px; min-width: 0; box-sizing: border-box; }
 .tag { font-size: .7rem; padding: 0 7px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); white-space: nowrap; }
-.combo { display: grid; gap: 6px; font-size: .85rem; color: var(--muted); }
+.combo { display: grid; gap: 8px; font-size: .85rem; color: var(--muted); }
+.pills.wrap { flex-wrap: wrap; overflow: visible; }
+/* 錯位選定：結果上方的提示框與六種選定方式的比較表 */
+.lock-tip { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; border: 1px solid var(--gold); background: var(--gold-soft); border-radius: 6px; padding: 10px 12px; font-size: .88rem; }
+.lock-tip[hidden] { display: none; }
+.lock-tip .lt-text { display: grid; gap: 4px; min-width: 0; flex: 1 1 260px; }
+.lock-tip .lt-title { color: var(--gold); font-family: var(--f-display); font-size: .95rem; }
+.lock-tip .lt-text b:not(.lt-title) { color: var(--gold); font-family: var(--f-num); }
+.lock-tbl { min-width: 0; }
+.lock-tbl th.now { color: var(--gold); font-weight: 700; }
+.lock-tbl tr.cur td.name { font-weight: 700; }
+.lock-tbl .tag { background: var(--gold-soft); color: var(--gold); }
 /* 重塑進度：仿遊戲的聖言解明進度，三個圓圈各 6 格，前兩圈滿了是高階重塑，第三圈是諭告重塑 */
 .prog { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .88rem; color: var(--muted); }
@@ -107,6 +118,7 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .stat.hero::after { content: "★★★★★"; position: absolute; right: 10px; top: 8px; font-size: .62rem; letter-spacing: 1px; opacity: .55; }
 .stat.hero .k, .stat.hero .s { color: var(--hero-ink); opacity: .9; }
 .stat.hero .v { font-size: 2.4rem; }
+#warn:empty { display: none; }
 .warn { border: 1px solid var(--bad); color: var(--bad); border-radius: 6px; padding: 8px 10px; font-size: .85rem; }
 
 .tbl-wrap { overflow-x: auto; }
@@ -470,6 +482,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         <legend><span class="dot"></span>副詞條與目標<span class="mini-segs legend-segs" id="condSeg" role="group" aria-label="目標種類"><button type="button" data-v="cnt">次數</button><button type="button" data-v="val">數值</button><button type="button" data-v="each">逐條</button></span></legend>
         <div class="subrows" id="rows"></div>
         <p class="hint">金色圓圈是重塑的選定詞條，選兩個。次數只算升級跳，選最大代表不限制。長按卡片可以拖動順序。</p>
+        <label class="check"><input type="checkbox" id="comboOn">要求幾個詞條合計至少跳幾次</label>
+        <div class="combo" id="comboBox" hidden></div>
       </fieldset>
       <hr>
       <fieldset>
@@ -490,8 +504,6 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
           <button type="button" data-v="4">諭告重塑</button>
         </div>
         <p class="hint" id="gHint"></p>
-        <label class="check"><input type="checkbox" id="comboOn">要求兩個選定詞條至少跳幾次</label>
-        <div class="combo" id="comboBox" hidden></div>
       </fieldset>
     </form>
 
@@ -502,6 +514,13 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         <div class="stat"><span class="k">每版本 4 個羽毛</span><span class="v" id="nUp">-</span><span class="s" id="nUpDesc"></span></div>
       </div>
       <div id="warn"></div>
+      <div class="lock-tip" id="lockTip" hidden></div>
+
+      <section class="card frame" id="lockCard" hidden>
+        <h2>錯位選定：選哪兩個成功率最高</h2>
+        <div class="tbl-wrap"><table class="gtable lock-tbl" id="lockTbl"></table></div>
+        <p class="hint">照上面設的目標，六種選定方式各自的成功率 (精確值)，金色是每種保底最高的。每次重塑都可以照這次的保底換選定詞條，原理見「重塑規則」分頁。</p>
+      </section>
 
       <section class="card frame">
         <h2>每個詞條升級跳幾次的機率</h2>
@@ -573,6 +592,20 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
           <li>大約需要幾次 = 1 ÷ 重塑變好機率。排序比的是每個啟聖之塵平均能多幾個詞條 (重塑變好機率 × 變好時平均多 ÷ 每次用幾個)，最多的標「最划算」。</li>
         </ul>
       </section>
+      <section class="card frame">
+        <h2>錯位選定</h2>
+        <ul class="rules">
+          <li>選定詞條不一定要選最想要的兩個。目標比這次的保底高時，改選「最想要」和「第三想要」的詞條，成功率有時反而比較高，網頁叫它錯位選定 (影片裡叫反向定軌)。</li>
+          <li>例子：初始 4 詞條、一般重塑 (保底 2 次)，詞條是暴擊率、暴擊傷害、攻擊力%、防禦力，目標是雙暴合計至少跳 3 次，而且一次都不能跳防禦。</li>
+          <li>常規選定暴擊率、暴擊傷害：前 3 跳都是暴擊傷害時保底已經滿足，剩下 2 跳四個詞條都有可能，每跳有 1/4 跳到防禦，成功率只有 3/4 × 3/4 = 9/16。</li>
+          <li>錯位選定暴擊率、攻擊力%：同樣前 3 跳都是暴擊傷害，暴擊傷害不算選定詞條，保底還差 2 次，剩下 2 跳一定落在暴擊率或攻擊力%，一定成功。</li>
+          <li>多出來的成功率只有兩種情況：前 3 跳都是暴擊傷害 (1/64 × 7/16 = 7/1024)，以及前 4 跳是 3 次暴擊傷害加 1 次暴擊率或攻擊力%、第 4 跳是暴擊傷害 (6 種排法，6/1024，常規時第五跳有 1/4 跳到防禦，錯位時保底強制選暴擊率或攻擊力%)。合計多 13/1024，成功率從 18.75% 變成 20.02%，其他情況兩邊結果完全一樣。只看雙暴有沒有至少 3 次的話兩邊機率也一樣，多的成功率全部來自擋掉防禦。</li>
+          <li>保底跟目標一樣高或更高時通常沒有好處：同一個目標，高階重塑 (保底 3 次) 常規 31.25%、錯位 24.71%，諭告重塑常規 51.56%、錯位 34.86%。但目標改成雙暴至少 4 次時，高階重塑錯位 13.18% 又比常規 10.94% 高。只有兩個有用詞條、其他都不能跳時也沒有差別。</li>
+          <li>網頁的做法：不用設定詞條權重，直接照你設的目標，把六種選定方式在一般、高階、諭告重塑各精確算一次。有比較好的選法就在結果上方提示，下面的比較表列出全部六種，所以每次重塑可以照這次的保底換選定詞條。最好的也不一定是第 1 和第 3 想要的，例如 1 個主要、2 個次要、1 個沒用的詞條，一般重塑選定兩個次要詞條反而最高。</li>
+          <li>要用合計條件時，「要求幾個詞條合計至少跳幾次」可以自己選算進合計的詞條，跟選定詞條分開，換選定詞條時合計的詞條不會跟著變。</li>
+          <li>想法來源：<a href="https://b23.tv/DRyAXig" target="_blank" rel="noopener">用數學證明聖遺物重塑反向定軌是更好的 (B 站影片)</a>。</li>
+        </ul>
+      </section>
   </div>
 </div>
 
@@ -621,8 +654,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="c" cx="12" cy="12" r="10.25"/><path class="s" d="M12 3.6Q13.2 10.8 20.4 12Q13.2 13.2 12 20.4Q10.8 13.2 3.6 12Q10.8 10.8 12 3.6Z"/></svg>';
 
   // 每列：stat 副詞條、lock 是否選定、mode 目標種類 (cnt 升級跳次數 / val 數值)、
-  // max 最多升級跳幾次 (大於等於 N 代表沒有限制)、init 初始那一檔 (-1 隨機，0..3 第七到第十檔)、target 數值目標 (畫面單位，見 E.toDisp)
-  const row = (stat, lock) => ({ stat, lock, mode: 'cnt', max: 5, init: -1, target: null });
+  // max 最多升級跳幾次 (大於等於 N 代表沒有限制)、init 初始那一檔 (-1 隨機，0..3 第七到第十檔)、target 數值目標 (畫面單位，見 E.toDisp)、
+  // sum 算不算進「合計至少跳幾次」(跟選定詞條分開，錯位選定時合計的還是最想要的那幾個)
+  const row = (stat, lock) => ({ stat, lock, mode: 'cnt', max: 5, init: -1, target: null, sum: lock });
   // 重塑保底：gm 是模式 ('0' 不重塑、'r' 重塑 (照進度)、'p' 指定重塑)，pick 是指定重塑選的保底 (2/3/4)，
   // pts 是這次重塑之前的進度 (0..17，每圈 6 點，共三圈)；g 是由這三個推出來的這次保底次數 (clamp 裡更新)
   let S = { init: 4, g: 2, gm: 'r', pick: 2, pts: 0, rows: [row('cr', true), row('cd', true), row('atkp', false), row('er', false)], comboOn: false, cJumps: 3, cost: 2 };
@@ -632,6 +666,10 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   const N = () => E.upgrades(S.init);
   const locked = () => S.rows.map((r, i) => (r.lock ? i : -1)).filter(i => i >= 0);
   const effG = () => (locked().length === 2 ? Math.min(S.g, N()) : 0);
+  // 算進合計的詞條，以及這組次數 (含初始) 有沒有達到合計要求
+  const sumIdx = () => S.rows.map((r, i) => (r.sum ? i : -1)).filter(i => i >= 0);
+  const comboOk = c => { const ix = sumIdx(); return !(S.comboOn && ix.length) || ix.reduce((a, i) => a + c[i] - 1, 0) >= S.cJumps; };
+  const sumNames = () => sumIdx().map(name).join(' + ');
   const name = i => byId[S.rows[i].stat].name;
   const isPct = i => byId[S.rows[i].stat].pct;
   // 預設數值目標：平均每檔 × 3 次 (初始 + 升級跳 2 次)
@@ -645,6 +683,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       if (r.mode !== 'val') r.mode = 'cnt';
       if (!(r.init >= -1 && r.init <= 3)) r.init = -1;
       if (r.target != null && !isFinite(r.target)) r.target = null;
+      // 舊設定的合計條件綁在選定詞條上，沒有 sum 時照原本的選定詞條
+      if (typeof r.sum !== 'boolean') r.sum = !!r.lock;
     });
     // 目標種類 S.cond：cnt 全部次數、val 全部數值、each 逐條 (每列自己選)。舊的設定沒有這個欄位時，四列一樣就用那一種
     if (!['cnt', 'val', 'each'].includes(S.cond)) S.cond = S.rows.every(r => r.mode === S.rows[0].mode) ? S.rows[0].mode : 'each';
@@ -714,8 +754,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     return E.probAtLeast(r.stat, c - 1, r.init < 0 ? null : r.init, r.target);
   }
   function weight(c) {
-    const lk = locked();
-    if (S.comboOn && lk.length === 2 && c[lk[0]] + c[lk[1]] - 2 < S.cJumps) return 0;
+    if (!comboOk(c)) return 0;
     let w = 1;
     for (let i = 0; i < 4 && w > 0; i++) w *= rowProb(i, c[i]);
     return w;
@@ -783,10 +822,11 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       : `${S.gm === 'r' ? '這次是' : ''}${kind}：${name(lk[0])} 與 ${name(lk[1])} 合計至少升級跳 ${effG()} 次。`;
 
     $('comboOn').checked = S.comboOn;
-    $('comboOn').disabled = !two;
     const cb = $('comboBox');
-    cb.hidden = !(S.comboOn && two);
-    if (!cb.hidden) cb.innerHTML = `<div class="num-seg" role="group" aria-label="兩個選定詞條合計至少升級跳幾次">${numSeg('combo', -1, S.cJumps)}</div>`;
+    cb.hidden = !S.comboOn;
+    if (!cb.hidden) cb.innerHTML = `<div class="pills wrap" role="group" aria-label="哪些詞條算進合計">${S.rows.map((r, i) => `<button type="button" class="pill${r.sum ? ' on' : ''}" data-sum="${i}" aria-pressed="${r.sum}">${name(i)}</button>`).join('')}</div>
+      <div class="num-seg" role="group" aria-label="合計至少升級跳幾次">${numSeg('combo', -1, S.cJumps)}</div>
+      <p class="hint">${sumIdx().length ? `${sumNames()}合計至少升級跳 ${S.cJumps} 次。跟選定詞條分開設定，換選定詞條時合計的詞條不變。` : '點上面的詞條，選哪些算進合計。'}</p>`;
     save();
   }
 
@@ -887,8 +927,16 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (w) w.hidden = !(v != null && v > maxDisp(S.rows[i]));
   });
   $('condSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== S.cond) { S.cond = b.dataset.v; refresh(false); } });
-  $('comboOn').addEventListener('change', e => { S.comboOn = e.target.checked; refresh(false); });
-  $('comboBox').addEventListener('click', e => { const b = e.target.closest('button[data-k="combo"]'); if (b) { S.cJumps = +b.dataset.v; refresh(false); } });
+  $('comboOn').addEventListener('change', e => {
+    S.comboOn = e.target.checked;
+    if (S.comboOn && !sumIdx().length) S.rows.forEach(r => { r.sum = !!r.lock; }); // 第一次勾時先照目前的選定詞條
+    refresh(false);
+  });
+  $('comboBox').addEventListener('click', e => {
+    const p = e.target.closest('button[data-sum]');
+    if (p) { const r = S.rows[+p.dataset.sum]; r.sum = !r.sum; refresh(false); return; }
+    const b = e.target.closest('button[data-k="combo"]'); if (b) { S.cJumps = +b.dataset.v; refresh(false); }
+  });
 
   /* ---------- 計算結果 ---------- */
   // 八成機率那格的小字：重塑時換算成啟聖之塵 (每次 S.cost 個)
@@ -947,10 +995,65 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const w = [];
     const maxSum = S.rows.reduce((a, r) => a + (r.mode === 'cnt' ? cap(r) : n), 0);
     if (maxSum < n) w.push(`四個詞條最多跳的次數加起來只有 ${maxSum} 次，但一定會跳滿 ${n} 次，不可能達成。`);
-    const lk2 = locked();
-    if (S.comboOn && lk2.length === 2 && lk2.reduce((a, i) => a + (S.rows[i].mode === 'cnt' ? cap(S.rows[i]) : n), 0) < S.cJumps) w.push(`兩個選定詞條最多跳的次數加起來不到合計要求的 ${S.cJumps} 次，不可能達成。`);
+    const si = sumIdx();
+    if (S.comboOn && si.length && si.reduce((a, i) => a + (S.rows[i].mode === 'cnt' ? cap(S.rows[i]) : n), 0) < S.cJumps) w.push(`${sumNames()}最多跳的次數加起來不到合計要求的 ${S.cJumps} 次，不可能達成。`);
     $('warn').innerHTML = w.map(x => `<div class="warn">${x}</div>`).join('');
+    renderLocks();
   }
+
+  /* ---------- 錯位選定：六種選定方式比較 (E.compareLocks) ----------
+   * 不用詞條權重，直接照上面設的目標算六種選定方式在一般、高階、諭告重塑的成功率。
+   * 這次的保底有更好的選法 (多 0.01 個百分點以上) 就顯示提示和「改用這組」；選「重塑」時另外算每次都照當次保底選最好的一組，八成機率要幾顆 */
+  const KIND = { 2: '一般重塑', 3: '高階重塑', 4: '諭告重塑' };
+  const pairName = lk => `${name(lk[0])} + ${name(lk[1])}`;
+  // 比較選法時差距常常只有一點點，固定兩位小數
+  const fmtP2 = p => (p >= 0.999995 ? '100%' : p <= 0 ? '0%' : p < 0.0001 ? '<0.01%' : (p * 100).toFixed(2) + '%');
+  let lockBest = null;
+  function renderLocks() {
+    const lk = locked(), g = effG();
+    lockBest = null;
+    if (lk.length !== 2 || g === 0) { $('lockTip').hidden = true; $('lockCard').hidden = true; return; }
+    const GS = [2, 3, 4], list = E.compareLocks({ init: S.init, weight }, GS);
+    const isCur = l => l[0] === lk[0] && l[1] === lk[1];
+    const top = {}, bs = {};
+    GS.forEach(k => { top[k] = Math.max(...list.map(x => x.p[k])); bs[k] = E.bestLock(list, k, lk); });
+    // 六種都一樣 (例如沒有任何限制) 時不顯示比較表
+    $('lockCard').hidden = GS.every(k => top[k] - Math.min(...list.map(x => x.p[k])) < 1e-9);
+    let h = `<tr><th style="text-align:left">選定詞條</th>${GS.map(k => `<th${k === g ? ' class="now"' : ''}>${KIND[k]}${k === g ? ' (這次)' : ''}</th>`).join('')}</tr>`;
+    list.slice().sort((a, b) => b.p[g] - a.p[g]).forEach(x => {
+      h += `<tr${isCur(x.locked) ? ' class="cur"' : ''}><td class="name">${pairName(x.locked)}${isCur(x.locked) ? ' <span class="tag">目前</span>' : ''}</td>`
+        + GS.map(k => `<td class="num${top[k] > 0 && x.p[k] >= top[k] - 1e-12 ? ' in' : ''}${k === g ? ' now' : ''}">${fmtP2(x.p[k])}</td>`).join('') + '</tr>';
+    });
+    $('lockTbl').innerHTML = h;
+
+    const b = bs[g], parts = [];
+    if (b.better) {
+      lockBest = b.locked;
+      parts.push(`這次${KIND[g]}改選定「${pairName(b.locked)}」，成功率 ${fmtP2(b.cur)} → <b>${fmtP2(b.p)}</b>${b.ties.length ? ` (${b.ties.map(t => `「${pairName(t)}」`).join('、')}也一樣)` : ''}。`);
+    }
+    if (S.gm === 'r') {
+      const pOf = {}; GS.forEach(k => { pOf[k] = bs[k].p; });
+      const kb = E.trialsWithPity(pOf, S.pts, S.cost, 0.8), kc = lastCalc.k80;
+      const other = GS.filter(k => k !== g && bs[k].better);
+      if (isFinite(kb) && kb < kc) {
+        // 建議同一組的合併成一句：「高階、諭告重塑選 X」
+        const grp = [];
+        other.forEach(k => { const key = bs[k].locked.join(), gp = grp.find(x => x.key === key); if (gp) gp.ks.push(k); else grp.push({ key, lk: bs[k].locked, ks: [k] }); });
+        const say = gp => `${gp.ks.map(k => KIND[k].slice(0, 2)).join('、')}重塑選「${pairName(gp.lk)}」`;
+        const pre = grp.length ? `${b.better ? '' : '這次維持目前的選定最好。'}之後遇到${grp.map(say).join('，')}。` : '';
+        parts.push(`${pre}每次都照當次的保底選最好的一組，八成機率要 ${kb.toLocaleString()} 顆 (都用目前的選定是 ${isFinite(kc) ? kc.toLocaleString() + ' 顆' : '不可能達成'})。`);
+      }
+    }
+    const tip = $('lockTip');
+    tip.hidden = !parts.length;
+    tip.innerHTML = parts.length ? `<div class="lt-text"><b class="lt-title">錯位選定</b>${parts.map(x => `<span>${x}</span>`).join('')}</div>${lockBest ? '<button type="button" class="gbtn" id="lockApply"><span class="ic">✦</span>改用這組</button>' : ''}` : '';
+  }
+  $('lockTip').addEventListener('click', e => {
+    if (!e.target.closest('#lockApply') || !lockBest) return;
+    const pick = lockBest;
+    S.rows.forEach((r, i) => { r.lock = pick.includes(i); });
+    refresh(true);
+  });
 
   /* ---------- 重塑模擬 ---------- */
   let sim, tally = { n: 0, ok: 0 }, batchHtml = '';
@@ -981,8 +1084,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   }
   // 模擬結果是否符合目標 (用實際骰出來的數值判斷)
   function simOk() {
-    const lk = locked();
-    if (S.comboOn && lk.length === 2 && sim.counts[lk[0]] + sim.counts[lk[1]] - 2 < S.cJumps) return false;
+    if (!comboOk(sim.counts)) return false;
     return S.rows.every((r, i) => (r.mode === 'cnt' ? sim.counts[i] - 1 <= cap(r) : r.target == null || E.toDisp(r.stat, sim.vals[i]) >= r.target));
   }
   function finish() {
@@ -1027,8 +1129,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   }
   // 一顆結果 (最終次數 c、數值 vals) 符不符合目標
   function outcomeOk(c, vals) {
-    const lk = locked();
-    if (S.comboOn && lk.length === 2 && c[lk[0]] + c[lk[1]] - 2 < S.cJumps) return false;
+    if (!comboOk(c)) return false;
     return S.rows.every((r, i) => (r.mode === 'cnt' ? c[i] - 1 <= cap(r) : r.target == null || E.toDisp(r.stat, vals[i]) >= r.target));
   }
   // 批量模擬：照順序連續重塑十萬次，套用重塑進度保底 (E.pityStep)：每用 6 個啟聖之塵觸發高階重塑 (保底 3 次)，第 18 個改成諭告重塑 (保底 4 次)
@@ -1112,27 +1213,29 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     }, 2000);
   }
 
-  /* 兩個選定詞條的「最多跳幾次」加起來比保底 (或合計要求) 少，一定不可能達成：停 2 秒沒操作就自動調高。
+  /* 「最多跳幾次」加起來不夠，一定不可能達成：停 2 秒沒操作就自動調高。兩種情況分開檢查：
+   * 兩個選定詞條比保底少 (保底一定會跳到選定詞條)，算進合計的詞條比合計要求少。
    * 每次加 1 次給目前比較少的那個 (均分)，一樣多時給選定詞條優先順序 (AUTO_LOCK) 比較前面的；只加不減，加到剛好夠 */
   let autoMaxTimer = 0;
-  function lockedShort() {
-    const lk = locked();
-    if (lk.length !== 2 || lk.some(i => S.rows[i].mode !== 'cnt')) return 0;
-    const need = Math.min(N(), Math.max(effG(), S.comboOn ? S.cJumps : 0));
-    return need - lk.reduce((a, i) => a + cap(S.rows[i]), 0);
-  }
+  const shortOf = (ix, need) => (!ix.length || ix.some(i => S.rows[i].mode !== 'cnt') ? 0 : Math.min(N() * ix.length, need) - ix.reduce((a, i) => a + cap(S.rows[i]), 0));
+  const maxNeeds = () => [[locked().length === 2 ? locked() : [], effG()], [S.comboOn ? sumIdx() : [], S.cJumps]];
+  const anyShort = () => maxNeeds().some(([ix, need]) => shortOf(ix, need) > 0);
   function armAutoMax() {
     clearTimeout(autoMaxTimer);
-    if (lockedShort() <= 0 || curTab !== 'calc') return;
+    if (!anyShort() || curTab !== 'calc') return;
     autoMaxTimer = setTimeout(() => {
-      let d = lockedShort();
-      if (d <= 0 || curTab !== 'calc') return;
-      const lk = locked().sort((a, b) => AUTO_LOCK.indexOf(S.rows[a].stat) - AUTO_LOCK.indexOf(S.rows[b].stat));
-      lk.forEach(i => { S.rows[i].max = cap(S.rows[i]); });
-      for (; d > 0; d--) {
-        const [a, b] = lk.map(i => S.rows[i]);
-        (b.max < a.max ? b : a).max++;
-      }
+      if (!anyShort() || curTab !== 'calc') return;
+      maxNeeds().forEach(([ix, need]) => {
+        let d = shortOf(ix, need);
+        if (d <= 0) return;
+        const rs = ix.map(i => S.rows[i]).sort((a, b) => AUTO_LOCK.indexOf(a.stat) - AUTO_LOCK.indexOf(b.stat));
+        rs.forEach(r => { r.max = cap(r); });
+        for (; d > 0; d--) {
+          const low = rs.filter(r => r.max < N());
+          if (!low.length) break;
+          low.reduce((m, r) => (r.max < m.max ? r : m)).max++;
+        }
+      });
       refresh(false);
     }, 2000);
   }
@@ -1203,7 +1306,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const c = [['s', `初始 ${S.init} 詞條`], ['g', kind]];
     if (fromRelic()) c.unshift(['s', S.src.label]);
     if (two) c.push(['g', `選定 ${name(lk[0])} + ${name(lk[1])}`]);
-    if (S.comboOn && two) c.push(['g', `選定詞條合計至少跳 ${S.cJumps} 次`]);
+    if (S.comboOn && sumIdx().length) c.push(['g', `${sumNames()}合計至少跳 ${S.cJumps} 次`]);
     return c;
   }
   function layoutChips(ctx, chips) {
@@ -1310,8 +1413,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   function sampleOk() {
     if (!(lastCalc.success > 0)) return null;
     // 精確的條件抽樣 (E.sampleSuccess)：直接從符合目標的結果裡依機率抽，機率再低也抽得到，不用一直重試
-    const lk = locked();
-    const cntOk = c => !(S.comboOn && lk.length === 2 && c[lk[0]] + c[lk[1]] - 2 < S.cJumps) && S.rows.every((r, i) => r.mode !== 'cnt' || c[i] - 1 <= cap(r));
+    const cntOk = c => comboOk(c) && S.rows.every((r, i) => r.mode !== 'cnt' || c[i] - 1 <= cap(r));
     const vals = S.rows.map(r => ({ stat: r.stat, init: (r.mode === 'val' || fromRelic()) && r.init >= 0 ? r.init : null, target: r.mode === 'val' ? r.target : null }));
     return E.sampleSuccess(calcOpts(), cntOk, vals);
   }
