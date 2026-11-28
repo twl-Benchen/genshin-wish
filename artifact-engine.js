@@ -238,7 +238,7 @@
     upCache.set(key, d);
     return d;
   }
-  function reshapeValue(parsed, weight, guarantee, mode) {
+  function reshapeValue(parsed, weight, guarantee, mode, lockOverride) {
     if (!parsed || !parsed.ok || parsed.subs.length !== 4) return { ok: false };
     const w = parsed.subs.map(s => weight[s.stat] || 0);
     if (!w.some(x => x > 0)) return { ok: false, reason: 'none' };
@@ -247,7 +247,7 @@
     const up = parsed.subs.reduce((a, s, i) => a + w[i] * s.rolls.reduce((b, t) => b + RATIO[t], 0), 0);
     const init = parsed.subs.reduce((a, s, i) => a + w[i] * RATIO[s.initTier], 0);
     const now = parsed.subs.reduce((a, s, i) => a + w[i] * s.rolls.length, 0);
-    const lock = [0, 1, 2, 3].sort((a, b) => w[b] - w[a] || a - b).slice(0, 2).sort((a, b) => a - b);
+    const lock = lockOverride || [0, 1, 2, 3].sort((a, b) => w[b] - w[a] || a - b).slice(0, 2).sort((a, b) => a - b);
     let pUp = 0, sum = 0;
     E_each({ init: parsed.init, guarantee: guarantee == null ? 2 : guarantee, locked: lock }, (c, p) => {
       let jm = 0, js = 0;
@@ -258,6 +258,19 @@
     pUp = Math.min(1, pUp);
     const can = pUp > 1e-12;
     return { ok: true, total: (init + up) / UNIT, pUp: can ? pUp : 0, gain: can ? sum / pUp / UNIT : 0, exp: can ? sum / UNIT : 0, tries: can ? 1 / pUp : Infinity, lock };
+  }
+
+  /* 重塑方案的錯位選定：六種選定方式都算一次 reshapeValue，「每次重塑平均多幾個」(exp) 最高的那組比預設 (權重最高的兩個)
+   * 多 1% 以上才換，回傳的結果多 alt: true、base (預設選定的結果)。最好的那組可能包含完全沒用的詞條，這是數學上的結果 */
+  function reshapeBest(parsed, weight, guarantee, mode) {
+    const base = reshapeValue(parsed, weight, guarantee, mode);
+    if (!base.ok) return base;
+    let best = base;
+    PAIRS.forEach(lk => {
+      const v = reshapeValue(parsed, weight, guarantee, mode, lk);
+      if (v.exp > best.exp * 1.01 + 1e-12) best = v;
+    });
+    return best === base ? base : Object.assign({}, best, { alt: true, base });
   }
 
   /* 重塑進度保底 (批量模擬用)：每用 1 個啟聖之塵累積 1 點，這次重塑讓進度滿 6 點時變成高階重塑 (保底 3 次)，
@@ -359,7 +372,7 @@
     return { locked: best.locked, p: best.p[g], ties: tied.filter(x => x !== best).map(x => x.locked), cur: curP, better: c != null && top - curP >= eps };
   }
 
-  const api = { compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
+  const api = { reshapeBest, compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);

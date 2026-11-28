@@ -177,6 +177,7 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .tag { font-size: .7rem; padding: 0 7px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); white-space: nowrap; }
 .combo { display: grid; gap: 8px; font-size: .85rem; color: var(--muted); }
 .pills.wrap { flex-wrap: wrap; overflow: visible; }
+.batch-opt { font-size: .82rem; color: var(--muted); }
 /* 錯位選定：結果上方的提示框與六種選定方式的比較表 */
 .lock-tip { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; border: 1px solid var(--gold); background: var(--gold-soft); border-radius: 6px; padding: 10px 12px; font-size: .88rem; }
 .lock-tip[hidden] { display: none; }
@@ -490,6 +491,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
 .plan-tbl td small { display: block; color: var(--muted); font-size: .7rem; font-weight: 400; }
 /* 重塑方案的表格：窄的時候 (手機，或兩欄並排但還不夠寬) 把「大約需要幾次」收到變好機率下面的小字，表頭分兩行，不用左右滑 */
 .plan-tbl td small.pt-narrow { display: none; }
+.plan-tbl td small.alt-lock { color: var(--gold); font-weight: 600; white-space: nowrap; }
 @media (max-width: 520px) { .plan-tbl td, .plan-tbl th { font-size: .76rem; } }
 @media (max-width: 520px), (min-width: 901px) and (max-width: 1080px) {
   .plan-tbl th { white-space: normal; word-break: keep-all; line-height: 1.25; }
@@ -661,6 +663,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
               <button type="button" class="gbtn" id="bMain"></button>
               <button type="button" class="gbtn light" id="bBatch"><span class="ic">∑</span>批量模擬十萬顆</button>
             </div>
+            <label class="check batch-opt" id="batchBestBox" hidden><input type="checkbox" id="batchBest">批量模擬時，每次照當次保底換成最好的選定詞條</label>
             <div class="log" id="log"></div>
           </div>
         </div>
@@ -705,7 +708,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
           <li>重塑保底選「重塑」時，在聖言解明進度的三個圓圈點這次重塑後的進度 (花、羽每次 1 格，沙、杯、冠每次 2 格)，網頁依這次會不會圈滿，自動判斷是一般重塑、高階重塑或諭告重塑。不想輸入進度可以選「指定重塑」直接選種類。</li>
           <li>批量模擬十萬顆是照順序連續重塑，會套用進度保底：每用 6 個啟聖之塵觸發一次保底 3 次，第 18 個觸發保底 4 次。選「重塑」時從輸入的進度開始，指定一般重塑時從 0 開始，指定高階或諭告時每次都照那個保底。上面的精確值只算單次重塑，所以批量模擬的成功率會高一點。</li>
           <li>角色聖遺物的主要詞條會自動選：武器副詞條、沙杯冠的主詞條、五件聖遺物的副詞條，各自換成詞條數加總，取前三高；前兩高沒有暴擊率也沒有暴擊傷害 (多半是輔助) 就只取前兩高。</li>
-          <li>重塑方案的有效詞條數：主要詞條的詞條數加上次要詞條詞條數的一半，攻擊、生命、防禦固定值不算。都照一般重塑 (保底 2 次) 計算，選定詞條是最重要的兩個，結果比原本差可以不換。</li>
+          <li>重塑方案的有效詞條數：主要詞條的詞條數加上次要詞條詞條數的一半，攻擊、生命、防禦固定值不算。都照一般重塑 (保底 2 次) 計算，結果比原本差可以不換。選定詞條是最重要的兩個，但六種選定方式裡有平均多 1% 以上的 (錯位選定) 就改用那組，部位下面寫「建議選定」，帶入重塑計算時也用這組。</li>
           <li>「減少歪」：升級跳落在主要、次要詞條的次數比現在多，而且數值也比現在高才算變好。次數沒變多、只是檔位運氣比較好的不算，升級跳都沒歪的就是「沒有歪」。</li>
           <li>「追提升」：數值比現在高就算變好，沒歪但檔位偏低的也算。升級跳都在主要詞條而且都是最高檔才是「已經最好」。</li>
           <li>「變好時平均多」就是提升空間：重塑變好的時候，有效詞條數平均比現在多幾個，照實際檔位算。同樣歪 1 次，其他升級跳檔位偏低的那件多得比較多。</li>
@@ -997,7 +1000,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     upCache.set(key, d);
     return d;
   }
-  function reshapeValue(parsed, weight, guarantee, mode) {
+  function reshapeValue(parsed, weight, guarantee, mode, lockOverride) {
     if (!parsed || !parsed.ok || parsed.subs.length !== 4) return { ok: false };
     const w = parsed.subs.map(s => weight[s.stat] || 0);
     if (!w.some(x => x > 0)) return { ok: false, reason: 'none' };
@@ -1006,7 +1009,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const up = parsed.subs.reduce((a, s, i) => a + w[i] * s.rolls.reduce((b, t) => b + RATIO[t], 0), 0);
     const init = parsed.subs.reduce((a, s, i) => a + w[i] * RATIO[s.initTier], 0);
     const now = parsed.subs.reduce((a, s, i) => a + w[i] * s.rolls.length, 0);
-    const lock = [0, 1, 2, 3].sort((a, b) => w[b] - w[a] || a - b).slice(0, 2).sort((a, b) => a - b);
+    const lock = lockOverride || [0, 1, 2, 3].sort((a, b) => w[b] - w[a] || a - b).slice(0, 2).sort((a, b) => a - b);
     let pUp = 0, sum = 0;
     E_each({ init: parsed.init, guarantee: guarantee == null ? 2 : guarantee, locked: lock }, (c, p) => {
       let jm = 0, js = 0;
@@ -1017,6 +1020,19 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     pUp = Math.min(1, pUp);
     const can = pUp > 1e-12;
     return { ok: true, total: (init + up) / UNIT, pUp: can ? pUp : 0, gain: can ? sum / pUp / UNIT : 0, exp: can ? sum / UNIT : 0, tries: can ? 1 / pUp : Infinity, lock };
+  }
+
+  /* 重塑方案的錯位選定：六種選定方式都算一次 reshapeValue，「每次重塑平均多幾個」(exp) 最高的那組比預設 (權重最高的兩個)
+   * 多 1% 以上才換，回傳的結果多 alt: true、base (預設選定的結果)。最好的那組可能包含完全沒用的詞條，這是數學上的結果 */
+  function reshapeBest(parsed, weight, guarantee, mode) {
+    const base = reshapeValue(parsed, weight, guarantee, mode);
+    if (!base.ok) return base;
+    let best = base;
+    PAIRS.forEach(lk => {
+      const v = reshapeValue(parsed, weight, guarantee, mode, lk);
+      if (v.exp > best.exp * 1.01 + 1e-12) best = v;
+    });
+    return best === base ? base : Object.assign({}, best, { alt: true, base });
   }
 
   /* 重塑進度保底 (批量模擬用)：每用 1 個啟聖之塵累積 1 點，這次重塑讓進度滿 6 點時變成高階重塑 (保底 3 次)，
@@ -1118,7 +1134,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     return { locked: best.locked, p: best.p[g], ties: tied.filter(x => x !== best).map(x => x.locked), cur: curP, better: c != null && top - curP >= eps };
   }
 
-  const api = { compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
+  const api = { reshapeBest, compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);
@@ -1506,6 +1522,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (w) w.hidden = !(v != null && v > maxDisp(S.rows[i]));
   });
   $('condSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== S.cond) { S.cond = b.dataset.v; refresh(false); } });
+  $('batchBest').addEventListener('change', e => { S.batchBest = e.target.checked; batchHtml = ''; save(); renderSim(); });
   $('comboOn').addEventListener('change', e => {
     S.comboOn = e.target.checked;
     if (S.comboOn && !sumIdx().length) S.rows.forEach(r => { r.sum = !!r.lock; }); // 第一次勾時先照目前的選定詞條
@@ -1587,12 +1604,20 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   const pairName = lk => `${name(lk[0])} + ${name(lk[1])}`;
   // 比較選法時差距常常只有一點點，固定兩位小數
   const fmtP2 = p => (p >= 0.999995 ? '100%' : p <= 0 ? '0%' : p < 0.0001 ? '<0.01%' : (p * 100).toFixed(2) + '%');
-  let lockBest = null;
+  let lockBest = null, lockList = null, lockPlan = null;
+  /* 「常規」的選定：使用者最在意的兩個。算進合計的優先，再來是限制最少的 (最多跳幾次比較多，數值目標當作不限)，一樣時照卡片順序。
+   * 只用在分享圖標籤，說明目前的錯位選定比常規多多少 */
+  function regularPair() {
+    const sc = i => { const r = S.rows[i]; return (S.comboOn && r.sum ? 100 : 0) + (r.mode === 'cnt' ? cap(r) : N()); };
+    return [0, 1, 2, 3].sort((a, b) => sc(b) - sc(a) || a - b).slice(0, 2).sort((a, b) => a - b);
+  }
   function renderLocks() {
     const lk = locked(), g = effG();
-    lockBest = null;
+    lockBest = null; lockList = null; lockPlan = null;
+    $('batchBestBox').hidden = true;
     if (lk.length !== 2 || g === 0) { $('lockTip').hidden = true; $('lockCard').hidden = true; return; }
     const GS = [2, 3, 4], list = E.compareLocks({ init: S.init, weight }, GS);
+    lockList = list;
     const isCur = l => l[0] === lk[0] && l[1] === lk[1];
     const top = {}, bs = {};
     GS.forEach(k => { top[k] = Math.max(...list.map(x => x.p[k])); bs[k] = E.bestLock(list, k, lk); });
@@ -1605,6 +1630,11 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     });
     $('lockTbl').innerHTML = h;
 
+    // 批量模擬可以照當次保底換成最好的一組 (只在有套進度保底、而且某種保底的最好選法跟目前不同時顯示)
+    lockPlan = {}; GS.forEach(k => { lockPlan[k] = bs[k].locked; });
+    const pity = (S.gm === 'r' && g > 0) || (S.gm === 'p' && g === 2);
+    $('batchBestBox').hidden = !(pity && GS.some(k => bs[k].better));
+    $('batchBest').checked = !!S.batchBest;
     const b = bs[g], parts = [];
     if (b.better) {
       lockBest = b.locked;
@@ -1718,11 +1748,13 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const fromProg = S.gm === 'r' && effG() > 0;
     const pity = fromProg || (S.gm === 'p' && effG() === 2);
     const st = fromProg ? { pts: S.pts % 6, highs: Math.floor(S.pts / 6) } : { pts: 0, highs: 0 }, kinds = { 2: 0, 3: 0, 4: 0 };
+    // 勾「每次照當次保底換成最好的選定詞條」時，每顆的選定詞條照 lockPlan (錯位選定的比較結果)
+    const plan = pity && !$('batchBestBox').hidden && S.batchBest && lockPlan ? lockPlan : null;
     let ok = 0;
     for (let t = 0; t < T; t++) {
       const g = pity ? E.pityStep(st, S.cost) : o.guarantee;
       kinds[g] = (kinds[g] || 0) + 1;
-      const c = E.simulateCounts(Object.assign({}, o, { guarantee: g }));
+      const c = E.simulateCounts(Object.assign({}, o, { guarantee: g }, plan ? { locked: plan[g] } : {}));
       if (outcomeOk(c, rollVals(c))) ok++;
     }
     const dust = T * S.cost;
@@ -1732,7 +1764,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       : pity
       ? '連續重塑十萬次，每用 6 個羽毛觸發保底 3 次；18 個觸發保底 4 次。'
       : `每次都照「${{ 0: '不重塑', 3: '高階重塑', 4: '諭告重塑' }[effG()] || '一般重塑'}」模擬，不套進度保底 (只有一般重塑會累積進度)。`;
-    batchHtml = `<div class="bt">批量模擬十萬顆，成功 ${ok.toLocaleString()} 顆，成功率 <b>${(ok / T * 100).toFixed(2)}%</b>${pity ? `，平均 ${per} 個啟聖之塵成功一次` : ''}。</div><div style="color:var(--muted)">${note}</div>`;
+    const swap = plan ? `每次照當次保底換選定詞條 (${[2, 3, 4].map(k => `${KIND[k].slice(0, 2)}選${pairName(plan[k])}`).join('，')})。` : '';
+    batchHtml = `<div class="bt">批量模擬十萬顆，成功 ${ok.toLocaleString()} 顆，成功率 <b>${(ok / T * 100).toFixed(2)}%</b>${pity ? `，平均 ${per} 個啟聖之塵成功一次` : ''}。</div><div style="color:var(--muted)">${note}${swap}</div>`;
     renderSim();
   };
 
@@ -1784,9 +1817,13 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (locked().length >= 2 || curTab !== 'calc') return;
     autoLockTimer = setTimeout(() => {
       if (locked().length >= 2 || curTab !== 'calc') return;
-      const free = S.rows.map((r, i) => i).filter(i => !S.rows[i].lock)
-        .sort((a, b) => AUTO_LOCK.indexOf(S.rows[a].stat) - AUTO_LOCK.indexOf(S.rows[b].stat));
-      free.slice(0, 2 - locked().length).forEach(i => { S.rows[i].lock = true; });
+      // 包含已選的那個、照這次的保底成功率最高的一組 (錯位選定)；一樣高時照 AUTO_LOCK 優先順序，所以沒有任何限制時跟以前一樣補暴傷、暴擊
+      const have = locked(), g = Math.min(S.gm === 'p' ? S.pick : progInfo().g, N());
+      const pri = lk => lk.map(i => AUTO_LOCK.indexOf(S.rows[i].stat)).sort((a, b) => a - b);
+      const cand = E.PAIRS.filter(lk => have.every(i => lk.includes(i)))
+        .map(lk => ({ lk, p: E.exact({ init: S.init, guarantee: g, locked: lk, weight }).success, k: pri(lk) }))
+        .sort((a, b) => (b.p - a.p > 1e-12 ? 1 : a.p - b.p > 1e-12 ? -1 : a.k[0] - b.k[0] || a.k[1] - b.k[1]));
+      cand[0].lk.forEach(i => { S.rows[i].lock = true; });
       if (S.gm === '0') S.gm = 'r'; // 跟手動選滿兩個一樣，重塑保底預設勾「重塑」
       refresh(true);
     }, 2000);
@@ -1885,6 +1922,12 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const c = [['s', `初始 ${S.init} 詞條`], ['g', kind]];
     if (fromRelic()) c.unshift(['s', S.src.label]);
     if (two) c.push(['g', `選定 ${name(lk[0])} + ${name(lk[1])}`]);
+    // 錯位選定：目前的選定比常規 (最在意的兩個) 成功率高時，標出多幾個百分點
+    const rp = regularPair(), at = l => lockList && lockList.find(x => x.locked[0] === l[0] && x.locked[1] === l[1]);
+    if (two && effG() > 0 && lockList && (rp[0] !== lk[0] || rp[1] !== lk[1])) {
+      const d = (at(lk).p[effG()] - at(rp).p[effG()]) * 100;
+      if (d >= 0.01) c.push(['g', `錯位選定，比選定 ${pairName(rp)} 多 ${d.toFixed(2)} 個百分點`]);
+    }
     if (S.comboOn && sumIdx().length) c.push(['g', `${sumNames()}合計至少跳 ${S.cJumps} 次`]);
     return c;
   }
@@ -2593,7 +2636,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (!SC.plan.main.length) return [];
     return relics.map((r, i) => {
       if (!r.parsed.ok || r.parsed.level < 20) return null;
-      const v = E.reshapeValue(r.parsed, W, 2, SC.planMode);
+      const v = E.reshapeBest(r.parsed, W, 2, SC.planMode); // 錯位選定比較好時 v.alt、v.lock 是建議的選定詞條
       if (!v.ok) return null;
       const cost = DUST[r.slot] || 2;
       return { i, r, v, score: v.exp / cost };
@@ -2615,7 +2658,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     out.innerHTML = `<div class="tbl-wrap"><table class="gtable plan-tbl">
       <tr><th>部位</th><th>有效<wbr>詞條數</th><th>重塑變好<wbr>機率</th><th>變好時<wbr>平均多</th><th class="pt-wide">大約需要幾次</th></tr>
       ${rows.map(x => `<tr data-r="${x.i}" class="${x === best ? 'best' : ''}${SC.relic === x.i ? ' sel' : ''}" title="點一下看這件的詞條明細">
-        <td class="name">${x.r.slot}${x === best ? ' <span class="tag best-tag">最划算</span>' : ''}</td>
+        <td class="name">${x.r.slot}${x === best ? ' <span class="tag best-tag">最划算</span>' : ''}${x.v.alt ? `<small class="alt-lock">建議選定 ${x.v.lock.map(k => SHORT_SUB[x.r.parsed.subs[k].stat]).join(' + ')}</small>` : ''}</td>
         <td class="num">${num(x.v.total)}</td>
         <td class="num">${x.v.pUp > 0 ? fmtP(x.v.pUp) : '<span class="muted">0%</span>'}<small class="pt-narrow">${tries(x.v.tries)}</small></td>
         <td class="num"><b>${gain(x.v)}</b></td>
@@ -2623,7 +2666,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     </table></div>
     <p class="hint">${SC.planMode === 'count'
       ? '減少歪：升級跳落在主要、次要詞條的次數變多，數值也比現在高才算變好，沒歪過的就是「沒有歪」。'
-      : '追提升：數值比現在高就算變好，沒歪但檔位偏低的也算。'}最划算是每個啟聖之塵平均能多最多詞條的那件。</p>`;
+      : '追提升：數值比現在高就算變好，沒歪但檔位偏低的也算。'}最划算是每個啟聖之塵平均能多最多詞條的那件。${rows.some(x => x.v.alt) ? '標「建議選定」的件不選最重要的兩個 (錯位選定) 平均多得比較多，表格已照建議的選定計算，帶入重塑計算時也會用這組。' : ''}</p>`;
   }
 
   $('scPlan').addEventListener('click', e => {
@@ -2654,8 +2697,11 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       return r;
     });
     // 選定詞條跟重塑方案一樣：權重最高的兩個 (主要 2、次要 1，同權重照順序)，保底預設一般重塑
+    // 重塑方案有錯位選定的建議時 (E.reshapeBest) 用建議的那組
     const wt = id => (SC.plan.main.includes(id) ? 2 : SC.plan.sec.includes(id) ? 1 : 0);
-    const pick = [0, 1, 2, 3].sort((a, b) => wt(S.rows[b].stat) - wt(S.rows[a].stat) || a - b).slice(0, 2);
+    const W = {}; p.subs.forEach(x => { if (wt(x.stat)) W[x.stat] = wt(x.stat); });
+    const rb = Object.keys(W).length ? E.reshapeBest(p, W, 2, SC.planMode) : null;
+    const pick = rb && rb.ok ? rb.lock : [0, 1, 2, 3].sort((a, b) => wt(S.rows[b].stat) - wt(S.rows[a].stat) || a - b).slice(0, 2);
     S.rows.forEach((r, i) => { r.lock = pick.includes(i); });
     if (S.gm === '0') S.gm = 'r'; // 指定重塑的人保留原本的選擇；重塑進度是帳號共用的，不重設
     S.src = { label, icon: icon || '', key: S.init + ':' + S.rows.map(r => r.stat).join(',') };

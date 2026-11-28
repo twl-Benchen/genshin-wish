@@ -331,6 +331,50 @@ eq('成功率 10%，八成要幾顆', E.trialsFor(0.1, 0.8), 16);
   let ok = 0; const T = 300000;
   for (let t = 0; t < T; t++) if (crit(3)(E.simulateCounts({ init: 4, guarantee: 2, locked: [0, 2] }))) ok++;
   check('錯位 蒙地卡羅 30 萬次', ok / T, 205 / 1024, 0.003);
+
+  // 照進度連續重塑，每次照當次保底換成最好的選定詞條 (一般用錯位、高階和諭告用常規)：trialsWithPity vs 蒙地卡羅 80% 分位
+  const best = {}; [2, 3, 4].forEach(g => { best[g] = E.bestLock(L, g, [0, 1]); });
+  eq('照保底換選定：一般 錯位、高階與諭告 常規', [2, 3, 4].map(g => best[g].locked.join('')).join(','), '02,01,01');
+  const pOf = {}; [2, 3, 4].forEach(g => { pOf[g] = best[g].p; });
+  for (const [pts, cost] of [[0, 2], [3, 1]]) {
+    const k = E.trialsWithPity(pOf, pts, cost, 0.8), N = 60000, ks = [];
+    for (let t = 0; t < N; t++) {
+      const s = { pts: pts % 6, highs: Math.floor(pts / 6) };
+      let n = 0;
+      for (;;) { n++; const g = E.pityStep(s, cost); if (crit(3)(E.simulateCounts({ init: 4, guarantee: g, locked: best[g].locked }))) break; }
+      ks.push(n);
+    }
+    ks.sort((a, b) => a - b);
+    check(`換選定 進度 ${pts}、每次 ${cost} 個塵，八成機率顆數 (/100)`, k / 100, ks[Math.ceil(N * 0.8) - 1] / 100, 0.01);
+  }
+}
+
+// 19. 重塑方案的錯位選定 (reshapeBest)：六種選定方式裡「每次重塑平均多幾個」最高、而且比預設多 1% 以上才換
+{
+  // 攻擊% 主要、生命沒用、充能與暴傷次要：預設選定攻擊% + 充能，錯位選定攻擊% + 生命比較好
+  const p = { ok: true, init: 4, level: 20, subs: [{ stat: 'atkp', initTier: 1, rolls: [2] }, { stat: 'hp', initTier: 0, rolls: [] }, { stat: 'er', initTier: 2, rolls: [1, 3] }, { stat: 'cd', initTier: 3, rolls: [0, 2] }] };
+  const W = { atkp: 2, er: 1, cd: 1 };
+  const base = E.reshapeValue(p, W, 2, 'count'), rb = E.reshapeBest(p, W, 2, 'count');
+  eq('預設選定權重最高的兩個', base.lock.join(','), '0,2');
+  eq('重塑方案建議錯位選定 (含沒用的生命)', rb.alt && rb.lock.join(','), '0,1');
+  eq('建議的比預設多 1% 以上', rb.exp > base.exp * 1.01, true);
+  let best = 0; for (const lk of E.PAIRS) best = Math.max(best, E.reshapeValue(p, W, 2, 'count', lk).exp);
+  check('建議的就是六種裡最高的 (/10)', rb.exp, best);
+  // 蒙地卡羅：指定選定詞條時的變好機率
+  const n = 4, T = 200000; let up = 0;
+  const RATIO = E.RATIO, w = p.subs.map(x => W[x.stat] || 0);
+  const now = p.subs.reduce((a, x, i) => a + w[i] * x.rolls.length, 0), cur = p.subs.reduce((a, x, i) => a + w[i] * x.rolls.reduce((b, t) => b + RATIO[t], 0), 0);
+  for (let t = 0; t < T; t++) {
+    const c = E.simulateCounts({ init: 4, guarantee: 2, locked: rb.lock });
+    let v = 0, k = 0;
+    c.forEach((x, i) => { for (let j = 1; j < x; j++) v += w[i] * RATIO[Math.floor(Math.random() * 4)]; k += w[i] * (x - 1); });
+    if (k > now && v > cur) up++;
+  }
+  check('錯位選定 變好機率 蒙地卡羅', rb.pUp, up / T, 0.004);
+  // 魈那類沒有錯位好處的：維持預設
+  const plain = { ok: true, init: 4, level: 20, subs: [{ stat: 'cr', initTier: 1, rolls: [1, 2] }, { stat: 'cd', initTier: 2, rolls: [3] }, { stat: 'atkp', initTier: 0, rolls: [0] }, { stat: 'def', initTier: 3, rolls: [2] }] };
+  const pr = E.reshapeBest(plain, { cr: 2, cd: 2, atkp: 2 }, 2, 'count');
+  eq('三個主要詞條、一個沒用：維持預設', !!pr.alt, false);
 }
 
 console.log(fail ? `\n${fail} 項失敗` : '\n全部通過');
