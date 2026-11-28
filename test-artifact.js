@@ -287,5 +287,51 @@ eq('成功率 10%，八成要幾顆', E.trialsFor(0.1, 0.8), 16);
   eq('不可能時是 Infinity', E.trialsWithPity({ 2: 0, 3: 0, 4: 0 }, 0, 2), Infinity);
 }
 
+// 18. 錯位選定 (compareLocks / bestLock)：詞條 0 暴擊率、1 暴擊傷害、2 攻擊力%、3 防禦力
+{
+  // 目標：雙暴合計至少跳 k 次，防禦一次都不能跳
+  const crit = k => c => (c[0] + c[1] - 2 >= k && c[3] === 1 ? 1 : 0);
+  const at = (list, lk) => list.find(x => x.locked[0] === lk[0] && x.locked[1] === lk[1]).p;
+  const L = E.compareLocks({ init: 4, weight: crit(3) });
+  check('一般重塑 常規 (暴率+暴傷) = 192/1024', at(L, [0, 1])[2], 192 / 1024);
+  check('一般重塑 錯位 (暴率+攻擊) = 205/1024', at(L, [0, 2])[2], 205 / 1024);
+  check('錯位多 13/1024 (7/1024 + 6/1024)', at(L, [0, 2])[2] - at(L, [0, 1])[2], 7 / 1024 + 6 / 1024);
+  const b = E.bestLock(L, 2, [0, 1]);
+  eq('一般重塑建議錯位 (暴率+攻擊，跟目前重疊多、照卡片順序)', b.locked.join(','), '0,2');
+  eq('暴傷+攻擊一樣好', b.ties.map(x => x.join(',')).join('|'), '1,2');
+  eq('比目前好', b.better, true);
+  // 同一個目標用「最多跳幾次」寫 (攻擊最多 2 次、防禦 0 次) 結果一樣
+  const L2 = E.compareLocks({ init: 4, weight: c => (c[2] - 1 <= 2 && c[3] === 1 ? 1 : 0) });
+  check('最多跳幾次的寫法 錯位一樣 205/1024', at(L2, [0, 2])[2], 205 / 1024);
+  check('最多跳幾次的寫法 常規一樣 192/1024', at(L2, [0, 1])[2], 192 / 1024);
+  // 高階重塑 (保底 3 次)：雙暴 >= 3 常規比較好，>= 4 錯位比較好；諭告重塑常規比較好
+  check('高階 雙暴>=3 常規 31.25%', at(L, [0, 1])[3], 0.3125);
+  check('高階 雙暴>=3 錯位 24.71%', at(L, [0, 2])[3], 253 / 1024);
+  eq('高階 雙暴>=3 維持常規', E.bestLock(L, 3, [0, 1]).better, false);
+  const L4 = E.compareLocks({ init: 4, weight: crit(4) });
+  check('高階 雙暴>=4 常規 112/1024', at(L4, [0, 1])[3], 112 / 1024);
+  check('高階 雙暴>=4 錯位 135/1024', at(L4, [0, 2])[3], 135 / 1024);
+  eq('高階 雙暴>=4 建議錯位', E.bestLock(L4, 3, [0, 1]).locked.join(','), '0,2');
+  check('諭告 雙暴>=3 常規 51.56%', at(L, [0, 1])[4], 528 / 1024);
+  eq('諭告 雙暴>=3 維持常規', E.bestLock(L, 4, [0, 1]).better, false);
+  // 只有雙暴有用 (攻擊、防禦都不能跳)：選哪個都一樣，不出提示
+  const L0 = E.compareLocks({ init: 4, weight: c => (c[2] === 1 && c[3] === 1 ? 1 : 0) });
+  check('只有兩個有用詞條 常規 1/32', at(L0, [0, 1])[2], 1 / 32);
+  eq('只有兩個有用詞條 不換', E.bestLock(L0, 2, [0, 1]).better, false);
+  // 只看雙暴次數 (沒有防禦限制)：六種都是 50%
+  const Lf = E.compareLocks({ init: 4, weight: c => (c[0] + c[1] - 2 >= 3 ? 1 : 0) });
+  eq('只看雙暴次數 六種都一樣', Lf.every(x => Math.abs(x.p[2] - 0.5) < 1e-12), true);
+  // 最好的不一定是第 1 和第 3：1 主要、2 次要 (最多 2 次)、1 沒用，一般重塑選兩個次要詞條最高
+  const Ls = E.compareLocks({ init: 4, weight: c => (c[1] - 1 <= 2 && c[2] - 1 <= 2 && c[3] === 1 ? 1 : 0) });
+  eq('兩個次要詞條最好', E.bestLock(Ls, 2, [0, 1]).locked.join(','), '1,2');
+  // 初始 3 詞條也會發生
+  const L3 = E.compareLocks({ init: 3, weight: crit(3) });
+  check('初始 3 詞條 錯位 216/1024', at(L3, [0, 2])[2], 216 / 1024);
+  // 錯位選法的蒙地卡羅
+  let ok = 0; const T = 300000;
+  for (let t = 0; t < T; t++) if (crit(3)(E.simulateCounts({ init: 4, guarantee: 2, locked: [0, 2] }))) ok++;
+  check('錯位 蒙地卡羅 30 萬次', ok / T, 205 / 1024, 0.003);
+}
+
 console.log(fail ? `\n${fail} 項失敗` : '\n全部通過');
 process.exit(fail ? 1 : 0);

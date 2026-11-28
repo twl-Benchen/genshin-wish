@@ -329,7 +329,37 @@
     return { counts: pick, vals: out };
   }
 
-  const api = { sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
+  /* 錯位選定：選定詞條不一定要選最想要的兩個。目標比這次的保底高時，選定「最想要」加「第三想要」的詞條，
+   * 保底強制的那幾跳就不會落到沒用的詞條，成功率有時反而比較高 (想法來源見 HANDOFF.md)。
+   * 不用詞條權重：直接照使用者設的目標 (weight)，把 C(4,2) = 6 種選定方式都精確算一次。
+   * o = { init, weight }，guarantees：要算哪幾種保底 (預設一般、高階、諭告 [2, 3, 4])
+   * 回傳照 PAIRS 順序的 [{ locked: [i, j], p: { 保底: 成功率 } }] */
+  const PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+  function compareLocks(o, guarantees) {
+    const gs = guarantees || [2, 3, 4];
+    return PAIRS.map(lk => {
+      const p = {};
+      gs.forEach(g => { p[g] = exact({ init: o.init, guarantee: g, locked: lk, weight: o.weight }).success; });
+      return { locked: lk, p };
+    });
+  }
+  /* 從 compareLocks 的結果挑保底 g 時最好的選定方式。cur 是目前選的 [i, j]
+   * 平手 (差 1e-12 以內) 時：跟目前重疊多的優先，再照卡片順序 (PAIRS 順序)
+   * 回傳 { locked, p, ties (一樣好的其他選法), cur (目前的成功率), better (比目前多 eps 以上才算) } */
+  function bestLock(list, g, cur, eps) {
+    eps = eps == null ? 1e-4 : eps;
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const key = lk => [...lk].sort((a, b) => a - b);
+    const c = cur && cur.length === 2 ? key(cur) : null;
+    const ov = lk => (c ? lk.filter(i => c.includes(i)).length : 0);
+    const top = Math.max(...list.map(x => x.p[g]));
+    const tied = list.filter(x => x.p[g] >= top - 1e-12).sort((a, b) => ov(b.locked) - ov(a.locked));
+    const curP = c ? list.find(x => same(x.locked, c)).p[g] : null;
+    const best = c && curP >= top - 1e-12 ? list.find(x => same(x.locked, c)) : tied[0];
+    return { locked: best.locked, p: best.p[g], ties: tied.filter(x => x !== best).map(x => x.locked), cur: curP, better: c != null && top - curP >= eps };
+  }
+
+  const api = { compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);
