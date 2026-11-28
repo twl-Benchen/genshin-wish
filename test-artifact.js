@@ -349,32 +349,38 @@ eq('成功率 10%，八成要幾顆', E.trialsFor(0.1, 0.8), 16);
   }
 }
 
-// 19. 重塑方案的錯位選定 (reshapeBest)：六種選定方式裡「每次重塑平均多幾個」最高、而且比預設多 1% 以上才換
+// 19. 重塑方案的錯位選定 (planLock / reshapeBest)：用帶入時的預設目標 (主要不限、次要最多 2 次、其他 0 次) 比六種選定方式，
+//     跟計算頁同一個標準與門檻，表格數字也照建議的那組算
 {
-  // 攻擊% 主要、生命沒用、充能與暴傷次要：預設選定攻擊% + 充能，錯位選定攻擊% + 生命比較好
+  // 攻擊% 主要、生命沒用、充能與暴傷次要：預設選定攻擊% + 充能 (13.77%)，建議充能 + 暴傷 (15.04%)
   const p = { ok: true, init: 4, level: 20, subs: [{ stat: 'atkp', initTier: 1, rolls: [2] }, { stat: 'hp', initTier: 0, rolls: [] }, { stat: 'er', initTier: 2, rolls: [1, 3] }, { stat: 'cd', initTier: 3, rolls: [0, 2] }] };
   const W = { atkp: 2, er: 1, cd: 1 };
-  const base = E.reshapeValue(p, W, 2, 'count'), rb = E.reshapeBest(p, W, 2, 'count');
-  eq('預設選定權重最高的兩個', base.lock.join(','), '0,2');
-  eq('重塑方案建議錯位選定 (含沒用的生命)', rb.alt && rb.lock.join(','), '0,1');
-  eq('建議的比預設多 1% 以上', rb.exp > base.exp * 1.01, true);
-  let best = 0; for (const lk of E.PAIRS) best = Math.max(best, E.reshapeValue(p, W, 2, 'count', lk).exp);
-  check('建議的就是六種裡最高的 (/10)', rb.exp, best);
-  // 蒙地卡羅：指定選定詞條時的變好機率
-  const n = 4, T = 200000; let up = 0;
-  const RATIO = E.RATIO, w = p.subs.map(x => W[x.stat] || 0);
-  const now = p.subs.reduce((a, x, i) => a + w[i] * x.rolls.length, 0), cur = p.subs.reduce((a, x, i) => a + w[i] * x.rolls.reduce((b, t) => b + RATIO[t], 0), 0);
+  const capW = c => (c[1] === 1 && c[2] - 1 <= 2 && c[3] - 1 <= 2 ? 1 : 0);
+  const L = E.compareLocks({ init: 4, weight: capW }, [2]);
+  const at = lk => L.find(x => x.locked[0] === lk[0] && x.locked[1] === lk[1]).p[2];
+  check('預設選定 攻擊% + 充能', at([0, 2]), 141 / 1024);
+  check('錯位選定 充能 + 暴傷', at([2, 3]), 154 / 1024);
+  eq('建議選定 充能 + 暴傷 (跟計算頁一致)', E.planLock(p, W, 2).join(','), '2,3');
+  const rb = E.reshapeBest(p, W, 2, 'count');
+  eq('reshapeBest 用建議的選定', rb.alt && rb.lock.join(','), '2,3');
+  check('表格數字照建議的選定算', rb.exp, E.reshapeValue(p, W, 2, 'count', [2, 3]).exp);
+  eq('沒有建議選定完全沒用的生命', rb.lock.includes(1), false);
+  // 蒙地卡羅：建議的選定詞條下的變好機率
+  const T = 200000, RATIO = E.RATIO, w = p.subs.map(x => W[x.stat] || 0);
+  const now = p.subs.reduce((a, x, i) => a + w[i] * x.rolls.length, 0), cur = p.subs.reduce((a, x, i) => a + w[i] * x.rolls.reduce((b2, t) => b2 + RATIO[t], 0), 0);
+  let up = 0;
   for (let t = 0; t < T; t++) {
     const c = E.simulateCounts({ init: 4, guarantee: 2, locked: rb.lock });
     let v = 0, k = 0;
     c.forEach((x, i) => { for (let j = 1; j < x; j++) v += w[i] * RATIO[Math.floor(Math.random() * 4)]; k += w[i] * (x - 1); });
     if (k > now && v > cur) up++;
   }
-  check('錯位選定 變好機率 蒙地卡羅', rb.pUp, up / T, 0.004);
-  // 魈那類沒有錯位好處的：維持預設
-  const plain = { ok: true, init: 4, level: 20, subs: [{ stat: 'cr', initTier: 1, rolls: [1, 2] }, { stat: 'cd', initTier: 2, rolls: [3] }, { stat: 'atkp', initTier: 0, rolls: [0] }, { stat: 'def', initTier: 3, rolls: [2] }] };
-  const pr = E.reshapeBest(plain, { cr: 2, cd: 2, atkp: 2 }, 2, 'count');
-  eq('三個主要詞條、一個沒用：維持預設', !!pr.alt, false);
+  check('建議選定 變好機率 蒙地卡羅', rb.pUp, up / T, 0.004);
+  // 文章的例子：暴擊、暴傷主要，攻擊% 次要，防禦沒用 → 建議暴擊 + 攻擊%
+  const art = { ok: true, init: 4, level: 20, subs: [{ stat: 'cr', initTier: 1, rolls: [1] }, { stat: 'cd', initTier: 2, rolls: [3] }, { stat: 'atkp', initTier: 0, rolls: [0, 2] }, { stat: 'def', initTier: 3, rolls: [2] }] };
+  eq('文章的例子 建議暴擊 + 攻擊%', E.planLock(art, { cr: 2, cd: 2, atkp: 1 }, 2).join(','), '0,2');
+  // 三個主要詞條、一個沒用：六種裡最好的就是預設，不換
+  eq('三個主要詞條、一個沒用：維持預設', !!E.reshapeBest(art, { cr: 2, cd: 2, atkp: 2 }, 2, 'count').alt, false);
 }
 
 console.log(fail ? `\n${fail} 項失敗` : '\n全部通過');
