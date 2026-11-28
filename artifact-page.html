@@ -1063,7 +1063,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     }
     const tip = $('lockTip');
     tip.hidden = !parts.length;
-    tip.innerHTML = parts.length ? `<div class="lt-text"><b class="lt-title">錯位選定</b>${parts.map(x => `<span>${x}</span>`).join('')}</div>${lockBest ? '<button type="button" class="gbtn" id="lockApply"><span class="ic">✦</span>改用這組</button>' : ''}` : '';
+    // 標題：這次要換選定詞條時寫「改成錯位選定」，要換回最在意的兩個 (regularPair) 時寫「改回常規選定」，只建議之後怎麼選時寫「錯位選定」
+    const rp = regularPair(), title = !lockBest ? '錯位選定' : lockBest[0] === rp[0] && lockBest[1] === rp[1] ? '改回常規選定' : '改成錯位選定';
+    tip.innerHTML = parts.length ? `<div class="lt-text"><b class="lt-title">${title}</b>${parts.map(x => `<span>${x}</span>`).join('')}</div>${lockBest ? '<button type="button" class="gbtn" id="lockApply"><span class="ic">✦</span>改用這組</button>' : ''}` : '';
   }
   $('lockTip').addEventListener('click', e => {
     if (!e.target.closest('#lockApply') || !lockBest) return;
