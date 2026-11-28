@@ -260,17 +260,26 @@
     return { ok: true, total: (init + up) / UNIT, pUp: can ? pUp : 0, gain: can ? sum / pUp / UNIT : 0, exp: can ? sum / UNIT : 0, tries: can ? 1 / pUp : Infinity, lock };
   }
 
-  /* 重塑方案的錯位選定：六種選定方式都算一次 reshapeValue，「每次重塑平均多幾個」(exp) 最高的那組比預設 (權重最高的兩個)
-   * 多 1% 以上才換，回傳的結果多 alt: true、base (預設選定的結果)。最好的那組可能包含完全沒用的詞條，這是數學上的結果 */
+  /* 重塑方案的錯位選定：用「帶入重塑計算」時的預設目標 (主要詞條不限、次要詞條最多跳 2 次、其他 0 次) 比六種選定方式，
+   * 也就是計算頁的標準 (不歪到沒用的詞條、次要不跳太多)，這樣重塑方案的建議跟帶入後計算頁的提示一致。
+   * 成功率比預設 (權重最高的兩個) 多 0.01 個百分點以上 (跟計算頁同一個門檻) 才換。
+   * 表格的變好機率、平均多幾個也照建議的這組算，回傳多 alt: true、base (預設選定的結果)
+   * 2026-11-28 第一版是比「每次重塑平均多幾個有效詞條」，常建議選定完全沒用的詞條，而且帶入後計算頁又提示另一組，所以改成這樣 */
+  function planLock(parsed, weight, guarantee) {
+    const n = upgrades(parsed.init), w = parsed.subs.map(s => weight[s.stat] || 0);
+    const caps = w.map(x => (x === 2 ? n : x === 1 ? 2 : 0));
+    const def = [0, 1, 2, 3].sort((a, b) => w[b] - w[a] || a - b).slice(0, 2).sort((a, b) => a - b);
+    const g = guarantee == null ? 2 : guarantee;
+    const list = compareLocks({ init: parsed.init, weight: c => (c.every((k, i) => k - 1 <= caps[i]) ? 1 : 0) }, [g]);
+    const b = bestLock(list, g, def);
+    return b.better ? b.locked : def;
+  }
   function reshapeBest(parsed, weight, guarantee, mode) {
     const base = reshapeValue(parsed, weight, guarantee, mode);
     if (!base.ok) return base;
-    let best = base;
-    PAIRS.forEach(lk => {
-      const v = reshapeValue(parsed, weight, guarantee, mode, lk);
-      if (v.exp > best.exp * 1.01 + 1e-12) best = v;
-    });
-    return best === base ? base : Object.assign({}, best, { alt: true, base });
+    const lk = planLock(parsed, weight, guarantee);
+    if (lk[0] === base.lock[0] && lk[1] === base.lock[1]) return base;
+    return Object.assign({}, reshapeValue(parsed, weight, guarantee, mode, lk), { alt: true, base });
   }
 
   /* 重塑進度保底 (批量模擬用)：每用 1 個啟聖之塵累積 1 點，這次重塑讓進度滿 6 點時變成高階重塑 (保底 3 次)，
@@ -372,7 +381,7 @@
     return { locked: best.locked, p: best.p[g], ties: tied.filter(x => x !== best).map(x => x.locked), cur: curP, better: c != null && top - curP >= eps };
   }
 
-  const api = { reshapeBest, compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
+  const api = { reshapeBest, planLock, compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);
