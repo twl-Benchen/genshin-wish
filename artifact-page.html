@@ -53,6 +53,8 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .valrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .valrow label { display: grid; gap: 3px; font-size: .78rem; }
 .vwarn { grid-column: 1 / -1; margin: 0; font-size: .78rem; color: var(--bad); }
+.wbox .wcol { display: grid; gap: 3px; font-size: .78rem; }
+.wbox .whint { grid-column: 1 / -1; margin: 0; font-size: .74rem; color: var(--muted); }
 .valrow select, .valrow input { height: 34px; font-family: var(--f-num); }
 .valrow input { width: 100%; font: inherit; font-family: var(--f-num); font-size: .92rem; color: var(--ink); background: var(--sunken); border: 1px solid var(--frame-soft); border-radius: 6px; padding: 0 8px; min-width: 0; box-sizing: border-box; }
 .tag { font-size: .7rem; padding: 0 7px; border-radius: 999px; background: var(--violet-soft); color: var(--violet); white-space: nowrap; }
@@ -521,7 +523,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       <section class="card frame" id="lockCard" hidden>
         <h2>錯位選定：選哪兩個成功率最高</h2>
         <div class="tbl-wrap"><table class="gtable lock-tbl" id="lockTbl"></table></div>
-        <p class="hint">照上面設的目標，六種選定方式各自的成功率 (精確值)，金色是每種保底最高的。每次重塑都可以照這次的保底換選定詞條，原理見「重塑規則」分頁。</p>
+        <p class="hint">照上面設的目標算出每種選定方式的成功率 (精確值)，金色是每種保底最高的。每次重塑都可以照這次的保底換選定詞條，原理見「重塑規則」分頁。</p>
       </section>
 
       <section class="card frame">
@@ -604,7 +606,10 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
           <li>錯位選定暴擊率、攻擊力%：同樣前 3 跳都是暴擊傷害，暴擊傷害不算選定詞條，保底還差 2 次，剩下 2 跳一定落在暴擊率或攻擊力%，一定成功。</li>
           <li>多出來的成功率只有兩種情況：前 3 跳都是暴擊傷害 (1/64 × 7/16 = 7/1024)，以及前 4 跳是 3 次暴擊傷害加 1 次暴擊率或攻擊力%、第 4 跳是暴擊傷害 (6 種排法，6/1024，常規時第五跳有 1/4 跳到防禦，錯位時保底強制選暴擊率或攻擊力%)。合計多 13/1024，成功率從 18.75% 變成 20.02%，其他情況兩邊結果完全一樣。只看雙暴有沒有至少 3 次的話兩邊機率也一樣，多的成功率全部來自擋掉防禦。</li>
           <li>保底跟目標一樣高或更高時通常沒有好處：同一個目標，高階重塑 (保底 3 次) 常規 31.25%、錯位 24.71%，諭告重塑常規 51.56%、錯位 34.86%。但目標改成雙暴至少 4 次時，高階重塑錯位 13.18% 又比常規 10.94% 高。只有兩個有用詞條、其他都不能跳時也沒有差別。</li>
-          <li>網頁的做法：不用設定詞條權重，直接照你設的目標，把六種選定方式在一般、高階、諭告重塑各精確算一次。有比較好的選法就在結果上方提示，下面的比較表列出全部六種，所以每次重塑可以照這次的保底換選定詞條。最好的也不一定是第 1 和第 3 想要的，例如 1 個主要、2 個次要、1 個沒用的詞條，一般重塑選定兩個次要詞條反而最高。</li>
+          <li>另一個例子：暴擊率不限、暴擊傷害最多跳 2 次、元素充能效率最多 1 次、攻擊力 0 次，一般重塑最好的是選定暴擊率和完全沒用的攻擊力 (8.69%)，比選定雙暴 (6.93%) 高。一般重塑升級跳 5 次，保底只在沒選定的兩個詞條已經跳了 3 次時才會強制，所以可以簡單記成：一般重塑時，沒選定的兩個詞條最多能跳的次數加起來要至少 3 次，保底才派得上用場。選定暴擊率、攻擊力時沒選定的是暴擊傷害 (2) 和充能 (1)，剛好 3 次；選定雙暴時沒選定的充能和攻擊力加起來只有 1 次，保底等於沒用。</li>
+          <li>「第 1 + 第 3」還是「第 2 + 第 3」沒有通用規則，要看目標和保底。上面雙暴的例子，一般重塑選定暴擊率 + 攻擊力% 和暴擊傷害 + 攻擊力% 成功率都是 205/1024，但成功的結果裡暴擊率平均跳 1.849 次對 1.888 次，所以暴擊率比較有價值時選後者稍微好一點；換一個目標或保底結果又不一樣。</li>
+          <li>網頁的做法：直接照你設的目標，把六種選定方式在一般、高階、諭告重塑各精確算一次。有比較好的選法 (成功率多 0.1 個百分點以上，或相對多 1% 以上) 就在結果上方提示，下面的比較表列出有用的選法 (某種保底最高的，以及至少有一種保底比其中一個最高的還高的)，所以每次重塑可以照這次的保底換選定詞條。最好的也不一定是第 1 和第 3 想要的，例如 1 個主要、2 個次要、1 個沒用的詞條，一般重塑選定兩個次要詞條反而最高。</li>
+          <li>成功率一樣時照權重選：「副詞條與目標」選「逐條」後，每張卡片可以點「權重」設定這個詞條的權重 (預設攻擊、生命、防禦固定值 0，其他 1；從角色聖遺物帶入時主要詞條 1、次要 0.5、其他 0)。權重不影響成功率，只在成功率一樣時，選「成功時平均有效詞條數」(權重 × 數值 ÷ 平均一跳，含初始那一檔) 最高的那組，還是一樣才照卡片順序。</li>
           <li>要用合計條件時，「要求幾個詞條合計至少跳幾次」可以自己選算進合計的詞條，跟選定詞條分開，換選定詞條時合計的詞條不會跟著變。</li>
           <li>想法來源：<a href="https://b23.tv/DRyAXig" target="_blank" rel="noopener">用數學證明聖遺物重塑反向定軌是更好的 (B 站影片)</a>。</li>
         </ul>
@@ -658,8 +663,10 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
 
   // 每列：stat 副詞條、lock 是否選定、mode 目標種類 (cnt 升級跳次數 / val 數值)、
   // max 最多升級跳幾次 (大於等於 N 代表沒有限制)、init 初始那一檔 (-1 隨機，0..3 第七到第十檔)、target 數值目標 (畫面單位，見 E.toDisp)、
-  // sum 算不算進「合計至少跳幾次」(跟選定詞條分開，錯位選定時合計的還是最想要的那幾個)
-  const row = (stat, lock) => ({ stat, lock, mode: 'cnt', max: 5, init: -1, target: null, sum: lock });
+  // sum 算不算進「合計至少跳幾次」(跟選定詞條分開，錯位選定時合計的還是最想要的那幾個)、
+  // w 權重 (只在錯位選定成功率平手時決定選哪組，見 E.bestLock)：攻擊、生命、防禦固定值預設 0，其他 1
+  const defW = E.defaultWeight;
+  const row = (stat, lock) => ({ stat, lock, mode: 'cnt', max: 5, init: -1, target: null, sum: lock, w: defW(stat) });
   // 重塑保底：gm 是模式 ('0' 不重塑、'r' 重塑 (照進度)、'p' 指定重塑)，pick 是指定重塑選的保底 (2/3/4)，
   // pts 是這次重塑之前的進度 (0..17，每圈 6 點，共三圈)；g 是由這三個推出來的這次保底次數 (clamp 裡更新)
   let S = { init: 4, g: 2, gm: 'r', pick: 2, pts: 0, rows: [row('cr', true), row('cd', true), row('atkp', false), row('er', false)], comboOn: false, cJumps: 3, cost: 2 };
@@ -688,6 +695,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       if (r.target != null && !isFinite(r.target)) r.target = null;
       // 舊設定的合計條件綁在選定詞條上，沒有 sum 時照原本的選定詞條
       if (typeof r.sum !== 'boolean') r.sum = !!r.lock;
+      // 舊設定沒有權重時照預設補上
+      r.w = typeof r.w === 'number' && isFinite(r.w) ? Math.max(0, Math.min(10, Math.round(r.w * 100) / 100)) : defW(r.stat);
     });
     // 目標種類 S.cond：cnt 全部次數、val 全部數值、each 逐條 (每列自己選)。舊的設定沒有這個欄位時，四列一樣就用那一種
     if (!['cnt', 'val', 'each'].includes(S.cond)) S.cond = S.rows.every(r => r.mode === S.rows[0].mode) ? S.rows[0].mode : 'each';
@@ -749,6 +758,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   }
 
   const cap = r => Math.min(r.max, N());
+  const goalText = (r, n) => (r.mode === 'cnt' ? (cap(r) < n ? `最多跳 ${cap(r)} 次` : '沒有限制') : (r.target == null ? '沒有要求' : `至少 ${E.dispText(r.stat, r.target)}`));
+  // 打開權重設定的卡片 (存列本身，拖動換位置也跟著走；不存檔)
+  let wOpen = new WeakSet();
   // 第 i 列在總次數 c (含初始) 下符合目標的機率
   function rowProb(i, c) {
     const r = S.rows[i];
@@ -784,7 +796,15 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       const dis = !r.lock && lk.length >= 2;
       const tag = S.init === 3 && i === 3 ? ' <span class="tag">+4 出現</span>' : '';
       const t = byId[r.stat].tiers;
-      const body = r.mode === 'cnt'
+      // 「逐條」時可以點「權重」打開這個詞條的權重設定，只是換顯示的內容，目標 (r.mode) 照樣生效
+      const wo = S.cond === 'each' && wOpen.has(r);
+      const body = wo
+        ? `<div class="valrow wbox">
+            <div class="wcol"><span>常用</span><div class="num-seg" role="group" aria-label="${name(i)}權重">${[0, 0.5, 1].map(v => `<button type="button" data-i="${i}" data-k="w" data-v="${v}" class="${r.w === v ? 'on' : ''}" aria-pressed="${r.w === v}">${v}</button>`).join('')}</div></div>
+            <label>權重<input type="number" inputmode="decimal" data-i="${i}" data-k="w" min="0" max="10" step="0.1" value="${r.w}" aria-label="${name(i)}權重"></label>
+            <p class="whint">成功率一樣時照權重選選定詞條。目標照樣是「${goalText(r, N())}」。</p>
+          </div>`
+        : r.mode === 'cnt'
         ? `<div class="num-seg" role="group" aria-label="${name(i)}最多跳幾次">${numSeg('max', i, cap(r))}</div>`
         : `<div class="valrow">
             <label>初始那一檔<select data-i="${i}" data-k="init" aria-label="${name(i)}初始數值">
@@ -800,8 +820,8 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
           <button type="button" class="lockbtn" data-i="${i}" aria-pressed="${r.lock}" aria-label="選定詞條" title="${r.lock ? '取消選定' : '設為重塑的選定詞條'}"${dis ? ' disabled' : ''}>${STAR}</button>
         </div>
         <div class="cond">
-          <div class="cond-head"><span>${r.mode === 'cnt' ? '最多跳幾次' : '最後的數值'}${tag}</span>
-            <span class="mini-segs" role="group" aria-label="目標種類"${S.cond === 'each' ? '' : ' hidden'}><button type="button" data-i="${i}" data-k="mode" data-v="cnt" class="${r.mode === 'cnt' ? 'on' : ''}">次數</button><button type="button" data-i="${i}" data-k="mode" data-v="val" class="${r.mode === 'val' ? 'on' : ''}">數值</button></span>
+          <div class="cond-head"><span>${wo ? '權重' : r.mode === 'cnt' ? '最多跳幾次' : '最後的數值'}${tag}</span>
+            <span class="mini-segs" role="group" aria-label="目標種類"${S.cond === 'each' ? '' : ' hidden'}><button type="button" data-i="${i}" data-k="mode" data-v="cnt" class="${!wo && r.mode === 'cnt' ? 'on' : ''}">次數</button><button type="button" data-i="${i}" data-k="mode" data-v="val" class="${!wo && r.mode === 'val' ? 'on' : ''}">數值</button><button type="button" data-i="${i}" data-k="wtab" class="${wo ? 'on' : ''}">權重</button></span>
           </div>
           ${body}
         </div>
@@ -852,7 +872,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     // 點卡片的空白處也算點金色圓圈 (選定或取消)；剛拖動完放開的那一下不算
     if (justDragged) return;
     const card = e.target.closest('.subrow');
-    const lb = e.target.closest('.lockbtn') || (card && !e.target.closest('button, select, input, label, .num-seg, .mini-segs') ? card.querySelector('.lockbtn') : null);
+    const lb = e.target.closest('.lockbtn') || (card && !e.target.closest('button, select, input, label, .num-seg, .mini-segs, .wbox') ? card.querySelector('.lockbtn') : null);
     if (lb) {
       if (!lb.disabled) {
         const r = S.rows[+lb.dataset.i]; r.lock = !r.lock;
@@ -864,11 +884,18 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const b = e.target.closest('button[data-k]'); if (!b) return;
     const r = S.rows[+b.dataset.i];
     if (b.dataset.k === 'max') { r.max = +b.dataset.v; refresh(false); }
-    if (b.dataset.k === 'mode' && r.mode !== b.dataset.v) { r.mode = b.dataset.v; refresh(false); }
+    // 點「權重」只打開權重設定，不改目標；再點「次數」或「數值」回到目標設定
+    if (b.dataset.k === 'wtab' && !wOpen.has(r)) { wOpen.add(r); renderSetup(); }
+    if (b.dataset.k === 'mode') {
+      const was = wOpen.delete(r);
+      if (r.mode !== b.dataset.v) { r.mode = b.dataset.v; refresh(false); } else if (was) renderSetup();
+    }
+    if (b.dataset.k === 'w') { r.w = +b.dataset.v; refresh(false); }
   });
   $('rows').addEventListener('change', e => {
     const t = e.target, i = +t.dataset.i, r = S.rows[i], k = t.dataset.k;
-    if (k === 'stat') { r.stat = t.value; r.init = -1; r.target = null; }
+    if (k === 'stat') { r.stat = t.value; r.init = -1; r.target = null; r.w = defW(r.stat); }
+    if (k === 'w') { const x = parseFloat(t.value); if (isFinite(x)) r.w = x; }
     if (k === 'init') r.init = +t.value;
     if (k === 'target') r.target = parseTarget(i, t.value);
     refresh(k === 'stat' || k === 'init');
@@ -929,7 +956,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const i = +t.dataset.i, v = parseTarget(i, t.value), w = $('rows').querySelector(`.vwarn[data-w="${i}"]`);
     if (w) w.hidden = !(v != null && v > maxDisp(S.rows[i]));
   });
-  $('condSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== S.cond) { S.cond = b.dataset.v; refresh(false); } });
+  $('condSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== S.cond) { S.cond = b.dataset.v; wOpen = new WeakSet(); refresh(false); } });
   $('batchBest').addEventListener('change', e => { S.batchBest = e.target.checked; batchHtml = ''; save(); renderSim(); });
   $('comboOn').addEventListener('change', e => {
     S.comboOn = e.target.checked;
@@ -984,7 +1011,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     h += '<th>符合目標</th></tr>';
     S.rows.forEach((r, i) => {
       let inP = 0;
-      const goal = r.mode === 'cnt' ? (cap(r) < n ? `最多跳 ${cap(r)} 次` : '沒有限制') : (r.target == null ? '沒有要求' : `至少 ${E.dispText(r.stat, r.target)}`);
+      const goal = goalText(r, n);
       h += `<tr><td class="name">${name(i)}${r.lock ? ' <span class="tag" style="background:var(--gold-soft);color:var(--gold)">選定</span>' : ''}<br><span style="font-size:.74rem;color:var(--muted)">${goal}</span></td>`;
       for (let k = 0; k <= n; k++) {
         const p = marginal[i][k + 1], w = rowProb(i, k + 1);
@@ -1006,25 +1033,28 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
   }
 
   /* ---------- 錯位選定：六種選定方式比較 (E.compareLocks) ----------
-   * 不用詞條權重，直接照上面設的目標算六種選定方式在一般、高階、諭告重塑的成功率。
-   * 這次的保底有更好的選法 (多 0.01 個百分點以上) 就顯示提示和「改用這組」；選「重塑」時另外算每次都照當次保底選最好的一組，八成機率要幾顆 */
+   * 直接照上面設的目標算六種選定方式在一般、高階、諭告重塑的成功率，成功率平手時照詞條權重 (成功時平均有效詞條數) 選。
+   * 這次的保底有更好的選法 (門檻見 E.bestLock) 就顯示提示和「改用這組」；選「重塑」時另外算每次都照當次保底選最好的一組，八成機率要幾顆 */
   const KIND = { 2: '一般重塑', 3: '高階重塑', 4: '諭告重塑' };
   const pairName = lk => `${name(lk[0])} + ${name(lk[1])}`;
   // 比較選法時差距常常只有一點點，固定兩位小數
   const fmtP2 = p => (p >= 0.999995 ? '100%' : p <= 0 ? '0%' : p < 0.0001 ? '<0.01%' : (p * 100).toFixed(2) + '%');
   let lockBest = null, lockList = null, lockPlan = null;
-  /* 「常規」的選定：使用者最在意的兩個。算進合計的優先，再來是限制最少的 (最多跳幾次比較多，數值目標當作不限)，一樣時照卡片順序。
-   * 只用在分享圖標籤，說明目前的錯位選定比常規多多少 */
+  /* 「常規」的選定：使用者最在意的兩個，也就是權重最高的兩個，一樣時照卡片順序。
+   * 用在提示框標題與分享圖標籤，說明目前的錯位選定比常規多多少 */
   function regularPair() {
-    const sc = i => { const r = S.rows[i]; return (S.comboOn && r.sum ? 100 : 0) + (r.mode === 'cnt' ? cap(r) : N()); };
-    return [0, 1, 2, 3].sort((a, b) => sc(b) - sc(a) || a - b).slice(0, 2).sort((a, b) => a - b);
+    return [0, 1, 2, 3].sort((a, b) => S.rows[b].w - S.rows[a].w || a - b).slice(0, 2).sort((a, b) => a - b);
   }
+  // 錯位選定平手時用的權重：四個 { stat, w, init, target }，初始那一檔和數值目標跟重塑模擬、批量模擬一樣
+  const effRows = () => S.rows.map(r => ({ stat: r.stat, w: r.w, init: (r.mode === 'val' || fromRelic()) && r.init >= 0 ? r.init : null, target: r.mode === 'val' ? r.target : null }));
+  const lockOpts = () => ({ init: S.init, weight, eff: effRows() });
+  const fmtRolls = x => (x < 0.1 ? x.toFixed(3) : x.toFixed(2));
   function renderLocks() {
     const lk = locked(), g = effG();
     lockBest = null; lockList = null; lockPlan = null;
     $('batchBestBox').hidden = true;
     if (lk.length !== 2 || g === 0) { $('lockTip').hidden = true; $('lockCard').hidden = true; return; }
-    const GS = [2, 3, 4], list = E.compareLocks({ init: S.init, weight }, GS);
+    const GS = [2, 3, 4], list = E.compareLocks(lockOpts(), GS);
     lockList = list;
     const isCur = l => l[0] === lk[0] && l[1] === lk[1];
     const top = {}, bs = {};
@@ -1032,7 +1062,12 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     // 六種都一樣 (例如沒有任何限制) 時不顯示比較表
     $('lockCard').hidden = GS.every(k => top[k] - Math.min(...list.map(x => x.p[k])) < 1e-9);
     let h = `<tr><th style="text-align:left">選定詞條</th>${GS.map(k => `<th${k === g ? ' class="now"' : ''}>${KIND[k]}${k === g ? ' (這次)' : ''}</th>`).join('')}</tr>`;
-    list.slice().sort((a, b) => b.p[g] - a.p[g]).forEach(x => {
+    // 只列有用的選法：有金色 (某種保底最高) 的、目前的，以及至少有一欄比某個有金色的選法高的。
+    // 每個有金色的選法都三欄全部大於等於它時，不管遇到哪種保底都有更好的選法，所以不列
+    const gold = x => GS.some(k => top[k] > 0 && x.p[k] >= top[k] - 1e-12);
+    const golds = list.filter(gold);
+    const show = x => gold(x) || isCur(x.locked) || golds.some(y => GS.some(k => x.p[k] > y.p[k] + 1e-12));
+    list.filter(show).sort((a, b) => b.p[g] - a.p[g]).forEach(x => {
       h += `<tr${isCur(x.locked) ? ' class="cur"' : ''}><td class="name">${pairName(x.locked)}${isCur(x.locked) ? ' <span class="tag">目前</span>' : ''}</td>`
         + GS.map(k => `<td class="num${top[k] > 0 && x.p[k] >= top[k] - 1e-12 ? ' in' : ''}${k === g ? ' now' : ''}">${fmtP2(x.p[k])}</td>`).join('') + '</tr>';
     });
@@ -1046,7 +1081,10 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const b = bs[g], parts = [];
     if (b.better) {
       lockBest = b.locked;
-      parts.push(`這次${KIND[g]}改選定「${pairName(b.locked)}」，成功率 ${fmtP2(b.cur)} → <b>${fmtP2(b.p)}</b>${b.ties.length ? ` (${b.ties.map(t => `「${pairName(t)}」`).join('、')}也一樣)` : ''}。`);
+      const tie = b.ties.length ? ` (${b.ties.map(t => `「${pairName(t)}」`).join('、')}也一樣)` : '';
+      parts.push(b.why === 'w'
+        ? `這次${KIND[g]}改選定「${pairName(b.locked)}」：成功率一樣 (${fmtP2(b.p)})，照權重選這組，成功時平均多 <b>${fmtRolls(b.s - b.curS)}</b> 個詞條${tie}。`
+        : `這次${KIND[g]}改選定「${pairName(b.locked)}」，成功率 ${fmtP2(b.cur)} → <b>${fmtP2(b.p)}</b>${tie}。`);
     }
     if (S.gm === 'r') {
       const pOf = {}; GS.forEach(k => { pOf[k] = bs[k].p; });
@@ -1237,12 +1275,13 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     if (locked().length >= 2 || curTab !== 'calc') return;
     autoLockTimer = setTimeout(() => {
       if (locked().length >= 2 || curTab !== 'calc') return;
-      // 包含已選的那個、照這次的保底成功率最高的一組 (錯位選定)；一樣高時照 AUTO_LOCK 優先順序，所以沒有任何限制時跟以前一樣補暴傷、暴擊
-      const have = locked(), g = Math.min(S.gm === 'p' ? S.pick : progInfo().g, N());
+      // 包含已選的那個、照這次的保底成功率最高的一組 (錯位選定)；一樣高時照權重 (成功時平均有效詞條數)，再一樣時照 AUTO_LOCK 優先順序，
+      // 所以沒有任何限制、權重也是預設時跟以前一樣補暴傷、暴擊
+      const have = locked(), g = Math.min(S.gm === 'p' ? S.pick : progInfo().g, N()), o = lockOpts();
       const pri = lk => lk.map(i => AUTO_LOCK.indexOf(S.rows[i].stat)).sort((a, b) => a - b);
       const cand = E.PAIRS.filter(lk => have.every(i => lk.includes(i)))
-        .map(lk => ({ lk, p: E.exact({ init: S.init, guarantee: g, locked: lk, weight }).success, k: pri(lk) }))
-        .sort((a, b) => (b.p - a.p > 1e-12 ? 1 : a.p - b.p > 1e-12 ? -1 : a.k[0] - b.k[0] || a.k[1] - b.k[1]));
+        .map(lk => Object.assign({ lk, k: pri(lk) }, E.lockStats(o, lk, g)))
+        .sort((a, b) => (Math.abs(b.p - a.p) > 1e-12 ? b.p - a.p : Math.abs(b.s - a.s) > 1e-9 ? b.s - a.s : a.k[0] - b.k[0] || a.k[1] - b.k[1]));
       cand[0].lk.forEach(i => { S.rows[i].lock = true; });
       if (S.gm === '0') S.gm = 'r'; // 跟手動選滿兩個一樣，重塑保底預設勾「重塑」
       refresh(true);
@@ -1335,7 +1374,6 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     text(ctx, String(j), cx, cy + r * 0.42, `900 ${Math.round(r * 1.25)}px ${FB}`, '#83570a', 'center');
   }
 
-  const goalText = (r, n) => (r.mode === 'cnt' ? (cap(r) < n ? `最多跳 ${cap(r)} 次` : '沒有限制') : (r.target == null ? '沒有要求' : `至少 ${E.dispText(r.stat, r.target)}`));
   function shareChips() {
     const lk = locked(), two = lk.length === 2;
     const kind = { 2: '重塑 (保底 2 次)', 3: '高階重塑 (保底 3 次)', 4: '諭告重塑 (保底 4 次)' }[effG()] || '不重塑';
@@ -2111,9 +2149,10 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       const prev = old.find(r => r.stat === s.stat);
       const r = prev ? Object.assign({}, prev) : row(s.stat, false);
       r.init = s.initTier;
-      // 最多跳幾次：重塑方案的主要詞條 5 次 (不限制)、次要詞條 2 次、其他 0 次
+      // 最多跳幾次：重塑方案的主要詞條 5 次 (不限制)、次要詞條 2 次、其他 0 次；權重：主要 1、次要 0.5、其他 0
       r.mode = 'cnt';
       r.max = SC.plan.main.includes(s.stat) ? 5 : SC.plan.sec.includes(s.stat) ? 2 : 0;
+      r.w = E.planWeight(SC.plan, s.stat);
       return r;
     });
     // 選定詞條跟重塑方案一樣：權重最高的兩個 (主要 2、次要 1，同權重照順序)，保底預設一般重塑
@@ -2123,7 +2162,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     // 這次是一般重塑時，結果跟重塑方案的「建議選定」(E.planLock) 相同
     const def = [0, 1, 2, 3].sort((a, b) => wt(S.rows[b].stat) - wt(S.rows[a].stat) || a - b).slice(0, 2).sort((a, b) => a - b);
     const g = Math.min(S.gm === 'p' ? S.pick : progInfo().g, N());
-    const pick = E.bestLock(E.compareLocks({ init: S.init, weight }, [g]), g, def).locked;
+    const pick = E.bestLock(E.compareLocks(lockOpts(), [g]), g, def).locked;
     S.rows.forEach((r, i) => { r.lock = pick.includes(i); });
     S.src = { label, icon: icon || '', key: S.init + ':' + S.rows.map(r => r.stat).join(',') };
     refresh(true);

@@ -262,7 +262,8 @@
 
   /* 重塑方案的錯位選定：用「帶入重塑計算」時的預設目標 (主要詞條不限、次要詞條最多跳 2 次、其他 0 次) 比六種選定方式，
    * 也就是計算頁的標準 (不歪到沒用的詞條、次要不跳太多)，這樣重塑方案的建議跟帶入後計算頁的提示一致。
-   * 成功率比預設 (權重最高的兩個) 多 0.01 個百分點以上 (跟計算頁同一個門檻) 才換。
+   * 跟計算頁同一個排序和門檻 (見 bestLock)：成功率明顯比預設 (權重最高的兩個) 高才換，成功率一樣時照權重
+   * (帶入計算頁的權重：主要 1、次要 0.5、其他 0，也就是這裡的權重 ÷ 2)。
    * 表格的變好機率、平均多幾個也照建議的這組算，回傳多 alt: true、base (預設選定的結果)
    * 2026-11-28 第一版是比「每次重塑平均多幾個有效詞條」，常建議選定完全沒用的詞條，而且帶入後計算頁又提示另一組，所以改成這樣 */
   function planLock(parsed, weight, guarantee) {
@@ -270,7 +271,8 @@
     const caps = w.map(x => (x === 2 ? n : x === 1 ? 2 : 0));
     const def = [0, 1, 2, 3].sort((a, b) => w[b] - w[a] || a - b).slice(0, 2).sort((a, b) => a - b);
     const g = guarantee == null ? 2 : guarantee;
-    const list = compareLocks({ init: parsed.init, weight: c => (c.every((k, i) => k - 1 <= caps[i]) ? 1 : 0) }, [g]);
+    const eff = parsed.subs.map((s, i) => ({ stat: s.stat, w: w[i] / 2, init: s.initTier, target: null }));
+    const list = compareLocks({ init: parsed.init, weight: c => (c.every((k, i) => k - 1 <= caps[i]) ? 1 : 0), eff }, [g]);
     const b = bestLock(list, g, def);
     return b.better ? b.locked : def;
   }
@@ -353,35 +355,98 @@
 
   /* 錯位選定：選定詞條不一定要選最想要的兩個。目標比這次的保底高時，選定「最想要」加「第三想要」的詞條，
    * 保底強制的那幾跳就不會落到沒用的詞條，成功率有時反而比較高 (想法來源見 HANDOFF.md)。
-   * 不用詞條權重：直接照使用者設的目標 (weight)，把 C(4,2) = 6 種選定方式都精確算一次。
-   * o = { init, weight }，guarantees：要算哪幾種保底 (預設一般、高階、諭告 [2, 3, 4])
-   * 回傳照 PAIRS 順序的 [{ locked: [i, j], p: { 保底: 成功率 } }] */
+   * 成功率直接照使用者設的目標 (weight)，把 C(4,2) = 6 種選定方式都精確算一次。
+   * 詞條權重只在成功率平手時用：o.eff 是四個 { stat, w (權重), init (初始那一檔 0..3，null 隨機), target (數值目標，畫面單位，null 沒有) }，
+   * 另外算「成功時平均有效詞條數」s = E[Σ 權重 × 數值 ÷ 平均一跳 | 成功]，含初始那一檔，有數值目標時用達標條件下的檔位分布
+   * o = { init, weight, eff }，guarantees：要算哪幾種保底 (預設一般、高階、諭告 [2, 3, 4])
+   * 回傳照 PAIRS 順序的 [{ locked: [i, j], p: { 保底: 成功率 }, s: { 保底: 成功時平均有效詞條數 (沒有 eff 時 0) } }] */
   const PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+  // 精確值 (百分之一整數) 的分布，init：初始那一檔 0..3，null 代表初始也是隨機
+  const sumCache = new Map();
+  function sumDist(statId, jumps, init) {
+    const key = statId + '|' + jumps + '|' + init;
+    if (sumCache.has(key)) return sumCache.get(key);
+    const t = byId[statId].tiers;
+    let sums = new Map(init == null ? t.map(v => [v, 0.25]) : [[t[init], 1]]);
+    for (let k = 0; k < jumps; k++) {
+      const nx = new Map();
+      sums.forEach((p, s) => t.forEach(v => nx.set(s + v, (nx.get(s + v) || 0) + p / 4)));
+      sums = nx;
+    }
+    sumCache.set(key, sums);
+    return sums;
+  }
+  // 升級跳 jumps 次、達成數值目標 (target 畫面單位，null 沒有) 的條件下，平均是幾個詞條 (數值 ÷ 平均一跳)。達不到時 0
+  const meanCache = new Map();
+  function condRolls(statId, jumps, init, target) {
+    const key = statId + '|' + jumps + '|' + init + '|' + target;
+    if (meanCache.has(key)) return meanCache.get(key);
+    let p = 0, m = 0;
+    sumDist(statId, jumps, init).forEach((q, h) => { if (target == null || toDisp(statId, h) >= target) { p += q; m += q * h; } });
+    const v = p > 0 ? m / p / avgRoll(statId) : 0;
+    meanCache.set(key, v);
+    return v;
+  }
+  /* 一種選定方式、一種保底的成功率 p 與成功時平均有效詞條數 s。
+   * 給定最終次數時四個詞條的檔位互相獨立，所以成功條件下每個詞條的平均數值，就是它自己達成數值目標條件下的平均 */
+  function lockStats(o, lk, g) {
+    const eff = o.eff && o.eff.length === 4 && o.eff.some(e => e.w) ? o.eff : null;
+    let p = 0, m = 0;
+    E_each({ init: o.init, guarantee: g, locked: lk }, (c, q) => {
+      const w = o.weight(c);
+      if (!(w > 0)) return;
+      p += q * w;
+      if (eff) {
+        let v = 0;
+        for (let i = 0; i < 4; i++) if (eff[i].w) v += eff[i].w * condRolls(eff[i].stat, c[i] - 1, eff[i].init == null ? null : eff[i].init, eff[i].target == null ? null : eff[i].target);
+        m += q * w * v;
+      }
+    });
+    return { p: Math.min(1, p), s: p > 1e-15 ? m / p : 0 };
+  }
   function compareLocks(o, guarantees) {
     const gs = guarantees || [2, 3, 4];
     return PAIRS.map(lk => {
-      const p = {};
-      gs.forEach(g => { p[g] = exact({ init: o.init, guarantee: g, locked: lk, weight: o.weight }).success; });
-      return { locked: lk, p };
+      const p = {}, s = {};
+      gs.forEach(g => { const r = lockStats(o, lk, g); p[g] = r.p; s[g] = r.s; });
+      return { locked: lk, p, s };
     });
   }
   /* 從 compareLocks 的結果挑保底 g 時最好的選定方式。cur 是目前選的 [i, j]
-   * 平手 (差 1e-12 以內) 時：跟目前重疊多的優先，再照卡片順序 (PAIRS 順序)
-   * 回傳 { locked, p, ties (一樣好的其他選法), cur (目前的成功率), better (比目前多 eps 以上才算) } */
-  function bestLock(list, g, cur, eps) {
-    eps = eps == null ? 1e-4 : eps;
+   * 排序：1. 成功率 (差 1e-12 以內算平手) 2. 成功時平均有效詞條數 (權重，差 1e-9 以內算平手) 3. 目前的選定 4. 卡片順序 (PAIRS 順序)
+   * better (要不要提示換)：成功率比目前多 0.1 個百分點以上或相對多 1% 以上 (why: 'p')；
+   *   成功率一樣、成功時平均多 0.01 個有效詞條以上 (why: 'w')。差距小於門檻時還是照上面的排序挑，只是不提示
+   * 2026-11-29 以前平手時是「跟目前重疊多的優先」，門檻是成功率多 0.01 個百分點，有數值目標時常常只差一點點就提示，所以改成這樣
+   * 回傳 { locked, p, s, ties (成功率和權重都一樣的其他選法), cur, curS (目前的成功率和有效詞條數), better, why } */
+  // 權重預設：攻擊、生命、防禦固定值 0，其他 1。從角色聖遺物帶入時照重塑方案 (plan = { main, sec })：主要 1、次要 0.5、其他 0
+  const defaultWeight = stat => (['atk', 'hp', 'def'].includes(stat) ? 0 : 1);
+  const planWeight = (plan, stat) => (plan.main.includes(stat) ? 1 : plan.sec.includes(stat) ? 0.5 : 0);
+  const P_TIE = 1e-12, S_TIE = 1e-9, P_ABS = 0.001, P_REL = 0.01, S_MIN = 0.01;
+  function bestLock(list, g, cur) {
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
-    const key = lk => [...lk].sort((a, b) => a - b);
-    const c = cur && cur.length === 2 ? key(cur) : null;
-    const ov = lk => (c ? lk.filter(i => c.includes(i)).length : 0);
-    const top = Math.max(...list.map(x => x.p[g]));
-    const tied = list.filter(x => x.p[g] >= top - 1e-12).sort((a, b) => ov(b.locked) - ov(a.locked));
-    const curP = c ? list.find(x => same(x.locked, c)).p[g] : null;
-    const best = c && curP >= top - 1e-12 ? list.find(x => same(x.locked, c)) : tied[0];
-    return { locked: best.locked, p: best.p[g], ties: tied.filter(x => x !== best).map(x => x.locked), cur: curP, better: c != null && top - curP >= eps };
+    const c = cur && cur.length === 2 ? [...cur].sort((a, b) => a - b) : null;
+    const sv = x => (x.s && x.s[g]) || 0;
+    const isCur = x => !!c && same(x.locked, c);
+    const cmp = (a, b) => {
+      if (Math.abs(a.p[g] - b.p[g]) > P_TIE) return b.p[g] - a.p[g];
+      if (Math.abs(sv(a) - sv(b)) > S_TIE) return sv(b) - sv(a);
+      if (isCur(a) !== isCur(b)) return isCur(a) ? -1 : 1;
+      return list.indexOf(a) - list.indexOf(b);
+    };
+    const sorted = list.slice().sort(cmp), best = sorted[0];
+    const ties = sorted.filter(x => x !== best && Math.abs(x.p[g] - best.p[g]) <= P_TIE && Math.abs(sv(x) - sv(best)) <= S_TIE).map(x => x.locked);
+    const ci = c ? list.find(isCur) : null;
+    const curP = ci ? ci.p[g] : null, curS = ci ? sv(ci) : null;
+    let better = false, why = null;
+    if (ci && best !== ci) {
+      const d = best.p[g] - curP;
+      if (d >= P_ABS - 1e-12 || (d > P_TIE && (curP <= 0 || d / curP >= P_REL - 1e-12))) { better = true; why = 'p'; }
+      else if (Math.abs(d) <= P_TIE && sv(best) - curS >= S_MIN - 1e-12) { better = true; why = 'w'; }
+    }
+    return { locked: best.locked, p: best.p[g], s: sv(best), ties, cur: curP, curS, better, why };
   }
 
-  const api = { reshapeBest, planLock, compareLocks, bestLock, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
+  const api = { reshapeBest, planLock, compareLocks, bestLock, lockStats, condRolls, defaultWeight, planWeight, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);
