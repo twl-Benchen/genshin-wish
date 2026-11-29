@@ -585,7 +585,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       <section class="card frame">
         <h2>網頁計算方式</h2>
         <ul class="rules">
-          <li>機率是把所有升級跳的分配方式逐一列舉算出的精確值，不是隨機模擬。重塑後初始那一檔視為保留。</li>
+          <li>機率是把所有升級跳的分配方式逐一列舉算出的精確值，不是隨機模擬。重塑後初始那一檔會保留，重塑完也可以選擇要不要套用這次的結果。</li>
           <li>「幾個詞條」都以平均一跳為單位：平均一跳是四個檔位的平均，大約是最高檔的 0.85 倍。例如暴擊傷害 7.8% 約 1.18 個詞條，最低檔約 0.82 個。</li>
           <li>重塑保底選「重塑」時，在聖言解明進度的三個圓圈點這次重塑後的進度 (花、羽每次 1 格，沙、杯、冠每次 2 格)，網頁依這次會不會圈滿，自動判斷是一般重塑、高階重塑或諭告重塑。不想輸入進度可以選「指定重塑」直接選種類。</li>
           <li>批量模擬十萬顆是照順序連續重塑，會套用進度保底：每用 6 個啟聖之塵觸發一次保底 3 次，第 18 個觸發保底 4 次。選「重塑」時從輸入的進度開始，指定一般重塑時從 0 開始，指定高階或諭告時每次都照那個保底。上面的精確值只算單次重塑，所以批量模擬的成功率會高一點。</li>
@@ -1367,11 +1367,11 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const c = [['s', `初始 ${S.init} 詞條`], ['g', kind]];
     if (fromRelic()) c.unshift(['s', S.src.label]);
     if (two) c.push(['g', `選定 ${name(lk[0])} + ${name(lk[1])}`]);
-    // 錯位選定：目前的選定比常規 (最在意的兩個) 成功率高時，標出多幾個百分點
+    // 錯位選定：目前的選定比常規 (最在意的兩個) 成功率明顯高時 (跟提示框同一個門檻 E.pBetter)，標出多幾個百分點
     const rp = regularPair(), at = l => lockList && lockList.find(x => x.locked[0] === l[0] && x.locked[1] === l[1]);
     if (two && effG() > 0 && lockList && (rp[0] !== lk[0] || rp[1] !== lk[1])) {
-      const d = (at(lk).p[effG()] - at(rp).p[effG()]) * 100;
-      if (d >= 0.01) c.push(['g', `錯位選定，比選定 ${pairName(rp)} 多 ${d.toFixed(2)} 個百分點`]);
+      const a = at(rp).p[effG()], b = at(lk).p[effG()], d = (b - a) * 100;
+      if (E.pBetter(a, b)) c.push(['g', `錯位選定，比選定 ${pairName(rp)} 多 ${d.toFixed(2)} 個百分點`]);
     }
     if (S.comboOn && sumIdx().length) c.push(['g', `${sumNames()}合計至少跳 ${S.cJumps} 次`]);
     return c;
