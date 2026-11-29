@@ -297,7 +297,7 @@ eq('成功率 10%，八成要幾顆', E.trialsFor(0.1, 0.8), 16);
   check('一般重塑 錯位 (暴率+攻擊) = 205/1024', at(L, [0, 2])[2], 205 / 1024);
   check('錯位多 13/1024 (7/1024 + 6/1024)', at(L, [0, 2])[2] - at(L, [0, 1])[2], 7 / 1024 + 6 / 1024);
   const b = E.bestLock(L, 2, [0, 1]);
-  eq('一般重塑建議錯位 (暴率+攻擊，跟目前重疊多、照卡片順序)', b.locked.join(','), '0,2');
+  eq('一般重塑建議錯位 (暴率+攻擊，沒有權重時照卡片順序)', b.locked.join(','), '0,2');
   eq('暴傷+攻擊一樣好', b.ties.map(x => x.join(',')).join('|'), '1,2');
   eq('比目前好', b.better, true);
   // 同一個目標用「最多跳幾次」寫 (攻擊最多 2 次、防禦 0 次) 結果一樣
@@ -381,6 +381,70 @@ eq('成功率 10%，八成要幾顆', E.trialsFor(0.1, 0.8), 16);
   eq('文章的例子 建議暴擊 + 攻擊%', E.planLock(art, { cr: 2, cd: 2, atkp: 1 }, 2).join(','), '0,2');
   // 三個主要詞條、一個沒用：六種裡最好的就是預設，不換
   eq('三個主要詞條、一個沒用：維持預設', !!E.reshapeBest(art, { cr: 2, cd: 2, atkp: 2 }, 2, 'count').alt, false);
+}
+
+// 20. 錯位選定的權重：成功率平手時選「成功時平均有效詞條數」最高的 (E.bestLock)，詞條 0 暴擊率、1 暴擊傷害、2 攻擊力%、3 防禦力
+{
+  const crit = c => (c[0] + c[1] - 2 >= 3 && c[3] === 1 ? 1 : 0);
+  const eff = w => ['cr', 'cd', 'atkp', 'def'].map((stat, i) => ({ stat, w: w[i], init: null, target: null }));
+  const at = (list, lk) => list.find(x => x.locked[0] === lk[0] && x.locked[1] === lk[1]);
+  // 參考數據：一般重塑兩組都是 205/1024，成功時暴擊率平均跳 1.849 次 (選定 1+3) 對 1.888 次 (選定 2+3)
+  const Lc = E.compareLocks({ init: 4, weight: crit, eff: eff([1, 0, 0, 0]) }, [2]);
+  check('權重不影響成功率 暴率+攻擊 205/1024', at(Lc, [0, 2]).p[2], 205 / 1024);
+  check('權重不影響成功率 暴傷+攻擊 205/1024', at(Lc, [1, 2]).p[2], 205 / 1024);
+  check('成功時暴擊率平均跳 (選定 1+3) ≈ 1.849 次', at(Lc, [0, 2]).s[2] - 1, 1.8488, 1e-4);
+  check('成功時暴擊率平均跳 (選定 2+3) ≈ 1.888 次', at(Lc, [1, 2]).s[2] - 1, 1.8878, 1e-4);
+  // 蒙地卡羅：成功時暴擊率平均跳幾次
+  { let n = 0, sum = 0; const T = 300000;
+    for (let t = 0; t < T; t++) { const c = E.simulateCounts({ init: 4, guarantee: 2, locked: [1, 2] }); if (crit(c)) { n++; sum += c[0] - 1; } }
+    check('選定 2+3 成功時暴擊率平均跳 蒙地卡羅 (/100)', (at(Lc, [1, 2]).s[2] - 1) / 100, sum / n / 100, 0.0003); }
+  // 權重全部一樣 (預設：防禦固定值 0，其他 1)：兩組有效詞條數一樣，照卡片順序，結果跟沒有權重時一樣
+  const L1 = E.compareLocks({ init: 4, weight: crit, eff: eff([1, 1, 1, 0]) });
+  const b1 = E.bestLock(L1, 2, [0, 1]);
+  eq('權重一樣 照卡片順序 (暴率+攻擊)', b1.locked.join(','), '0,2');
+  eq('權重一樣 暴傷+攻擊也一樣好', b1.ties.map(x => x.join(',')).join('|'), '1,2');
+  eq('權重一樣 提示原因是成功率', b1.why, 'p');
+  eq('權重一樣 目前的也一樣好就不換', E.bestLock(L1, 2, [1, 2]).better, false);
+  // 暴擊率權重比較高 → 選暴擊傷害 + 攻擊力% (成功率一樣，照權重)
+  const L2 = E.compareLocks({ init: 4, weight: crit, eff: eff([2, 1, 1, 0]) });
+  const b2 = E.bestLock(L2, 2, [0, 2]);
+  eq('暴擊率權重 2 選暴傷+攻擊', b2.locked.join(','), '1,2');
+  eq('成功率一樣、照權重提示', b2.better && b2.why, 'w');
+  check('成功時平均多 0.039 個詞條 (/100)', (b2.s - b2.curS) / 100, 0.039 / 100, 0.00001);
+  eq('從常規 (暴率+暴傷) 換：成功率高優先，再照權重選暴傷+攻擊', E.bestLock(L2, 2, [0, 1]).locked.join(','), '1,2');
+  // 差距小於 0.01 個詞條時照樣選權重高的那組，但不提示
+  const L3 = E.compareLocks({ init: 4, weight: crit, eff: eff([1.2, 1, 1, 0]) });
+  const b3 = E.bestLock(L3, 2, [0, 2]);
+  eq('暴擊率權重 1.2 也選暴傷+攻擊', b3.locked.join(','), '1,2');
+  eq('差 0.008 個詞條 不提示', b3.better, false);
+  // 提示門檻：成功率多 0.1 個百分點以上或相對多 1% 以上
+  const mk = (a, b) => [{ locked: [0, 1], p: { 2: a } }, { locked: [0, 2], p: { 2: b } }];
+  eq('多 0.05 個百分點 (相對 0.25%) 不提示', E.bestLock(mk(0.2, 0.2005), 2, [0, 1]).better, false);
+  eq('差距小也照成功率選', E.bestLock(mk(0.2, 0.2005), 2, [0, 1]).locked.join(','), '0,2');
+  eq('多 0.1 個百分點 提示', E.bestLock(mk(0.2, 0.201), 2, [0, 1]).better, true);
+  eq('多 0.02 個百分點但相對多 2% 提示', E.bestLock(mk(0.01, 0.0102), 2, [0, 1]).better, true);
+  eq('目前 0% 有選法大於 0 就提示', E.bestLock(mk(0, 1e-6), 2, [0, 1]).better, true);
+  // 有數值目標時用達標條件下的檔位分布：暴傷至少 20.0%、攻擊% 與充能各最多跳 1 次，選定暴率+暴傷，權重暴率 1、暴傷 1
+  {
+    const stats = ['cr', 'cd', 'atkp', 'er'];
+    const w = c => (c[2] - 1 <= 1 && c[3] - 1 <= 1 ? E.probAtLeast('cd', c[1] - 1, null, 200) : 0);
+    const ef = stats.map((stat, i) => ({ stat, w: i < 2 ? 1 : 0, init: null, target: i === 1 ? 200 : null }));
+    const r = E.lockStats({ init: 4, weight: w, eff: ef }, [0, 1], 2);
+    let n = 0, sum = 0; const T = 300000;
+    for (let t = 0; t < T; t++) {
+      const c = E.simulateCounts({ init: 4, guarantee: 2, locked: [0, 1] });
+      if (c[2] > 2 || c[3] > 2) continue;
+      const h = [0, 1].map(i => { let x = 0; for (let k = 0; k < c[i]; k++) x += E.rollValue(stats[i]); return x; });
+      if (E.toDisp('cd', h[1]) < 200) continue;
+      n++; sum += h[0] / E.avgRoll('cr') + h[1] / E.avgRoll('cd');
+    }
+    check('數值目標 成功率 蒙地卡羅', r.p, n / T, 0.003);
+    check('數值目標 成功時平均有效詞條數 蒙地卡羅 (/100)', r.s / 100, sum / n / 100, 0.0002);
+  }
+  // 預設權重與帶入時的權重
+  eq('預設權重', ['cr', 'cd', 'er', 'em', 'atkp', 'hpp', 'defp', 'atk', 'hp', 'def'].map(E.defaultWeight).join(','), '1,1,1,1,1,1,1,0,0,0');
+  const plan = { main: ['cr', 'cd'], sec: ['atkp'] };
+  eq('帶入時 主要 1、次要 0.5、其他 0', ['cr', 'cd', 'atkp', 'def', 'er'].map(s => E.planWeight(plan, s)).join(','), '1,1,0.5,0,0');
 }
 
 console.log(fail ? `\n${fail} 項失敗` : '\n全部通過');
