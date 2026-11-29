@@ -162,7 +162,7 @@
   /* 重塑方案：一顆 +20 五星聖遺物 (parseRelic 的結果) 重塑一次，達成目標的機率
    * goals：1 或 2 個 { stat, mode: 'val' 最後顯示值至少 target (畫面單位，見 toDisp) | 'cnt' 升級跳至少 n 次 }
    * 選定詞條：目標詞條；只有一個目標時，另一個選定詞條隨便挑 (四個詞條對稱，不影響目標的機率)
-   * 初始那一檔重塑後保留 (見 HANDOFF.md 的待辦)
+   * 初始那一檔重塑後保留 (重塑只重新分配升級跳)
    * 回傳 { ok, p, avg (每個目標重塑後的平均顯示值), lock } 或 { ok: false, reason: 'missing' } */
   function reshapeOdds(parsed, goals, guarantee) {
     const idx = goals.map(g => parsed.subs.findIndex(s => s.stat === g.stat));
@@ -422,6 +422,8 @@
   const defaultWeight = stat => (['atk', 'hp', 'def'].includes(stat) ? 0 : 1);
   const planWeight = (plan, stat) => (plan.main.includes(stat) ? 1 : plan.sec.includes(stat) ? 0.5 : 0);
   const P_TIE = 1e-12, S_TIE = 1e-9, P_ABS = 0.001, P_REL = 0.01, S_MIN = 0.01;
+  // 成功率從 a 變成 b 算不算明顯變好 (提示框與分享圖標籤共用)：多 0.1 個百分點以上，或相對多 1% 以上
+  const pBetter = (a, b) => { const d = b - a; return d >= P_ABS - 1e-12 || (d > P_TIE && (a <= 0 || d / a >= P_REL - 1e-12)); };
   function bestLock(list, g, cur) {
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
     const c = cur && cur.length === 2 ? [...cur].sort((a, b) => a - b) : null;
@@ -440,13 +442,13 @@
     let better = false, why = null;
     if (ci && best !== ci) {
       const d = best.p[g] - curP;
-      if (d >= P_ABS - 1e-12 || (d > P_TIE && (curP <= 0 || d / curP >= P_REL - 1e-12))) { better = true; why = 'p'; }
+      if (pBetter(curP, best.p[g])) { better = true; why = 'p'; }
       else if (Math.abs(d) <= P_TIE && sv(best) - curS >= S_MIN - 1e-12) { better = true; why = 'w'; }
     }
     return { locked: best.locked, p: best.p[g], s: sv(best), ties, cur: curP, curS, better, why };
   }
 
-  const api = { reshapeBest, planLock, compareLocks, bestLock, lockStats, condRolls, defaultWeight, planWeight, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
+  const api = { reshapeBest, planLock, compareLocks, bestLock, lockStats, condRolls, pBetter, defaultWeight, planWeight, PAIRS, sampleSuccess, STATS, byId, upgrades, toDisp, dispText, fmtValue, valueDist, probAtLeast, isForced, exact, pickRoll, simulateCounts, rollValue, trialsFor, parseRelic, decodeAffix, reshapeOdds, reshapeValue, RATIO, UNIT, pityStep, trialsWithPity, avgRoll, rollCount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ArtifactEngine = api;
 })(typeof window !== 'undefined' ? window : this);
