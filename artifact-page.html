@@ -1086,19 +1086,6 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         ? `這次${KIND[g]}改選定「${pairName(b.locked)}」：成功率一樣 (${fmtP2(b.p)})，照權重選這組，成功時平均多 <b>${fmtRolls(b.s - b.curS)}</b> 個詞條${tie}。`
         : `這次${KIND[g]}改選定「${pairName(b.locked)}」，成功率 ${fmtP2(b.cur)} → <b>${fmtP2(b.p)}</b>${tie}。`);
     }
-    if (S.gm === 'r') {
-      const pOf = {}; GS.forEach(k => { pOf[k] = bs[k].p; });
-      const kb = E.trialsWithPity(pOf, S.pts, S.cost, 0.8), kc = lastCalc.k80;
-      const other = GS.filter(k => k !== g && bs[k].better);
-      if (isFinite(kb) && kb < kc) {
-        // 建議同一組的合併成一句：「高階、諭告重塑選 X」
-        const grp = [];
-        other.forEach(k => { const key = bs[k].locked.join(), gp = grp.find(x => x.key === key); if (gp) gp.ks.push(k); else grp.push({ key, lk: bs[k].locked, ks: [k] }); });
-        const say = gp => `${gp.ks.map(k => KIND[k].slice(0, 2)).join('、')}重塑選「${pairName(gp.lk)}」`;
-        const pre = grp.length ? `${b.better ? '' : '這次維持目前的選定最好。'}之後遇到${grp.map(say).join('，')}。` : '';
-        parts.push(`${pre}每次都照當次的保底選最好的一組，八成機率要 ${kb.toLocaleString()} 顆 (都用目前的選定是 ${isFinite(kc) ? kc.toLocaleString() + ' 顆' : '不可能達成'})。`);
-      }
-    }
     const tip = $('lockTip');
     tip.hidden = !parts.length;
     // 標題：這次要換選定詞條時寫「改成錯位選定」，要換回最在意的兩個 (regularPair) 時寫「改回常規選定」，只建議之後怎麼選時寫「錯位選定」
@@ -1208,9 +1195,9 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
     const dust = T * S.cost;
     const per = ok ? (dust / ok).toFixed(1) : '-';
     const note = fromProg
-      ? `從目前進度 (第 ${Math.min(3, Math.floor(S.pts / 6) + 1)} 圈 ${S.pts % 6}/6) 連續重塑十萬次，每用 6 個羽毛觸發保底 3 次；18 個觸發保底 4 次。`
+      ? `從第 ${Math.min(3, Math.floor(S.pts / 6) + 1)} 圈 ${S.pts % 6}/6 開始照進度連續重塑。`
       : pity
-      ? '連續重塑十萬次，每用 6 個羽毛觸發保底 3 次；18 個觸發保底 4 次。'
+      ? '從進度 0 開始照進度連續重塑。'
       : `每次都照「${{ 0: '不重塑', 3: '高階重塑', 4: '諭告重塑' }[effG()] || '一般重塑'}」模擬，不套進度保底 (只有一般重塑會累積進度)。`;
     // 精確的長期平均：照 pityStep 走完一輪 (18 個塵) 數每種保底各幾顆，乘上各自的精確成功率 (跟模擬用同樣的選定詞條)。
     // 上面的「全部條件同時符合」只算這一次重塑，批量模擬算進了高階和諭告重塑，所以通常比較高
@@ -1220,7 +1207,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
       for (let j = 0; j < L; j++) cnt[E.pityStep(s2, S.cost)]++;
       const pg = g => E.exact(Object.assign({}, o, { guarantee: g }, plan ? { locked: plan[g] } : {})).success;
       const avg = [2, 3, 4].reduce((a, g) => a + (cnt[g] ? cnt[g] * pg(g) : 0), 0) / L;
-      exactTxt = `照進度連續重塑的精確平均是 <b>${fmtP2(avg)}</b> (每 ${L} 顆有一般重塑 ${cnt[2]} 顆、高階 ${cnt[3]} 顆、諭告 ${cnt[4]} 顆)，上面的 ${fmtP2(lastP)} 只算這一次重塑。`;
+      exactTxt = `精確長期平均 <b>${fmtP2(avg)}</b> (每 ${L} 顆：一般 ${cnt[2]}、高階 ${cnt[3]}、諭告 ${cnt[4]})。`;
     } else exactTxt = `精確值是 <b>${fmtP2(lastP)}</b>。`;
     const swap = plan ? `每次照當次保底換選定詞條 (${[2, 3, 4].map(k => `${KIND[k].slice(0, 2)}選${pairName(plan[k])}`).join('，')})。` : '';
     batchHtml = `<div class="bt">批量模擬十萬顆，成功 ${ok.toLocaleString()} 顆，成功率 <b>${(ok / T * 100).toFixed(2)}%</b>${pity ? `，平均 ${per} 個啟聖之塵成功一次` : ''}。</div><div>${exactTxt}</div><div style="color:var(--muted)">${note}${swap}</div>`;
