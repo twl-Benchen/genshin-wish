@@ -1487,7 +1487,7 @@ dialog.hist::backdrop { background: rgba(20, 28, 50, .55); }
         </div>
         <div class="cond">
           <div class="cond-head"><span>${wo ? '權重' : r.mode === 'cnt' ? '最多跳幾次' : '最後的數值'}${tag}</span>
-            <span class="mini-segs" role="group" aria-label="目標種類"${S.cond === 'each' ? '' : ' hidden'}><button type="button" data-i="${i}" data-k="mode" data-v="cnt" class="${!wo && r.mode === 'cnt' ? 'on' : ''}">次數</button><button type="button" data-i="${i}" data-k="mode" data-v="val" class="${!wo && r.mode === 'val' ? 'on' : ''}">數值</button><button type="button" data-i="${i}" data-k="wtab" class="${wo ? 'on' : ''}">權重</button></span>
+            <span class="mini-segs" role="group" aria-label="${name(i)}目標種類"${S.cond === 'each' ? '' : ' hidden'}><button type="button" data-i="${i}" data-k="mode" data-v="cnt" class="${!wo && r.mode === 'cnt' ? 'on' : ''}">次數</button><button type="button" data-i="${i}" data-k="mode" data-v="val" class="${!wo && r.mode === 'val' ? 'on' : ''}">數值</button><button type="button" data-i="${i}" data-k="wtab" class="${wo ? 'on' : ''}">權重</button></span>
           </div>
           ${body}
         </div>
