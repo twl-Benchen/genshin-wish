@@ -30,32 +30,29 @@ def svg(w,h,body,label):
 
 # ---------- 角色池 (橫向一排，結果放上下) ----------
 Y=175; DW,DH=142,100; BW,BH=128,66
-X=[64,224,396,568,740,912,1088]
+TH=84 # 結果框有兩行小字時的高度
+X=[64,224,396,568,740,920]
 B=[]
 B.append(box(X[0],Y,112,84,'start',['抽卡'],['最多 90 抽','一定出五星']))
 B.append(dia(X[1],Y,DW,DH,['出五星','了嗎？']))
 B.append(dia(X[2],Y,DW,DH,['上一個','有歪嗎？']))
-B.append(dia(X[3],Y,DW,DH,['明光計數','是 3 嗎？']))
+B.append(dia(X[3],Y,DW,DH,['觸發','捕獲明光？'],'qg'))
 B.append(dia(X[4],Y,DW,DH,['金光是','常駐角色？']))
-B.append(dia(X[5],Y,DW,DH,['觸發','捕獲明光？'],'qg'))
-B.append(box(X[6],Y,116,84,'lose',['歪了','拿到常駐'],['下一個一定 UP']))
-B.append(box(X[2],45,BW,BH,'win',['一定是 UP'],['大保底']))
-B.append(box(X[3],45,BW,BH,'glow',['捕獲明光！'],['一定是 UP']))
-B.append(box(X[4],305,BW,BH,'win',['UP 角色']))
-B.append(box(X[5],305,BW,BH,'glow',['捕獲明光！'],['救回來變 UP']))
+B.append(box(X[5],Y,120,100,'lose',['歪了','拿到常駐'],['明光值 +3','下一個一定 UP']))
+B.append(box(X[2],45,BW,TH,'win',['一定是 UP'],['大保底','明光值不變']))
+B.append(box(X[3],45,BW,TH,'glow',['捕獲明光！'],['一定是 UP','明光值回到 3']))
+B.append(box(X[4],305,BW,BH,'win',['UP 角色'],['明光值 −2']))
 h=DW/2
 B.append(arrow([(X[0]+56,Y),(X[1]-h-6,Y)]))
 B.append(arrow([(X[1]+h,Y),(X[2]-h-6,Y)],'是',(X[1]+X[2])/2,Y-10))
 B.append(arrow([(X[1],Y-DH/2),(X[1],45),(X[0],45),(X[0],Y-48)],'沒出：繼續抽',(X[0]+X[1])/2,37))
-B.append(arrow([(X[2],Y-DH/2),(X[2],45+BH/2+5)],'有',X[2]+10,Y-DH/2-12,'start'))
+B.append(arrow([(X[2],Y-DH/2),(X[2],45+TH/2+5)],'有',X[2]+10,Y-DH/2-10,'start'))
 B.append(arrow([(X[2]+h,Y),(X[3]-h-6,Y)],'沒有',(X[2]+X[3])/2,Y-10))
-B.append(arrow([(X[3],Y-DH/2),(X[3],45+BH/2+5)],'是',X[3]+10,Y-DH/2-12,'start'))
-B.append(arrow([(X[3]+h,Y),(X[4]-h-6,Y)],'不是',(X[3]+X[4])/2,Y-10))
+B.append(arrow([(X[3],Y-DH/2),(X[3],45+TH/2+5)],'有',X[3]+10,Y-DH/2-10,'start'))
+B.append(arrow([(X[3]+h,Y),(X[4]-h-6,Y)],'沒有',(X[3]+X[4])/2,Y-10))
 B.append(arrow([(X[4],Y+DH/2),(X[4],305-BH/2-5)],'不是',X[4]+10,Y+DH/2+22,'start'))
-B.append(arrow([(X[4]+h,Y),(X[5]-h-6,Y)],'是',(X[4]+X[5])/2,Y-10))
-B.append(arrow([(X[5],Y+DH/2),(X[5],305-BH/2-5)],'觸發',X[5]+10,Y+DH/2+22,'start'))
-B.append(arrow([(X[5]+h,Y),(X[6]-58-6,Y)],'沒有',(X[5]+h+X[6]-58)/2,Y-10))
-char=svg(1154,345,''.join(B),'角色活動祈願：抽卡到出五星，判斷會不會歪的流程圖')
+B.append(arrow([(X[4]+h,Y),(X[5]-60-6,Y)],'是',(X[4]+h+X[5]-60)/2,Y-10))
+char=svg(988,345,''.join(B),'角色活動祈願：抽卡到出五星，判斷會不會歪的流程圖')
 
 # ---------- 武器池 ----------
 X=[64,224,396,568]; R=790
