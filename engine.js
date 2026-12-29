@@ -51,31 +51,32 @@
   // 通用：依「每次出五星時的狀態轉移」算出拿到第 1..target 隻目標的抽數分布
   // step(state) => [{p, hit:boolean, next:state}]
   // 回傳 milestones[k-1][m] = 拿到第 k 隻、途中歪了 m 次的抽數分布 (trackMiss 為 false 時全部記在 m = 0)
+  // 每輪讓所有狀態各出一隻五星，所以同一輪的狀態抽數分布都一樣，只有發生的機率不同：每輪只要卷積一次
   function chain(target, firstDraw, freshDraw, initState, step, keyOf, trackMiss) {
     const milestones = [];
     if (target <= 0) return milestones;
-    let active = new Map();
     const init = Object.assign({}, initState, { m: 0 });
-    active.set(keyOf(init) + '|0', { s: init, d: Float64Array.of(1), first: true });
-    // 每輪讓所有狀態各出一隻五星
+    let active = new Map([[keyOf(init) + '|0', { s: init, w: 1 }]]);
+    let d = Float64Array.of(1); // 出完這一輪的五星總共抽了幾抽
     for (let round = 0; active.size && round < 10 * target + 10; round++) {
-      const next = new Map();
-      for (const { s, d, first } of active.values()) {
-        const nd = conv(d, first ? firstDraw : freshDraw);
+      d = conv(d, round ? freshDraw : firstDraw);
+      const next = new Map(), hits = new Map(); // hits：這一輪拿到第 k 隻、途中歪 m 次的機率
+      for (const { s, w } of active.values()) {
         for (const o of step(s)) {
           if (o.p <= 0) continue;
           const ns = Object.assign({}, o.next, { got: s.got + (o.hit ? 1 : 0), m: s.m + (o.hit || !trackMiss ? 0 : 1) });
           if (o.hit) {
-            const k = ns.got;
-            const row = milestones[k - 1] || (milestones[k - 1] = []);
-            row[ns.m] = addInto(row[ns.m] || new Float64Array(0), nd, o.p);
-            if (k >= target) continue;
+            const h = ns.got + '|' + ns.m, cur = hits.get(h);
+            if (cur) cur.w += w * o.p; else hits.set(h, { k: ns.got, m: ns.m, w: w * o.p });
+            if (ns.got >= target) continue;
           }
-          const key = keyOf(ns) + '|' + ns.m;
-          const cur = next.get(key);
-          if (cur) cur.d = addInto(cur.d, nd, o.p);
-          else next.set(key, { s: ns, d: Float64Array.from(nd, (x) => x * o.p), first: false });
+          const key = keyOf(ns) + '|' + ns.m, cur = next.get(key);
+          if (cur) cur.w += w * o.p; else next.set(key, { s: ns, w: w * o.p });
         }
+      }
+      for (const { k, m, w } of hits.values()) {
+        const row = milestones[k - 1] || (milestones[k - 1] = []);
+        row[m] = addInto(row[m] || new Float64Array(0), d, w);
       }
       active = next;
     }
@@ -87,15 +88,24 @@
     return milestones.map((row) => row.reduce((acc, d) => (d ? addInto(acc, d, 1) : acc), new Float64Array(0)));
   }
 
-  // 捕獲明光：cr[c] = 計數為 c (0~2) 時「本來會歪」轉為命中的機率。
-  // 計數 3 一律必定觸發明光並回到 1 (官方：下一顆五星必定觸發)，cr[3] 只在 none 模型 (5.0 前舊規則) 為 0 時不觸發。
-  // 長期小保底勝率：official 55.000%，conservative 54.545%，community 57.143%。
+  // ---- 捕獲明光模型 ----
+  // 每個模型都是一個計數器：小保底出五星時看目前的值 v，三種結果的機率是
+  //   light[v]：觸發捕獲明光，拿到 UP，值回到 reset
+  //   1 − light[v] − miss[v]：沒觸發，正常中 UP，值減 win (最低 0)
+  //   miss[v]：歪了，值加 lose (最多 max)，下一顆五星是大保底
+  // 大保底一定是 UP，不看也不改變這個值。start 是帳號一開始 (5.0) 的值。
   //
-  // official：同時符合官方公布的三件事
-  //   1. 基礎觸發機率 0.018%：解讀成計數 0、1 (計數還沒提高) 時，每顆小保底五星觸發明光的機率。
-  //      明光只救本來會歪的那一半，所以 cr[0] = cr[1] = 0.018% / 50% = 0.036%。(官方沒寫單位，這是網頁的解讀)
+  // points (網頁使用)：一棵平衡樹 2026-12-27 影片的明光值模型，社群推測，不是官方公布。
+  //   從 3 點開始，歪了加 3，沒歪減 2，觸發後回到 3。先判定明光，沒觸發才 50/50。
+  //   觸發機率：0~5 點 0%，6 點 1%，7 點 5%，8 點 25%，9 點以上必定觸發。長期小保底勝率 55.271%。
+  //   9 點以上的結果都一樣 (必定觸發、回到 3)，所以值只記到 9。
+  const POINT_LIGHT = [0, 0, 0, 0, 0, 0, 0.01, 0.05, 0.25, 1];
+  // 以下是換模型前用的計數模型 (計數 0~3)，留著比較：歪了加 1，沒歪減 1，計數 3 必定觸發並回到 1，
+  // cr[c] = 計數 c (0~2) 時「本來會歪」轉為命中的機率。長期小保底勝率：official 55.000%，conservative 54.545%，community 57.143%。
+  // official 同時套用官方公布的三件事：
+  //   1. 基礎觸發機率 0.018%：解讀成計數 0、1 時每顆小保底五星觸發明光的機率，所以 cr[0] = cr[1] = 0.018% / 50% = 0.036%。
   //   2. 計數 3 必定觸發。
-  //   3. 長期小保底綜合 UP 機率 55%：由前兩項反推計數 2 的 cr[2] (約 8.855%，推算值)。
+  //   3. 長期小保底綜合 UP 機率 55%：反推計數 2 的 cr[2] (約 8.855%)。
   // 推導：令 q = cr[0] = cr[1]、x = cr[2]。長期分布 π0 = π1 = 1、π2 = a = (1 − q) / 2、π3 = a(1 − x) / 2，
   // 勝率 = (1 + q + a) / (2 + a + a(1 − x) / 2)，設成 target 解出 x。
   const CR_BASE = 0.00018;
@@ -106,14 +116,30 @@
     const x = 1 - (2 * ((1 + q + a) / target - 2 - a)) / a;
     return [q, q, x, 1];
   }
-  const CR_PRESETS = {
-    official: { cr: officialCr(CR_BASE, CR_TARGET), label: '官方對應：計數 0、1 為 0.018%，計數 2 依 55% 反推，計數 3 必定觸發' },
-    conservative: { cr: [0, 0, 0, 1], label: '下限：只有計數 3 必定觸發' },
-    community: { cr: [0, 0, 0.5, 1], label: '社群推測：計數 2 有 50% (長期 57.1%，比官方高)' },
-    none: { cr: [0, 0, 0, 0], label: '關閉 (5.0 前舊規則 50/50)' },
+  // cr[3] 為 0 時 (none，5.0 前舊規則) 計數 3 也不觸發
+  const countModel = (cr, label) => ({
+    max: 3, start: 0, reset: 1, lose: 1, win: 1, label,
+    light: cr.map((x, c) => (c === 3 ? x : 0.5 * x)), miss: cr.map((x, c) => (c === 3 && x >= 1 ? 0 : 0.5 * (1 - x))),
+  });
+  const RADIANCE_MODELS = {
+    points: {
+      max: 9, start: 3, reset: 3, lose: 3, win: 2, label: '明光值：3 點開始，歪 +3，沒歪 −2，滿 9 點必定觸發',
+      light: POINT_LIGHT, miss: POINT_LIGHT.map((p) => (1 - p) / 2),
+    },
+    official: countModel(officialCr(CR_BASE, CR_TARGET), '舊計數模型，官方對應：計數 0、1 為 0.018%，計數 2 依 55% 反推，計數 3 必定觸發'),
+    conservative: countModel([0, 0, 0, 1], '舊計數模型，下限：只有計數 3 必定觸發'),
+    community: countModel([0, 0, 0.5, 1], '舊計數模型，社群推測：計數 2 有 50% (長期 57.1%，比官方高)'),
+    none: countModel([0, 0, 0, 0], '關閉 (5.0 前舊規則 50/50)'),
   };
+  const DEFAULT_RADIANCE = RADIANCE_MODELS.points;
+  // 值為 v 的下一個小保底：三種結果的機率與之後的值
+  function radianceStep(md, v) {
+    const light = md.light[v], miss = md.miss[v];
+    return { light, win: 1 - light - miss, miss, afterLight: md.reset, afterWin: Math.max(0, v - md.win), afterMiss: Math.min(md.max, v + md.lose) };
+  }
+  const radianceValue = (md, v) => (v == null ? md.start : Math.max(0, Math.min(md.max, v | 0)));
 
-  // 角色目標：targets = [角色一幾隻, 角色二幾隻]。兩個角色活動祈願共享墊抽、大保底與明光計數，
+  // 角色目標：targets = [角色一幾隻, 角色二幾隻]。兩個角色活動祈願共享墊抽、大保底與明光值，
   // 每次拿到 UP 都可以選在哪個祈願抽，所以總抽數只跟「總共要幾隻 UP」有關
   function characterTargets(opt) {
     if (Array.isArray(opt.targets)) return [Math.max(0, opt.targets[0] | 0), Math.max(0, opt.targets[1] | 0)];
@@ -121,8 +147,8 @@
   }
 
   function characterMilestonesByMiss(opt, trackMiss) {
-    const cr = opt.cr || CR_PRESETS.official.cr;
-    const init = { got: 0, g: !!opt.guaranteed, c: Math.max(0, Math.min(3, opt.radiance | 0)) };
+    const md = opt.model || DEFAULT_RADIANCE;
+    const init = { got: 0, g: !!opt.guaranteed, v: radianceValue(md, opt.radiance) };
     const [t1, t2] = characterTargets(opt);
     return chain(
       t1 + t2,
@@ -130,17 +156,15 @@
       nextFiveStar(charHazard, 90, 0),
       init,
       (s) => {
-        if (s.g) return [{ p: 1, hit: true, next: { g: false, c: s.c } }];
-        // 計數 3：這顆小保底五星必定觸發明光，計數回到 1
-        if (s.c >= 3 && cr[3] >= 1) return [{ p: 1, hit: true, next: { g: false, c: 1 } }];
-        const pc = cr[s.c] || 0;
+        if (s.g) return [{ p: 1, hit: true, next: { g: false, v: s.v } }];
+        const r = radianceStep(md, s.v);
         return [
-          { p: 0.5, hit: true, next: { g: false, c: Math.max(0, s.c - 1) } },
-          { p: 0.5 * pc, hit: true, next: { g: false, c: 1 } },
-          { p: 0.5 * (1 - pc), hit: false, next: { g: true, c: Math.min(3, s.c + 1) } },
+          { p: r.light, hit: true, next: { g: false, v: r.afterLight } },
+          { p: r.win, hit: true, next: { g: false, v: r.afterWin } },
+          { p: r.miss, hit: false, next: { g: true, v: r.afterMiss } },
         ];
       },
-      (s) => s.got + '|' + (s.g ? 1 : 0) + '|' + s.c,
+      (s) => s.got + '|' + (s.g ? 1 : 0) + '|' + s.v,
       trackMiss
     );
   }
@@ -334,22 +358,61 @@
   // 武器活動祈願歪掉時的常駐五星武器 (祈願紀錄用 lang=zh-tw 查詢時的名稱)
   const STANDARD_5_WEAPONS = ['天空之刃', '風鷹劍', '天空之傲', '狼的末路', '天空之脊', '和璞鳶', '天空之卷', '四風原典', '天空之翼', '阿莫斯之弓'];
 
-  // ---- 匯入祈願紀錄：從遊戲的祈願紀錄推算墊抽、大保底、明光計數 ----
+  // ---- 匯入祈願紀錄：從遊戲的祈願紀錄推算墊抽、大保底、明光值 ----
   // char、weapon 是 getGachaLog 回傳的 list (新到舊，每筆有 name、rank_type、time)，角色池用 gacha_type 301 查詢會連同 400 一起回來
-  // 明光計數 (5.0 起) 照計數器模型從舊到新重播：大保底 c 不變；小保底時計數 3 必定觸發回到 1，歪了加 1，沒歪減 1。
-  // 沒歪的時候看不出是正常中還是明光觸發；計數 2 兩種都是回到 1，計數 0、1 觸發機率只有 0.036%，所以一律當成正常中。
-  // 紀錄開頭的計數與大保底不知道，四種計數 × 有無大保底全部重播一次 (跟紀錄矛盾的起點丟掉)，結果都一樣就是確定值，不一樣就用長期分布加權取最可能的值。
+  //
+  // 明光值的推算：把「明光值 × 有沒有大保底」每一種可能都記一個機率，從舊到新用每顆五星更新，最後取機率最高的值。
+  //   歪了 (常駐角色)：只可能是小保底，值加 3，滿 9 點的可能性排除 (模型說 9 點一定是明光)。
+  //   拿到 UP：大保底時值不變；小保底時可能是明光 (值回到 3)，也可能是正常中 (值減 2)，紀錄沒寫是哪一種，依兩者的機率分開記。
+  // 起點不知道，用長期分布；紀錄如果包含 5.0 之前的祈願，起點就是 3 點。
+  // 紀錄中間如果有一刻只剩一種可能，更早的紀錄就不會再影響結果 (settled)，不用繼續往前讀。
   const RADIANCE_START = '2024-08-28'; // 5.0 上線
-  function replayRadiance(fives, c0, g0) {
-    let c = c0, g = g0;
-    for (const f of fives) {
-      if (f.time < RADIANCE_START) continue;
-      // 大保底或計數 3 時不可能出常駐角色，出了代表這個起點不成立 (回傳 -1)
-      if (g) { if (f.std) return -1; g = false; continue; } // 大保底：必定 UP，計數不變
-      if (c === 3) { if (f.std) return -1; c = 1; continue; } // 必定觸發捕獲明光
-      if (f.std) { c = Math.min(3, c + 1); g = true; } else c = Math.max(0, c - 1);
+  const lightKey = (v, g) => v * 2 + (g ? 1 : 0);
+  // std：true 歪了、false 拿到 UP、null 不看結果。回傳更新後的機率 (還沒正規化，總和 0 代表跟模型矛盾)
+  function radianceUpdate(md, dist, std) {
+    const out = new Float64Array(dist.length);
+    for (let v = 0; v <= md.max; v++) {
+      const r = radianceStep(md, v), small = dist[lightKey(v, 0)], big = dist[lightKey(v, 1)];
+      if (std !== true) {
+        out[lightKey(v, 0)] += big;
+        out[lightKey(r.afterLight, 0)] += small * r.light;
+        out[lightKey(r.afterWin, 0)] += small * r.win;
+      }
+      if (std !== false) out[lightKey(r.afterMiss, 1)] += small * r.miss;
     }
-    return c;
+    return out;
+  }
+  // 長期分布：下一顆五星出現前，每種 (明光值, 大保底) 的比例
+  const longRunCache = new Map();
+  function radianceLongRun(md) {
+    if (longRunCache.has(md)) return longRunCache.get(md);
+    let d = new Float64Array((md.max + 1) * 2);
+    d[lightKey(md.start, 0)] = 1;
+    for (let i = 0; i < 2000; i++) {
+      const n = radianceUpdate(md, d, null);
+      d = d.map((x, k) => (x + n[k]) / 2); // 跟前一步平均，避免來回擺動不收斂
+    }
+    longRunCache.set(md, d);
+    return d;
+  }
+  // fives：舊到新的五星 [{std}]，start：起點的機率分布。回傳 { list: [{v, p}] (機率高到低), settled, odd }
+  function inferRadiance(md, fives, start, known) {
+    let d = start, settled = !!known, odd = false;
+    for (const f of fives) {
+      let n = radianceUpdate(md, d, f.std);
+      if (!(n.reduce((s, x) => s + x, 0) > 0)) {
+        // 跟模型矛盾 (滿 9 點還歪，或大保底出常駐)：照樣當成歪了，值加 3
+        odd = true;
+        n = new Float64Array(d.length);
+        for (let v = 0; v <= md.max; v++) n[lightKey(Math.min(md.max, v + md.lose), 1)] += d[lightKey(v, 0)] + d[lightKey(v, 1)];
+      }
+      const total = n.reduce((s, x) => s + x, 0);
+      d = n.map((x) => x / total);
+      if (d.filter((x) => x > 0).length === 1) settled = true;
+    }
+    const list = [];
+    for (let v = 0; v <= md.max; v++) { const p = d[lightKey(v, 0)] + d[lightKey(v, 1)]; if (p > 0) list.push({ v, p }); }
+    return { list: list.sort((x, y) => y.p - x.p), settled, odd };
   }
   function analyzeGachaLog(char, weapon, opt) {
     opt = opt || {};
@@ -357,7 +420,7 @@
     const out = {};
     if (char) {
       const i = char.findIndex((r) => String(r.rank_type) === '5');
-      const res = { total: char.length, pity: i < 0 ? char.length : i, last: null, guaranteed: null, radiance: null, radianceSure: false, radianceRange: null };
+      const res = { total: char.length, pity: i < 0 ? char.length : i, last: null, guaranteed: null };
       const fives = char.filter((r) => String(r.rank_type) === '5').reverse()
         .map((r) => ({ name: r.name, time: String(r.time || ''), std: STANDARD_5.includes(r.name) }));
       if (fives.length) {
@@ -366,20 +429,19 @@
         // 常駐角色只會在小保底歪的時候出現，所以最後一顆是常駐就是大保底
         res.guaranteed = last.std;
       }
-      // 起點 (c0, g0) 的權重：計數器模型長期分布約 4:4:2:1，大保底時計數至少 1
-      const starts = [];
-      for (let c0 = 0; c0 <= 3; c0++) for (const g0 of [false, true]) {
-        if (g0 && c0 === 0) continue;
-        starts.push({ c0, g0, w: [4, 4, 2, 1][c0] * (g0 ? 0.5 : 1) });
+      const md = DEFAULT_RADIANCE;
+      const known = char.some((r) => r.time && String(r.time) < RADIANCE_START); // 讀到 5.0 之前，起點就是 3 點
+      let start = radianceLongRun(md);
+      if (known) {
+        const before = fives.filter((f) => f.time < RADIANCE_START), big = before.length ? (before[before.length - 1].std ? 1 : 0) : 1 / 3;
+        start = new Float64Array(start.length);
+        start[lightKey(md.start, 0)] = 1 - big; start[lightKey(md.start, 1)] = big;
       }
-      const score = [0, 0, 0, 0];
-      for (const s of starts) { const c = replayRadiance(fives, s.c0, s.g0); if (c >= 0) score[c] += s.w; }
-      if (!score.some((v) => v > 0)) for (const s of starts) score[replayRadiance(fives.map((f) => Object.assign({}, f, { std: false })), s.c0, s.g0)] += s.w; // 紀錄和模型對不上時退回不看常駐
-      const seen = score.map((v, c) => (v > 0 ? c : -1)).filter((c) => c >= 0);
-      res.radiance = score.indexOf(Math.max(...score));
-      res.radianceSure = seen.length === 1;
-      res.radianceRange = [seen[0], seen[seen.length - 1]];
-      if (res.guaranteed && res.radiance === 0) res.radiance = 1; // 歪了一定是大保底，計數至少 1
+      const rad = inferRadiance(md, fives.filter((f) => f.time >= RADIANCE_START), start, known);
+      res.radiance = rad.list[0].v; // 最可能的明光值
+      res.radianceList = rad.list; // 所有可能的值與機率
+      res.radianceSettled = rad.settled; // 再往前讀也不會改變
+      res.radianceOdd = rad.odd; // 紀錄裡有跟模型矛盾的五星
       res.fiveCount = fives.length;
       out.char = res;
     }
@@ -534,7 +596,7 @@
 
   const api = {
     charHazard, weaponHazard, WEAPON_HARD, nextFiveStar, conv, characterMilestones, weaponMilestones, characterMilestonesByMiss, weaponMilestonesByMiss,
-    stats, plan, normalizeOrder, CR_PRESETS, officialCr, STANDARD_5, STANDARD_5_WEAPONS, analyzeGachaLog, parseGachaUrl, FOUR_RATE, fourStarGlitterPerPull, lossGlitter, copyGlitter5,
+    stats, plan, normalizeOrder, RADIANCE_MODELS, officialCr, radianceStep, radianceLongRun, STANDARD_5, STANDARD_5_WEAPONS, analyzeGachaLog, parseGachaUrl, FOUR_RATE, fourStarGlitterPerPull, lossGlitter, copyGlitter5,
     weaponOutcomes, weaponAfter, weaponDecide, weaponValue, weaponExpected, weaponAdvice, WEAPON_STRATEGIES,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
